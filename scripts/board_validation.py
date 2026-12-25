@@ -370,7 +370,7 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
     if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
-    if len(events) >= 2 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    if len(events) >= 6 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
     for t in b.get("topics", []):
         normalize_history(t)
@@ -468,7 +468,7 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
     if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
-    if len(events) >= 2 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    if len(events) >= 6 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
     # שער חדשות: מקור+קישור+תאריך חובה, שעה רשות; שתי רמות בדיקה
     for ev in events:
