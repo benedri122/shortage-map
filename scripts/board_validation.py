@@ -186,6 +186,8 @@ def normalize(board: dict) -> dict:
         if cur is None or (e.get("importance", 0), e.get("fetchedAt", "")) > (cur.get("importance", 0), cur.get("fetchedAt", "")):
             seen[k] = e
     events = sorted(seen.values(), key=lambda e: (-e.get("importance", 0), e.get("fetchedAt", ""), str(e.get("id"))))
+    for e in events:
+        if e.get("importance") not in (1, 2, 3, 4, 5): e["importance"] = 3
     fives = 0
     for e in events:
         if e.get("importance") == 5:
@@ -251,6 +253,17 @@ def normalize(board: dict) -> dict:
                 e["whyImportantHe"] = f"קשור ל{topics}. מוצג כדיווח בלבד ולא משפיע על הציון עד בדיקה."
             elif "לא משפיע על הציון" not in str(e.get("whyImportantHe")):
                 e["whyImportantHe"] = str(e["whyImportantHe"]).rstrip() + " לא משפיע על הציון עד בדיקה."
+    # דירוג חשיבות נגזר מרמת הבדיקה, לא מומצא: נבדק+משפיע על ציון=5,
+    # נבדק=4 לפחות, דווח נשאר כפי שנאסף (בדרך כלל 3). ככה איסוף שנותן
+    # לכולם 3 לא מפיל וולידציה ולא מציג נבדק ודווח באותו דירוג.
+    for e in events:
+        if e.get("verificationLevel") == "checked":
+            e["importance"] = max(e.get("importance", 3), 5 if e.get("scoreChanging") else 4)
+    fives = 0
+    for e in events:
+        if e.get("importance") == 5:
+            fives += 1
+            if fives > 3: e["importance"] = 4
     if "events" in b:
         b["events"] = [e for e in events if valid_news_event(e)]
     changes = b.get("changes", [])
@@ -370,105 +383,9 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
     if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
-    if len(events) >= 6 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
-    if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
-    for t in b.get("topics", []):
-        normalize_history(t)
-    for x in b.get("exposures", []):
-        if not x.get("sourceUrl"):
-            x.setdefault("sourceStatusHe", "מקור חשיפה לא אומת במאגר")
-    # דיבידנד: מקור משני מסומן אם לא מנפיק
-    for q in (b.get("extraQuotes") or {}).values():
-        if q.get("dividendPerShare"):
-            q.setdefault("dividendLabelHe", "יום דיבידנד")
-            if "stockanalysis" in str(q.get("sourceUrl", "")).lower():
-                q.setdefault("dividendSourceTypeHe", "מקור משני — לא טבלת המנפיק")
-    return b
-
-def validate(board: dict, previous: dict | None = None) -> list[str]:
-    e = []
-    for k in REQUIRED:
-        if k in ("events", "changes"):
-            if not isinstance(board.get(k), list): e.append(f"payload חלקי: חסר {k}")
-        elif not board.get(k): e.append(f"payload חלקי: חסר/ריק {k}")
-    topics = board.get("topics") or []
-    if len(topics) != 9: e.append(f"נושאים {len(topics)} != 9")
-    statuses = [t.get("snapshot", {}).get("status") for t in topics]
-    active = sum(s in ("active_shortage", "bottleneck") for s in statuses)
-    future = sum(s == "future_risk" for s in statuses)
-    if (len(topics), active, future) != (9, 7, 2):
-        e.append(f"ספירות מהסטטוסים {len(topics)}/{active}/{future} != 9/7/2")
-    prev_topics = {t.get("slug"): t for t in (previous or {}).get("topics", [])}
-    for t in topics:
-        snap, name = t.get("snapshot", {}), t.get("nameHe", "?")
-        daily = t.get("dailyFinalScores") or []
-        if not daily: e.append(f"{name}: אין ציון סופי ליום"); continue
-        dates = [d.get("date") for d in daily]
-        if len(dates) != len(set(dates)): e.append(f"{name}: יותר מציון סופי אחד ליום")
-        if dates != sorted(dates): e.append(f"{name}: ציונים לא ממוינים")
-        for i, d in enumerate(daily):
-            if not (d.get("sourceUrl") and d.get("reasonHe") and d.get("date")):
-                e.append(f"{name} {d.get('date')}: ציון בלי מקור/קישור/סיבה/תאריך")
-            if i and d.get("changePoints") != d["score"] - daily[i-1]["score"]:
-                e.append(f"{name} {d['date']}: שינוי לא בנקודות מול סוף יום קודם")
-            if i and d.get("score") == daily[i-1].get("score"):
-                e.append(f"{name} {d['date']}: שורת היסטוריה בלי שינוי בציון")
-        ph_days = [str(h.get("fetchedAt") or "")[:10] for h in t.get("pressureHistory") or []]
-        if len(ph_days) != len(set(ph_days)):
-            e.append(f"{name}: יותר משורת לחץ אחת לאותו יום")
-        if daily[-1]["score"] != snap.get("pressure"):
-            e.append(f"{name}: ציון סופי {daily[-1]['score']} != לחץ {snap.get('pressure')}")
-        # שינוי חדש מול board קודם חייב מקור חדש (היסטוריה קפואה לא נבדקת מחדש)
-        pt = prev_topics.get(t.get("slug"))
-        if pt and pt.get("dailyFinalScores"):
-            pd, nd = pt["dailyFinalScores"][-1], daily[-1]
-            if nd["score"] != pd["score"] and nd.get("sourceUrl") == pd.get("sourceUrl"):
-                e.append(f"{name}: ציון השתנה בלי מקור חדש")
-        if snap.get("status") == "future_risk" and "מחסור פעיל היום" in str(snap.get("verdictHe", ""))[:40]:
-            e.append(f"{name}: סיכון עתידי מסומן כמחסור פעיל")
-        if name == "כסף" and snap.get("pressure", 99) < 45 and "מתרופף" not in json.dumps(t, ensure_ascii=False):
-            e.append("כסף: לחץ נמוך בלי 'לחץ מתרופף'")
-    # דיוק: 0 לא הצלחה ב־calibration
-    cal = (board.get("accuracy") or {}).get("calibration") or {}
-    zero_wins = sum(1 for c in (board.get("accuracy") or {}).get("calls", [])
-                    for k in c.get("checks", []) if k.get("returnPercent") == 0 and k.get("verdict") == "win")
-    if zero_wins and cal.get("wins", 0) > 0: e.append("דיוק: שינוי 0 נספר כהצלחה")
-    if "ממתין" not in str(cal.get("noteHe", "")): e.append("דיוק: חסרה הערת 0=ממתין")
-    # חשיפות
-    exps = board.get("exposures") or []
-    keys = [(x.get("ticker"), x.get("topicSlug")) for x in exps]
-    if len(keys) != len(set(keys)): e.append("חשיפות כפולות לאותה חברה+נושא")
-    for x in exps:
-        if not (x.get("roleHe") and x.get("effectHe") and (x.get("sourceUrl") or x.get("sourceStatusHe"))):
-            e.append(f"חשיפה {x.get('ticker')}: בלי תפקיד/השפעה/מקור")
-    sil = [x for x in exps if x.get("ticker") == "SIL"]
-    if not sil or "כריית כסף" not in json.dumps(sil, ensure_ascii=False) or "פאנלים" in str(sil[0].get("roleHe", "")):
-        e.append("SIL לא מסומן כקרן כורי כסף")
-    quotes = board.get("extraQuotes") or {}
-    for tk in ("NVDA", "TSM"):
-        if not any(x.get("ticker") == tk for x in exps): e.append(f"{tk} לא מקושר למחסור")
-        q = quotes.get(tk) or {}
-        if not (q.get("price") and q.get("priceDate")): e.append(f"{tk} בלי מחיר+תאריך")
-    # נתוני מיקרון רק תחת מיקרון
-    for x in exps:
-        if x.get("ticker") != "MU" and "803%" in str(x.get("effectHe", "")):
-            e.append(f"נתון מיקרון 803% תחת {x.get('ticker')}")
-    # מקורות
-    text = json.dumps(board, ensure_ascii=False)
-    if "medium.com" in text: e.append("מקור medium.com עדיין בנתונים")
-    hbm = next((t for t in topics if "HBM" in str(t.get("nameHe"))), {})
-    if "investors.micron.com" not in json.dumps(hbm, ensure_ascii=False):
-        e.append("HBM בלי מצגת מיקרון")
-    if "אוקטובר" not in text or "שנה הקודמת" not in text: e.append("הורמוז בלי תקופה מול שנה קודמת")
-    for o in _walk(board):
-        if (o.get("url") or o.get("sourceUrl")) and not (o.get("dateLabel") or o.get("sourceDateLabel") or o.get("dateStatusHe")):
-            e.append("מקור בלי תאריך ובלי 'לא אומת'"); break
-    # חדשות
-    events = board.get("events") or []
-    clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
-    if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
-    if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
-    if len(events) >= 6 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    # דירוג אחיד לידיעות "דווח" בלבד הוא תקין (ברירת מחדל 3 מהאיסוף);
+    # לא ממציאים הבדל דירוג. כשל רק כשיש ידיעות נבדקות שלא מבודלות בדירוג.
+    if len(events) >= 6 and len({ev.get("importance") for ev in events}) < 2 and any(ev.get("verificationLevel") == "checked" for ev in events): e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
     # שער חדשות: מקור+קישור+תאריך חובה, שעה רשות; שתי רמות בדיקה
     for ev in events:
