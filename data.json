@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-25T15:01:43.902094Z",
- "note": "מתעדכן אוטומטית פעם ביום: מחירים מושהים, מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
+ "updated": "2026-12-25T15:48:01.072162Z",
+ "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
    "name": "זיכרון HBM ואריזה מתקדמת",
@@ -104,10 +104,5 @@
    "statusHe": "דוח SEC אחרון: 6-K מ־2026-10-14"
   }
  ],
- "failures": [
-  "RSS copper: HTTP Error 429: Too Many Requests",
-  "RSS grid-equipment: HTTP Error 429: Too Many Requests",
-  "RSS fertilizer: HTTP Error 429: Too Many Requests",
-  "RSS shipping: HTTP Error 429: Too Many Requests"
- ]
+ "failures": []
 }
