@@ -9,7 +9,8 @@
 """
 from __future__ import annotations
 import copy, json, re
-from datetime import date
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -58,6 +59,35 @@ def parse_any_date(v, ref_year=None):
 
 def fmt_il_date(d):
     return f"{d.day:02d}.{d.month:02d}.{d.year}" if d else None
+
+IL_TZ = ZoneInfo("Asia/Jerusalem")
+
+def parse_any_datetime(v):
+    """תאריך+שעה מדויקים מהמקור -> datetime מודע־אזור, או None.
+    תאריך בלבד (בלי שעה) מחזיר None: לא ממציאים שעה."""
+    if not v: return None
+    if isinstance(v, datetime):
+        return v if v.tzinfo else None
+    t = str(v).strip()
+    m = re.match(r"^(\d{1,2})\.(\d{1,2})\.(\d{4}),\s*(\d{1,2}):(\d{2})$", t)
+    if m:  # תווית שלנו: כבר שעון ישראל
+        try: return datetime(int(m[3]), int(m[2]), int(m[1]), int(m[4]), int(m[5]), tzinfo=IL_TZ)
+        except ValueError: return None
+    if re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", t):
+        try:
+            d = datetime.fromisoformat(t.replace("Z", "+00:00"))
+            return d if d.tzinfo else None  # בלי אזור זמן = שעה לא מאומתת
+        except ValueError: return None
+    try:
+        d = parsedate_to_datetime(t)  # RSS RFC822 עם שעה ואזור
+        return d if d and d.tzinfo else None
+    except Exception:
+        return None
+
+def fmt_il_datetime(d):
+    if not d: return None
+    il = d.astimezone(IL_TZ)
+    return f"{il.day:02d}.{il.month:02d}.{il.year}, {il.hour:02d}:{il.minute:02d}"
 
 def normalize_history(topic: dict) -> None:
     """שורה אחת לנושא ליום; בלי שינוי בציון — בלי שורה (חוץ משורת פתיחה)."""
@@ -113,26 +143,39 @@ def normalize(board: dict) -> dict:
     # בלי תאריך מלא מאומת -> checked=False ("טרם נבדקו") + סימון מפורש.
     # תאריך שליפה/רישום (fetchedAt/createdAt) לעולם לא מוצג כתאריך פרסום.
     def stamp_date(o):
+        # חובה תאריך+שעה מדויקים מהמקור לפיד/בית ראשי. תאריך בלבד לא מספיק.
         explicit_unverified = o.get("sourceDateVerified") is False or "לא אומת" in str(o.get("dateStatusHe") or "")
-        d = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_date(o.get("sourceDateIso") or o.get("sourceDateLabel"))
-        if d:
-            o["sourceDateIso"] = d.isoformat()
-            o["sourceDateLabel"] = fmt_il_date(d)  # 25.12.2026
+        raw = o.get("sourceDateIso") or o.get("sourceDateLabel")
+        dt = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_datetime(raw)
+        if dt:
+            o["sourceDateIso"] = dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+            o["sourceDateLabel"] = fmt_il_datetime(dt)  # 25.12.2026, 14:30 שעון ישראל
             o["sourceDateVerified"] = True
-            o["dateStatusHe"] = "תאריך פרסום מאומת מהמקור"
+            o["sourceTimeVerified"] = True
+            o["dateStatusHe"] = "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)"
             o["feedEligible"] = True
+            return True
+        d = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_date(raw)
+        if d:  # תאריך מאומת בלי שעה: נשמר, אבל לא לפיד/בית ראשי
+            o["sourceDateIso"] = d.isoformat()
+            o["sourceDateLabel"] = fmt_il_date(d)
+            o["sourceDateVerified"] = True
+            o["sourceTimeVerified"] = False
+            o["dateStatusHe"] = "תאריך מאומת, שעת פרסום לא אומת"
+            o["feedEligible"] = False
         else:
             if o.get("sourceDateLabel"):
                 o.setdefault("sourceDateRaw", o["sourceDateLabel"])
             o["sourceDateIso"] = None
             o["sourceDateLabel"] = None
             o["sourceDateVerified"] = False
+            o["sourceTimeVerified"] = False
             o["dateStatusHe"] = "תאריך פרסום לא אומת"
             o["feedEligible"] = False
-        return bool(d)
+        return False
     for e in events:
         if not stamp_date(e):
-            e["checked"] = False  # לא לפיד הראשי, רק ל"טרם נבדקו"
+            e["checked"] = False  # בלי תאריך+שעה: לא לפיד הראשי, רק ל"טרם נבדקו"
         elif "checked" not in e:
             e["checked"] = "טרם נבדק" not in str(e.get("whatChangedHe") or "")
     for c in b.get("changes", []):
@@ -235,19 +278,21 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
     if len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
-    # תאריכי ידיעות: בפיד הראשי (checked) חובה תאריך פרסום מדויק מאומת
+    # תאריכי ידיעות: בפיד הראשי (checked) חובה תאריך+שעה מדויקים מאומתים
     for ev in events:
-        d = parse_any_date(ev.get("sourceDateIso"))
-        if ev.get("sourceDateVerified"):
-            if not d or ev.get("sourceDateLabel") != fmt_il_date(d):
-                e.append(f"אירוע {ev.get('id')}: תאריך מאומת לא בפורמט 25.12.2026")
-        if ev.get("checked") and not (ev.get("sourceDateVerified") and d):
-            e.append(f"אירוע {ev.get('id')}: בפיד הראשי בלי תאריך פרסום מאומת")
-        if ev.get("sourceDateLabel") and not re.match(r"^\d{2}\.\d{2}\.\d{4}$", str(ev["sourceDateLabel"])):
-            e.append(f"אירוע {ev.get('id')}: תאריך לא בפורמט dd.mm.yyyy")
+        dt = parse_any_datetime(ev.get("sourceDateIso"))
+        if ev.get("sourceTimeVerified"):
+            if not dt or ev.get("sourceDateLabel") != fmt_il_datetime(dt):
+                e.append(f"אירוע {ev.get('id')}: תאריך+שעה מאומתים לא בפורמט 25.12.2026, 14:30")
+        if ev.get("checked") and not (ev.get("sourceTimeVerified") and dt):
+            e.append(f"אירוע {ev.get('id')}: בפיד הראשי בלי תאריך+שעת פרסום מאומתים")
+        if ev.get("feedEligible") and not (ev.get("sourceTimeVerified") and dt):
+            e.append(f"אירוע {ev.get('id')}: feedEligible בלי שעת פרסום מאומתת")
+        if ev.get("sourceDateLabel") and not re.match(r"^\d{2}\.\d{2}\.\d{4}(, \d{2}:\d{2})?$", str(ev["sourceDateLabel"])):
+            e.append(f"אירוע {ev.get('id')}: תאריך לא בפורמט dd.mm.yyyy, hh:mm")
     for c in board.get("changes", []):
-        if c.get("feedEligible") and not c.get("sourceDateVerified"):
-            e.append("שינוי ציון בפיד בלי תאריך מקור מאומת")
+        if c.get("feedEligible") and not (c.get("sourceTimeVerified") and parse_any_datetime(c.get("sourceDateIso"))):
+            e.append("שינוי ציון בפיד בלי תאריך+שעת מקור מאומתים")
     # דיבידנד
     for tk, q in quotes.items():
         if q.get("dividendPerShare"):

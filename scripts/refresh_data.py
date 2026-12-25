@@ -37,7 +37,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))  # עותק זהה ל־market-engine/board_validation.py
-from board_validation import enforce, BoardValidationError  # שער אכיפה יומי
+from board_validation import enforce, BoardValidationError, fmt_il_datetime, parse_any_datetime  # שער אכיפה יומי
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -121,14 +121,29 @@ def rss_pub(item):
     return None
 
 def stamp_source_date(ev, iso, origin_he):
-    """Mark an event with an exact, source-verified publication date."""
-    d = date.fromisoformat(str(iso)[:10])  # raises on garbage -> caller rejects
-    ev["sourceDateIso"] = d.isoformat()
-    ev["sourceDateLabel"] = f"{d.day:02d}.{d.month:02d}.{d.year}"
-    ev["sourceDateVerified"] = True
-    ev["dateStatusHe"] = "תאריך פרסום מאומת מהמקור"
+    """Exact source publication datetime (Israel label) or date-only.
+
+    Datetime with timezone -> feed-eligible, label "25.12.2026, 14:30".
+    Date only -> kept and marked, but NOT main feed/home (checked=False):
+    no verified time, no invented time."""
+    dt = parse_any_datetime(iso)
+    if dt:
+        ev["sourceDateIso"] = dt.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        ev["sourceDateLabel"] = fmt_il_datetime(dt)
+        ev["sourceDateVerified"] = True
+        ev["sourceTimeVerified"] = True
+        ev["dateStatusHe"] = "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)"
+        ev["feedEligible"] = True
+    else:
+        d = date.fromisoformat(str(iso)[:10])  # raises on garbage -> caller rejects
+        ev["sourceDateIso"] = d.isoformat()
+        ev["sourceDateLabel"] = f"{d.day:02d}.{d.month:02d}.{d.year}"
+        ev["sourceDateVerified"] = True
+        ev["sourceTimeVerified"] = False
+        ev["dateStatusHe"] = "תאריך מאומת, שעת פרסום לא אומת"
+        ev["feedEligible"] = False
+        ev["checked"] = False  # בלי שעה מאומתת: רק "טרם נבדקו"
     ev["sourceDateOriginHe"] = origin_he
-    ev["feedEligible"] = True
     return ev
 
 def rss_events(board, now):
@@ -163,7 +178,7 @@ def rss_events(board, now):
                     "importance": 3, "scoreChanging": False, "checked": False, "clusterKey": "rss-" + link[-40:],
                     "sourceName": src, "sourceUrl": link, "sourceTitle": title,
                     "fetchedAt": now.isoformat().replace("+00:00","Z")})
-                stamp_source_date(board["events"][0], pub_d.isoformat(), "תאריך פרסום מה־RSS של המקור")
+                stamp_source_date(board["events"][0], pub_dt, "תאריך ושעת פרסום מה־RSS של המקור")
                 existing.add(link); titles.add(title.lower()); next_id += 1; added += 1
                 break  # one new item per topic per day: feed, not noise
         except Exception as e:
@@ -284,7 +299,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                        "sourceName": "Yahoo Finance (מושהה)",
                        "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk)}",
                        "sourceTitle": f"{tk} {chg:+.2f}% on {pdate}"})
-            try: stamp_source_date(ev, pdate, "תאריך יום המסחר מהמקור")
+            try: stamp_source_date(ev, pdate, "תאריך יום המסחר מהמקור (בלי שעת פרסום)")
             except Exception: continue
             if push(ev): stats["price"] += 1; st["lastPriceAlertDate"] = pdate
     # 2) New relevant RSS headline per company (fresh only, title must name it)
@@ -314,10 +329,10 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                        "whatChangedHe": "כותרת חדשה מה־RSS על החברה. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
                        "importance": 3, "clusterKey": "company-rss-" + link[-40:],
                        "sourceName": src, "sourceUrl": link, "sourceTitle": title})
-            stamp_source_date(ev, pub.date().isoformat(), "תאריך פרסום מה־RSS של המקור")
+            stamp_source_date(ev, pub, "תאריך ושעת פרסום מה־RSS של המקור")
             if push(ev):
                 stats["rss"] += 1
-                state.setdefault(tk, {}).update({"lastRssUrl": link, "lastRssDate": pub.date().isoformat()})
+                state.setdefault(tk, {}).update({"lastRssUrl": link, "lastRssDate": pub.isoformat()})
             break  # one new headline per company per run
     if rss_fail:
         failures.append(f"company RSS failed for {len(rss_fail)}/{len(companies)}: " + "; ".join(rss_fail[:3]))
@@ -337,8 +352,9 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             sec_fail.append(f"{tk}: {e}"); continue
         r = d.get("filings", {}).get("recent", {})
         st = state.setdefault(tk, {"nameHe": c["nameHe"]})
-        for form, fdate, acc, doc in zip(r.get("form", []), r.get("filingDate", []),
-                                         r.get("accessionNumber", []), r.get("primaryDocument", [])):
+        for form, fdate, acc, doc, accepted in zip(r.get("form", []), r.get("filingDate", []),
+                                         r.get("accessionNumber", []), r.get("primaryDocument", []),
+                                         r.get("acceptanceDateTime", []) + [None] * len(r.get("form", []))):
             if form not in SEC_FORMS: continue
             if st.get("lastSecAccession") == acc: break  # already known, nothing new
             fresh = False
@@ -355,7 +371,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                            "sourceName": "SEC EDGAR",
                            "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{doc}",
                            "sourceTitle": f"{tk} {form} filed {fdate}"})
-                try: stamp_source_date(ev, fdate, "תאריך הגשה ל־SEC EDGAR")
+                try: stamp_source_date(ev, accepted or fdate, "תאריך ושעת קבלה ב־SEC EDGAR" if accepted else "תאריך הגשה ל־SEC EDGAR")
                 except Exception: continue
                 if push(ev): stats["sec"] += 1
             break  # only the latest relevant filing per company
@@ -493,7 +509,7 @@ def economy_layer(board, now, fetch_fn=fetch):
                 "sourceName": source, "sourceUrl": ind["sourceUrl"],
                 "sourceTitle": f"{sid} {obs_date}: {value}",
                 "fetchedAt": now.isoformat().replace("+00:00", "Z")})
-            stamp_source_date(events[0], obs_date, "תאריך הנתון מהמקור הרשמי")
+            stamp_source_date(events[0], obs_date, "תאריך הנתון מהמקור הרשמי (בלי שעת פרסום)")
             seen_cluster.add(cluster); next_id += 1; added += 1
     # Commodity indices already verified in the board (topic quotes)
     commodity = []
