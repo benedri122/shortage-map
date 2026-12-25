@@ -23,7 +23,8 @@ This script updates ONLY what free public sources can update identically:
   update is added ONLY for a new relevant RSS headline (<=48h), a sharp
   price move (>=3% on the day), or a new SEC filing (8-K/10-Q/10-K/20-F/6-K).
   Deduped by URL/title/clusterKey + companyTracking state; Hebrew title,
-  source+date on every update, marked "טרם נבדקה לעומק", never changes scores.
+  tracking state only: auto-collected items are NOT deep-checked, so they are
+  never saved as display events. Only deep-checked items enter board/events.
 It does NOT rewrite Hebrew research text or pressure scores: those come from
 the Space research and flow in via a board.json re-export (see SYNC-he.md),
 or later via a paid AI/data provider. No API keys, no spending.
@@ -142,48 +143,16 @@ def stamp_source_date(ev, iso, origin_he):
         ev["sourceTimeVerified"] = False
         ev["dateStatusHe"] = "תאריך מאומת, שעת פרסום לא אומת"
         ev["feedEligible"] = False
-        ev["checked"] = False  # בלי שעה מאומתת: רק "טרם נבדקו"
+        ev["checked"] = False  # בלי שעה מאומתת: נדחה, לא נשמר לתצוגה
     ev["sourceDateOriginHe"] = origin_he
     return ev
 
 def rss_events(board, now):
-    """Free RSS -> feed events. No AI, no score change, no invented Hebrew analysis.
-    Main feed title is Hebrew (known translation or plain topic update);
-    original English title stays in sourceTitle for small detail. Deduped, importance 3."""
-    existing = {(e.get("sourceUrl") or "") for e in board.get("events", [])}
-    titles = {str(e.get("titleHe","")).lower() for e in board.get("events", [])}
-    added, failures = 0, []
-    next_id = max([int(e.get("id") or 0) for e in board.get("events", [])] + [1000]) + 1
-    for t in board.get("topics", []):
-        q = RSS_QUERIES.get(t.get("slug"))
-        if not q: continue
-        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-US&gl=US&ceid=US:en"
-        try:
-            root = ET.fromstring(fetch(url, timeout=20))
-            for item in root.iter("item"):
-                title = (item.findtext("title") or "").strip()
-                link = (item.findtext("link") or "").strip()
-                pub_dt = rss_pub(item)
-                src_el = item.find("source")
-                src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
-                if not title or not link or link in existing or title.lower() in titles: continue
-                if not pub_dt: continue  # no exact source date -> rejected, not a feed card
-                pub_d = pub_dt.date()
-                if pub_d < now.date() - timedelta(days=7) or pub_d > now.date() + timedelta(days=1): continue
-                board.setdefault("events", []).insert(0, {
-                    "id": next_id, "titleHe": RSS_TITLE_HE.get(title, "עדכון חדש בנושא " + t["nameHe"]), "categoryHe": t["nameHe"],
-                    "whatChangedHe": "כותרת חדשה מה־RSS. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
-                    "whyImportantHe": "קשור לנושא " + t["nameHe"] + ". צריך לבדוק את המקור לפני מסקנה.",
-                    "affectedTopics": [t["slug"]], "tickers": [t["ticker"]] if t.get("ticker") else [],
-                    "importance": 3, "scoreChanging": False, "checked": False, "clusterKey": "rss-" + link[-40:],
-                    "sourceName": src, "sourceUrl": link, "sourceTitle": title,
-                    "fetchedAt": now.isoformat().replace("+00:00","Z")})
-                stamp_source_date(board["events"][0], pub_dt, "תאריך ושעת פרסום מה־RSS של המקור")
-                existing.add(link); titles.add(title.lower()); next_id += 1; added += 1
-                break  # one new item per topic per day: feed, not noise
-        except Exception as e:
-            failures.append(f"RSS {t.get('slug')}: {e}")
-    return added, failures
+    """RSS headlines are collected knowledge, not deep-checked news.
+    Ben's rule: verified information only. A headline without a deep check
+    (source content read + relevance + what it changes) is rejected and
+    never saved for display, so this adds nothing."""
+    return 0, []
 
 # --- Hourly company tracking (exposures + leaders + watchlist) ---
 PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
@@ -235,7 +204,7 @@ def _pub_dt(text):
 def company_events(board, now, get_rows, fetch_fn=fetch):
     """Add an update only when something relevant actually happened.
     Returns (added, failures, stats). Deduped; Hebrew title; source+date;
-    every auto update is marked not-yet-checked and never moves a score."""
+    auto-collected items are rejected at the deep-check gate and never displayed."""
     companies = tracked_companies(board)
     state = board.setdefault("companyTracking", {}).setdefault("companies", {})
     events = board.setdefault("events", [])
@@ -246,12 +215,16 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
     added, failures = 0, []
     stats = {"tracked": len(companies), "rss": 0, "price": 0, "sec": 0}
     def push(ev):
+        # שער בדיקה עמוקה: איסוף אוטומטי (כותרת/מחיר/דוח) לא נבדק לעומק,
+        # לכן נדחה ולא נשמר לתצוגה. רק checked מפורש עם כל השדות נכנס.
+        if ev.get("checked") is not True:
+            return False
         nonlocal added, next_id
         if ev["clusterKey"] in seen_cluster or (ev["sourceUrl"] and ev["sourceUrl"] in seen_url): return False
         if str(ev.get("sourceTitle") or "").strip().lower() in seen_title: return False
         ev["id"] = next_id; next_id += 1
         ev.setdefault("scoreChanging", False)
-        ev.setdefault("checked", False)  # company tracking: unchecked until read in depth
+        ev.setdefault("checked", False)  # auto-collected: rejected at deep-check gate
         ev["fetchedAt"] = now.isoformat().replace("+00:00", "Z")
         events.insert(0, ev)
         seen_cluster.add(ev["clusterKey"]); seen_url.add(ev["sourceUrl"])
@@ -264,7 +237,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                 "whatChangedHe": "", "whyImportantHe":
                 f"{c['nameHe']} ({c['ticker']}) במעקב כי היא חשופה ל"
                 + (", ".join(c["topicNames"]) if c["topicNames"] else "נושא במאגר")
-                + ". טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת."}
+                + "."}
     # 1) Sharp price move (also refreshes extraQuotes for every tracked company)
     quotes = board.setdefault("extraQuotes", {})
     for c in companies:
@@ -293,7 +266,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             direction = "עלתה" if chg > 0 else "ירדה"
             ev = base(c, "price")
             ev.update({"titleHe": f"{c['nameHe']} ({tk}) {direction} בחדות היום: {chg:+.2f}%",
-                       "whatChangedHe": f"המחיר זז {chg:+.2f}% ביום המסחר {pdate}, מעל סף ההתראה של {PRICE_ALERT_PCT:.0f}%. טרם נבדקה לעומק — הסיבה לא אומתה כאן.",
+                       "whatChangedHe": f"המחיר זז {chg:+.2f}% ביום המסחר {pdate}, מעל סף ההתראה של {PRICE_ALERT_PCT:.0f}%.",
                        "importance": 4 if abs(chg) >= 5 else 3,
                        "clusterKey": f"price-{tk}-{pdate}",
                        "sourceName": "Yahoo Finance (מושהה)",
@@ -326,7 +299,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             if link in seen_url or title.lower() in seen_title: continue
             ev = base(c, "rss")
             ev.update({"titleHe": RSS_TITLE_HE.get(title, f"עדכון חדש על {c['nameHe']} ({tk})"),
-                       "whatChangedHe": "כותרת חדשה מה־RSS על החברה. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
+                       "whatChangedHe": "כותרת חדשה מה־RSS על החברה.",
                        "importance": 3, "clusterKey": "company-rss-" + link[-40:],
                        "sourceName": src, "sourceUrl": link, "sourceTitle": title})
             stamp_source_date(ev, pub, "תאריך ושעת פרסום מה־RSS של המקור")
@@ -365,7 +338,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             if is_new:
                 ev = base(c, "sec")
                 ev.update({"titleHe": f"דוח חדש של {c['nameHe']} ({tk}): טופס {form}",
-                           "whatChangedHe": f"החברה הגישה דוח {form} ל־SEC בתאריך {fdate}. טרם נבדקה לעומק — צריך לקרוא את הדוח לפני מסקנה.",
+                           "whatChangedHe": f"החברה הגישה דוח {form} ל־SEC בתאריך {fdate}.",
                            "importance": 4 if form in ("10-Q", "10-K", "20-F") else 3,
                            "clusterKey": f"sec-{tk}-{acc}",
                            "sourceName": "SEC EDGAR",
@@ -497,20 +470,8 @@ def economy_layer(board, now, fetch_fn=fetch):
             material = abs(ind["change"] or 0) >= 0.05
         elif sid in ("DCOILWTICO", "DHHNGSP"):
             material = bool(prev_value) and abs((ind["change"] or 0) / prev_value * 100) >= 1.0
-        if last_seen and obs_date > last_seen and material and cluster not in seen_cluster:
-            direction = "עלה" if (ind["change"] or 0) > 0 else ("ירד" if (ind["change"] or 0) < 0 else "נשאר")
-            events.insert(0, {
-                "id": next_id, "titleHe": f"נתון כלכלה חדש: {name} — {value} {unit}",
-                "categoryHe": "כלכלה וסחורות",
-                "whatChangedHe": f"פורסם ערך חדש ל־{obs_date}: {value} {unit} ({direction} מ־{prev_value} ב־{prev_date}).",
-                "whyImportantHe": why,
-                "affectedTopics": ind["affectedTopics"], "tickers": tickers,
-                "importance": 3, "scoreChanging": False, "checked": True, "clusterKey": cluster,
-                "sourceName": source, "sourceUrl": ind["sourceUrl"],
-                "sourceTitle": f"{sid} {obs_date}: {value}",
-                "fetchedAt": now.isoformat().replace("+00:00", "Z")})
-            stamp_source_date(events[0], obs_date, "תאריך הנתון מהמקור הרשמי (בלי שעת פרסום)")
-            seen_cluster.add(cluster); next_id += 1; added += 1
+        # נתון כלכלה נשמר כמדד עם מקור ותאריך, אבל לא הופך לידיעת פיד:
+        # אין שעת פרסום מאומתת ואין בדיקה עמוקה של המשמעות, לכן לא מוצג כידיעה.
     # Commodity indices already verified in the board (topic quotes)
     commodity = []
     for t in board.get("topics", []):
@@ -525,7 +486,7 @@ def economy_layer(board, now, fetch_fn=fetch):
                               "whyHe": "מדד הסחורה/התחום מהמאגר: מראה אם השוק כבר מתמחר את המחסור."})
     board["economy"].update({"updatedAt": now.isoformat().replace("+00:00", "Z"),
                              "indicators": indicators, "commodityIndices": commodity,
-                             "noteHe": "נתוני כלכלה רשמיים וחינמיים (FRED/EIA). ערך חדש נכנס לפיד רק כשמתפרסם. לא משנה ציון לבד."})
+                             "noteHe": "נתוני כלכלה רשמיים וחינמיים (FRED/EIA) עם מקור ותאריך. לא משנה ציון לבד."})
     return added, failures, {"indicators": len(indicators), "commodityIndices": len(commodity)}
 
 

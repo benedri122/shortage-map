@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי", "תמחור טרם נבדק"]
+FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי", "טרם נבדק"]
 REQUIRED = ["topics", "markets", "events", "method", "accuracy", "exposures", "changes"]
 
 class BoardValidationError(ValueError):
@@ -89,6 +89,38 @@ def fmt_il_datetime(d):
     il = d.astimezone(IL_TZ)
     return f"{il.day:02d}.{il.month:02d}.{il.year}, {il.hour:02d}:{il.minute:02d}"
 
+
+def _txt_ok(v, minimum=20):
+    s = str(v or "").strip()
+    return len(s) >= minimum and "טרם נבדק" not in s
+
+def deep_checked_event(e: dict) -> bool:
+    """ידיעה מוצגת רק אחרי בדיקה עמוקה: checked מפורש + מקור + תאריך+שעה
+    מאומתים + רלוונטיות לחברה/מחסור + מה השתנה + למה חשוב. אחרת נדחית."""
+    return bool(
+        e.get("checked") is True
+        and e.get("sourceName")
+        and str(e.get("sourceUrl") or "").startswith("http")
+        and e.get("sourceTimeVerified") is True
+        and parse_any_datetime(e.get("sourceDateIso"))
+        and (e.get("affectedTopics") or e.get("tickers"))
+        and _txt_ok(e.get("titleHe"), 5)
+        and _txt_ok(e.get("whatChangedHe"))
+        and _txt_ok(e.get("whyImportantHe"))
+    )
+
+def deep_checked_change(c: dict) -> bool:
+    """שינוי ציון מוצג רק עם מקור + תאריך+שעה מאומתים + נושא + סיבה בדוקה."""
+    return bool(
+        c.get("checked") is True
+        and (c.get("sourceName") or c.get("sourceTitle"))
+        and str(c.get("sourceUrl") or "").startswith("http")
+        and c.get("sourceTimeVerified") is True
+        and parse_any_datetime(c.get("sourceDateIso"))
+        and c.get("topicNameHe")
+        and (_txt_ok(c.get("reasonHe")) or _txt_ok(c.get("summaryHe")))
+    )
+
 def normalize_history(topic: dict) -> None:
     """שורה אחת לנושא ליום; בלי שינוי בציון — בלי שורה (חוץ משורת פתיחה)."""
     by_day = {}
@@ -138,10 +170,9 @@ def normalize(board: dict) -> dict:
             if fives > 3: e["importance"] = 4
         if e.get("scoreChangePercent") is not None and e.get("scoreChangePoints") is None:
             e["scoreChangePoints"] = e.pop("scoreChangePercent")
-    b["events"] = events
-    # פיד: רק תאריך פרסום מדויק מהמקור נכנס לפיד הראשי.
-    # בלי תאריך מלא מאומת -> checked=False ("טרם נבדקו") + סימון מפורש.
-    # תאריך שליפה/רישום (fetchedAt/createdAt) לעולם לא מוצג כתאריך פרסום.
+    if "events" in b: b["events"] = events
+    # פיד: רק ידיעה שנבדקה לעומק (מקור+תאריך+שעה+רלוונטיות+מה משנה)
+    # נשמרת. תאריך שליפה/רישום לעולם לא מוצג כתאריך פרסום.
     def stamp_date(o):
         # חובה תאריך+שעה מדויקים מהמקור לפיד/בית ראשי. תאריך בלבד לא מספיק.
         explicit_unverified = o.get("sourceDateVerified") is False or "לא אומת" in str(o.get("dateStatusHe") or "")
@@ -173,15 +204,22 @@ def normalize(board: dict) -> dict:
             o["dateStatusHe"] = "תאריך פרסום לא אומת"
             o["feedEligible"] = False
         return False
+    # שער יחיד: רק ידיעה שנבדקה לעומק נשמרת לתצוגה. השאר נדחה ונמחק
+    # מה־board, לא נשמר בלשונית צד ולא מוצג בשום מקום.
     for e in events:
-        if not stamp_date(e):
-            e["checked"] = False  # בלי תאריך+שעה: לא לפיד הראשי, רק ל"טרם נבדקו"
-        elif "checked" not in e:
-            e["checked"] = "טרם נבדק" not in str(e.get("whatChangedHe") or "")
-    for c in b.get("changes", []):
+        stamp_date(e)
+    if "events" in b:
+        b["events"] = [e for e in events if deep_checked_event(e)]
+    for e in b.get("events", []):
+        e["feedEligible"] = True
+    changes = b.get("changes", [])
+    for c in changes:
         # שינוי ציון: createdAt הוא תאריך רישום שלנו, לא פרסום המקור
-        if not stamp_date(c):
-            c["checked"] = False
+        stamp_date(c)
+    if "changes" in b:
+        b["changes"] = [c for c in changes if deep_checked_change(c)]
+    for c in b.get("changes", []):
+        c["feedEligible"] = True
     for t in b.get("topics", []):
         normalize_history(t)
     for x in b.get("exposures", []):
@@ -198,7 +236,9 @@ def normalize(board: dict) -> dict:
 def validate(board: dict, previous: dict | None = None) -> list[str]:
     e = []
     for k in REQUIRED:
-        if not board.get(k): e.append(f"payload חלקי: חסר/ריק {k}")
+        if k in ("events", "changes"):
+            if not isinstance(board.get(k), list): e.append(f"payload חלקי: חסר {k}")
+        elif not board.get(k): e.append(f"payload חלקי: חסר/ריק {k}")
     topics = board.get("topics") or []
     if len(topics) != 9: e.append(f"נושאים {len(topics)} != 9")
     statuses = [t.get("snapshot", {}).get("status") for t in topics]
@@ -276,9 +316,15 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
     if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
-    if len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    if len(events) >= 2 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
-    # תאריכי ידיעות: בפיד הראשי (checked) חובה תאריך+שעה מדויקים מאומתים
+    # שער בדיקה עמוקה: כל ידיעה ב־board חייבת לעבור אותו, אחרת אסור שתוצג
+    for ev in events:
+        if not deep_checked_event(ev):
+            e.append(f"אירוע {ev.get('id')}: לא עבר בדיקה עמוקה (מקור+תאריך+שעה+רלוונטיות+מה משנה) ואסור שיוצג")
+    for c in board.get("changes", []):
+        if not deep_checked_change(c):
+            e.append("שינוי ציון לא עבר בדיקה עמוקה ואסור שיוצג")
     for ev in events:
         dt = parse_any_datetime(ev.get("sourceDateIso"))
         if ev.get("sourceTimeVerified"):
