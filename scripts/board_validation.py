@@ -39,15 +39,15 @@ def parse_any_date(v, ref_year=None):
         except ValueError: return None
     m = re.match(r"^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$", t)
     if m:
-        y = int(m[3]) if m[3] else ref_year
-        if y is None: return None
+        if not m[3]: return None  # תאריך חלקי בלי שנה = לא מדויק, לא מנחשים שנה
+        y = int(m[3])
         if y < 100: y += 2000
         try: return date(y, int(m[2]), int(m[1]))
         except ValueError: return None
     m = re.match(r"^(\d{1,2})\s+ב(\S+)(?:\s+(\d{4}))?$", t)
     if m and m[2] in HE_MONTHS:
-        y = int(m[3]) if m[3] else ref_year
-        if y is None: return None
+        if not m[3]: return None  # בלי שנה = לא תאריך פרסום מדויק
+        y = int(m[3])
         try: return date(y, HE_MONTHS[m[2]], int(m[1]))
         except ValueError: return None
     try:
@@ -109,16 +109,36 @@ def normalize(board: dict) -> dict:
         if e.get("scoreChangePercent") is not None and e.get("scoreChangePoints") is None:
             e["scoreChangePoints"] = e.pop("scoreChangePercent")
     b["events"] = events
-    # פיד: תאריך אחיד dd.mm.yyyy + סימון בדיקה מפורש
-    ref = parse_any_date(b.get("updatedAt") or b.get("exportedAt"))
-    ref_year = ref.year if ref else None
-    for e in events:
-        d = parse_any_date(e.get("sourceDateIso") or e.get("sourceDateLabel"), ref_year)
+    # פיד: רק תאריך פרסום מדויק מהמקור נכנס לפיד הראשי.
+    # בלי תאריך מלא מאומת -> checked=False ("טרם נבדקו") + סימון מפורש.
+    # תאריך שליפה/רישום (fetchedAt/createdAt) לעולם לא מוצג כתאריך פרסום.
+    def stamp_date(o):
+        explicit_unverified = o.get("sourceDateVerified") is False or "לא אומת" in str(o.get("dateStatusHe") or "")
+        d = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_date(o.get("sourceDateIso") or o.get("sourceDateLabel"))
         if d:
-            e["sourceDateIso"] = d.isoformat()
-            e["sourceDateLabel"] = fmt_il_date(d)
-        if "checked" not in e:
+            o["sourceDateIso"] = d.isoformat()
+            o["sourceDateLabel"] = fmt_il_date(d)  # 25.12.2026
+            o["sourceDateVerified"] = True
+            o["dateStatusHe"] = "תאריך פרסום מאומת מהמקור"
+            o["feedEligible"] = True
+        else:
+            if o.get("sourceDateLabel"):
+                o.setdefault("sourceDateRaw", o["sourceDateLabel"])
+            o["sourceDateIso"] = None
+            o["sourceDateLabel"] = None
+            o["sourceDateVerified"] = False
+            o["dateStatusHe"] = "תאריך פרסום לא אומת"
+            o["feedEligible"] = False
+        return bool(d)
+    for e in events:
+        if not stamp_date(e):
+            e["checked"] = False  # לא לפיד הראשי, רק ל"טרם נבדקו"
+        elif "checked" not in e:
             e["checked"] = "טרם נבדק" not in str(e.get("whatChangedHe") or "")
+    for c in b.get("changes", []):
+        # שינוי ציון: createdAt הוא תאריך רישום שלנו, לא פרסום המקור
+        if not stamp_date(c):
+            c["checked"] = False
     for t in b.get("topics", []):
         normalize_history(t)
     for x in b.get("exposures", []):
@@ -215,6 +235,19 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
     if len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
+    # תאריכי ידיעות: בפיד הראשי (checked) חובה תאריך פרסום מדויק מאומת
+    for ev in events:
+        d = parse_any_date(ev.get("sourceDateIso"))
+        if ev.get("sourceDateVerified"):
+            if not d or ev.get("sourceDateLabel") != fmt_il_date(d):
+                e.append(f"אירוע {ev.get('id')}: תאריך מאומת לא בפורמט 25.12.2026")
+        if ev.get("checked") and not (ev.get("sourceDateVerified") and d):
+            e.append(f"אירוע {ev.get('id')}: בפיד הראשי בלי תאריך פרסום מאומת")
+        if ev.get("sourceDateLabel") and not re.match(r"^\d{2}\.\d{2}\.\d{4}$", str(ev["sourceDateLabel"])):
+            e.append(f"אירוע {ev.get('id')}: תאריך לא בפורמט dd.mm.yyyy")
+    for c in board.get("changes", []):
+        if c.get("feedEligible") and not c.get("sourceDateVerified"):
+            e.append("שינוי ציון בפיד בלי תאריך מקור מאומת")
     # דיבידנד
     for tk, q in quotes.items():
         if q.get("dividendPerShare"):

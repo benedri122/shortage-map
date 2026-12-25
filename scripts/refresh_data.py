@@ -106,6 +106,31 @@ RSS_TITLE_HE = {
  "Silver Falls 63% From Record Despite a Sixth Straight Supply Deficit - Crux Investor":"הכסף ירד 63% מהשיא, למרות גירעון אספקה שישי ברציפות",
  "Potash prices in 2027: Why this fertilizer could offer farmers greater cost stability - AgroLatam":"מחירי האשלג ב־2027: למה הדשן הזה עשוי לתת לחקלאים יציבות גדולה יותר בעלויות",
  "Strait Of Hormuz Crisis: Uneven Gains And Rising Costs For Global Shipping Companies - Forbes Middle East":"משבר מצר הורמוז: רווחים לא אחידים ועלויות עולות לחברות שילוח עולמיות"}
+
+def rss_pub(item):
+    """Exact publication date from RSS/Atom item, or None (reject, never guess).
+    Tries pubDate (RSS), published/updated (Atom), dc:date."""
+    for tag in ("pubDate", "published", "updated",
+                "{http://purl.org/dc/elements/1.1/}date", "date"):
+        raw = (item.findtext(tag) or "").strip()
+        if not raw: continue
+        d = _pub_dt(raw)
+        if d: return d
+        try: return datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        except Exception: continue
+    return None
+
+def stamp_source_date(ev, iso, origin_he):
+    """Mark an event with an exact, source-verified publication date."""
+    d = date.fromisoformat(str(iso)[:10])  # raises on garbage -> caller rejects
+    ev["sourceDateIso"] = d.isoformat()
+    ev["sourceDateLabel"] = f"{d.day:02d}.{d.month:02d}.{d.year}"
+    ev["sourceDateVerified"] = True
+    ev["dateStatusHe"] = "תאריך פרסום מאומת מהמקור"
+    ev["sourceDateOriginHe"] = origin_he
+    ev["feedEligible"] = True
+    return ev
+
 def rss_events(board, now):
     """Free RSS -> feed events. No AI, no score change, no invented Hebrew analysis.
     Main feed title is Hebrew (known translation or plain topic update);
@@ -123,12 +148,12 @@ def rss_events(board, now):
             for item in root.iter("item"):
                 title = (item.findtext("title") or "").strip()
                 link = (item.findtext("link") or "").strip()
-                pub = (item.findtext("pubDate") or "").strip()
+                pub_dt = rss_pub(item)
                 src_el = item.find("source")
                 src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
                 if not title or not link or link in existing or title.lower() in titles: continue
-                try: pub_d = parsedate_to_datetime(pub).date()
-                except Exception: continue  # no verifiable date -> not a feed card
+                if not pub_dt: continue  # no exact source date -> rejected, not a feed card
+                pub_d = pub_dt.date()
                 if pub_d < now.date() - timedelta(days=7) or pub_d > now.date() + timedelta(days=1): continue
                 board.setdefault("events", []).insert(0, {
                     "id": next_id, "titleHe": RSS_TITLE_HE.get(title, "עדכון חדש בנושא " + t["nameHe"]), "categoryHe": t["nameHe"],
@@ -137,7 +162,8 @@ def rss_events(board, now):
                     "affectedTopics": [t["slug"]], "tickers": [t["ticker"]] if t.get("ticker") else [],
                     "importance": 3, "scoreChanging": False, "checked": False, "clusterKey": "rss-" + link[-40:],
                     "sourceName": src, "sourceUrl": link, "sourceTitle": title,
-                    "sourceDateLabel": pub_d.isoformat(), "sourceDateIso": pub_d.isoformat(), "fetchedAt": now.isoformat().replace("+00:00","Z")})
+                    "fetchedAt": now.isoformat().replace("+00:00","Z")})
+                stamp_source_date(board["events"][0], pub_d.isoformat(), "תאריך פרסום מה־RSS של המקור")
                 existing.add(link); titles.add(title.lower()); next_id += 1; added += 1
                 break  # one new item per topic per day: feed, not noise
         except Exception as e:
@@ -257,8 +283,9 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                        "clusterKey": f"price-{tk}-{pdate}",
                        "sourceName": "Yahoo Finance (מושהה)",
                        "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk)}",
-                       "sourceTitle": f"{tk} {chg:+.2f}% on {pdate}",
-                       "sourceDateLabel": pdate})
+                       "sourceTitle": f"{tk} {chg:+.2f}% on {pdate}"})
+            try: stamp_source_date(ev, pdate, "תאריך יום המסחר מהמקור")
+            except Exception: continue
             if push(ev): stats["price"] += 1; st["lastPriceAlertDate"] = pdate
     # 2) New relevant RSS headline per company (fresh only, title must name it)
     rss_fail = []
@@ -275,8 +302,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
         for item in root.iter("item"):
             title = (item.findtext("title") or "").strip()
             link = (item.findtext("link") or "").strip()
-            pub_raw = (item.findtext("pubDate") or "").strip()
-            pub = _pub_dt(pub_raw)
+            pub = rss_pub(item)  # exact source date or reject below
             src_el = item.find("source")
             src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
             if not title or not link or not pub: continue
@@ -287,8 +313,8 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             ev.update({"titleHe": RSS_TITLE_HE.get(title, f"עדכון חדש על {c['nameHe']} ({tk})"),
                        "whatChangedHe": "כותרת חדשה מה־RSS על החברה. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
                        "importance": 3, "clusterKey": "company-rss-" + link[-40:],
-                       "sourceName": src, "sourceUrl": link, "sourceTitle": title,
-                       "sourceDateLabel": pub.date().isoformat()})
+                       "sourceName": src, "sourceUrl": link, "sourceTitle": title})
+            stamp_source_date(ev, pub.date().isoformat(), "תאריך פרסום מה־RSS של המקור")
             if push(ev):
                 stats["rss"] += 1
                 state.setdefault(tk, {}).update({"lastRssUrl": link, "lastRssDate": pub.date().isoformat()})
@@ -328,8 +354,9 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                            "clusterKey": f"sec-{tk}-{acc}",
                            "sourceName": "SEC EDGAR",
                            "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{doc}",
-                           "sourceTitle": f"{tk} {form} filed {fdate}",
-                           "sourceDateLabel": fdate})
+                           "sourceTitle": f"{tk} {form} filed {fdate}"})
+                try: stamp_source_date(ev, fdate, "תאריך הגשה ל־SEC EDGAR")
+                except Exception: continue
                 if push(ev): stats["sec"] += 1
             break  # only the latest relevant filing per company
     if sec_fail:
@@ -465,8 +492,8 @@ def economy_layer(board, now, fetch_fn=fetch):
                 "importance": 3, "scoreChanging": False, "checked": True, "clusterKey": cluster,
                 "sourceName": source, "sourceUrl": ind["sourceUrl"],
                 "sourceTitle": f"{sid} {obs_date}: {value}",
-                "sourceDateLabel": obs_date,
                 "fetchedAt": now.isoformat().replace("+00:00", "Z")})
+            stamp_source_date(events[0], obs_date, "תאריך הנתון מהמקור הרשמי")
             seen_cluster.add(cluster); next_id += 1; added += 1
     # Commodity indices already verified in the board (topic quotes)
     commodity = []
