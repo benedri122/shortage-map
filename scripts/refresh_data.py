@@ -26,6 +26,13 @@ This script updates ONLY what free public sources can update identically:
   News gate: source + link + full date required, time optional. Two levels:
   "checked" (claim found in source, may affect score) vs "reported, not yet
   checked" (labelled, never affects score). Auto-collected items are reported.
+- Relevance radar: scans sector/commodity ETFs, theme baskets outside the
+  fixed watchlist (e.g. plastics/petrochemicals) and market leaders for
+  abnormal 1d/5d moves vs the broad market, so a new strengthening theme
+  is caught even if nobody was tracking it. Alerts go to the feed as
+  "reported, not yet checked" with price source+date; a reason is quoted
+  only from a fresh sourced headline, otherwise explicitly unknown.
+  Radar never changes a score without a deep check.
 It does NOT rewrite Hebrew research text or pressure scores: those come from
 the Space research and flow in via a board.json re-export (see SYNC-he.md),
 or later via a paid AI/data provider. No API keys, no spending.
@@ -40,6 +47,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))  # עותק זהה ל־market-engine/board_validation.py
 from board_validation import enforce, BoardValidationError, fmt_il_datetime, parse_any_datetime  # שער אכיפה יומי
+from build_symbols import update_symbols  # רשימת כל הסימולים הרשמית (Nasdaq Trader)
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -563,6 +571,215 @@ def economy_layer(board, now, fetch_fn=fetch):
     return added, failures, {"indicators": len(indicators), "commodityIndices": len(commodity)}
 
 
+# --- Relevance radar: catch a new strengthening theme outside the watchlist ---
+# Scans sector/commodity ETFs, theme baskets (e.g. plastics) and market
+# leaders for abnormal moves. Alert = reported, not yet checked; a reason is
+# quoted only from a fresh sourced headline, never invented; no score effect.
+RADAR_COMMODITIES = [  # ticker, nameHe
+    ("GLD", "זהב"), ("SLV", "כסף"), ("USO", "נפט"), ("UNG", "גז טבעי"),
+    ("DBA", "סחורות חקלאיות"), ("COPX", "כורי נחושת"), ("URA", "אורניום"),
+    ("REMX", "מתכות נדירות"), ("SIL", "כורי כסף"), ("MOO", "דשנים וחקלאות"),
+    ("SEA", "שילוח ימי"), ("GRID", "רשת חשמל"), ("SMH", "שבבים"),
+]
+RADAR_THEMES = [  # key, nameHe, basket tickers, RSS query, title keywords (en)
+    ("plastics", "פלסטיק ופטרוכימיה", ["LYB", "DOW", "WLK", "EMN", "CE"],
+     "plastic resin petrochemical prices supply", ["plastic", "resin", "petrochemical", "polyethylene"]),
+    ("lithium", "ליתיום וסוללות", ["LIT", "ALB", "SQM"],
+     "lithium prices supply shortage", ["lithium"]),
+    ("solar", "אנרגיה סולארית", ["TAN", "ENPH", "FSLR"],
+     "solar panel prices supply", ["solar"]),
+    ("water", "מים ותשתיות מים", ["PHO", "AWK", "XYL"],
+     "water infrastructure spending", ["water"]),
+    ("cyber", "אבטחת סייבר", ["HACK", "CRWD", "PANW"],
+     "cybersecurity spending demand", ["cyber", "cybersecurity"]),
+    ("biotech", "ביוטכנולוגיה", ["XBI", "REGN", "VRTX"],
+     "biotech drug approval FDA", ["biotech", "fda"]),
+    ("airlines", "תעופה", ["JETS", "DAL", "UAL"],
+     "airline fares demand fuel costs", ["airline", "airlines"]),
+    ("homebuilders", "בניית בתים", ["XHB", "DHI", "LEN"],
+     "homebuilder housing starts demand", ["homebuilder", "housing"]),
+    ("steel", "פלדה", ["SLX", "NUE", "STLD"],
+     "steel prices tariffs supply", ["steel"]),
+    ("defense", "ביטחון וחלל", ["ITA", "LMT", "RTX"],
+     "defense spending contracts", ["defense", "military"]),
+]
+RADAR_MAX_ALERTS = 5        # feed, not noise: strongest moves only per run
+RADAR_ETF_1D, RADAR_ETF_5D, RADAR_ETF_REL5 = 2.5, 6.0, 4.0
+RADAR_STOCK_1D, RADAR_STOCK_5D, RADAR_STOCK_REL5 = 5.0, 10.0, 8.0
+RADAR_THEME_1D, RADAR_THEME_5D = 3.0, 5.0
+
+def _move_metrics(rows, bench_d5):
+    closes = [r["close"] for r in rows]
+    d5 = round(pct(closes, 5), 2)
+    return {"price": round(closes[-1], 2), "priceDate": rows[-1]["date"],
+            "change1dPercent": round(pct(closes, 1), 2), "change5dPercent": d5,
+            "change20dPercent": round(pct(closes, 20), 2),
+            "relative5dVsVooPercent": round(d5 - bench_d5, 2)}
+
+def _radar_reason(query, keywords, now, fetch_fn):
+    """Fresh sourced headline near the move, or None. A headline is reported
+    as reported at the time, never claimed as the proven cause."""
+    url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en"
+    root = ET.fromstring(fetch_fn(url, timeout=15))
+    for item in root.iter("item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        pub = rss_pub(item)
+        if not title or not link or not pub:
+            continue
+        if now - pub > timedelta(days=7) or pub > now + timedelta(hours=6):
+            continue
+        if keywords and not any(k in title.lower() for k in keywords):
+            continue
+        src_el = item.find("source")
+        src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
+        return {"sourceName": src, "sourceUrl": link, "sourceTitle": title,
+                "sourceDateLabel": f"{pub.day:02d}.{pub.month:02d}.{pub.year}"}
+    return None
+
+def relevance_radar(board, now, get_rows, fetch_fn=fetch):
+    """Scan beyond the fixed watchlist for abnormal sector/commodity/theme/
+    leader moves. Returns (added, failures, stats). Deduped by key+trading
+    day; alerts are reported-not-checked and never change a score."""
+    events = board.setdefault("events", [])
+    seen_cluster = {e.get("clusterKey") for e in events if e.get("clusterKey")}
+    radar = board.setdefault("relevanceRadar", {})
+    state = radar.setdefault("state", {})
+    bench_rows = get_rows("VOO")
+    bench_d5 = round(pct([r["close"] for r in bench_rows], 5), 2) if bench_rows else 0.0
+    candidates, scanned = [], 0
+    def consider(key, kind, name_he, tickers, metrics, strength, query, keywords, topic_slug=None):
+        if state.get(key, {}).get("lastAlertDate") == metrics["priceDate"]:
+            return
+        if f"radar-{key}-{metrics['priceDate']}" in seen_cluster:
+            return
+        candidates.append({"key": key, "kind": kind, "nameHe": name_he,
+                           "tickers": tickers, "metrics": metrics,
+                           "strength": strength, "query": query,
+                           "keywords": keywords, "topicSlug": topic_slug})
+    # 1) Sector ETFs (method sectors, broad market excluded) + commodities
+    etfs = {}
+    for s in (board.get("method") or {}).get("sectors", []):
+        if s.get("ticker") and s["ticker"] != "VOO":
+            etfs[s["ticker"]] = s.get("nameHe") or s["ticker"]
+    for tk, name in RADAR_COMMODITIES:
+        etfs.setdefault(tk, name)
+    for tk, name in sorted(etfs.items()):
+        rows = get_rows(tk); scanned += 1
+        if not rows:
+            continue
+        m = _move_metrics(rows, bench_d5)
+        if (abs(m["change1dPercent"]) >= RADAR_ETF_1D or abs(m["change5dPercent"]) >= RADAR_ETF_5D
+                or abs(m["relative5dVsVooPercent"]) >= RADAR_ETF_REL5):
+            consider(f"etf-{tk}", "sector-commodity", name, [tk], m,
+                     max(abs(m["change5dPercent"]), abs(m["change1dPercent"]) * 2),
+                     f"{name} {tk} ETF stock market", [tk.lower()])
+    # 2) Theme baskets: a new theme strengthening (e.g. plastics) is caught
+    #    even when no single tracked company moved enough on its own.
+    for key, name, basket, query, keywords in RADAR_THEMES:
+        members = []
+        for tk in basket:
+            rows = get_rows(tk); scanned += 1
+            if rows:
+                members.append((tk, _move_metrics(rows, bench_d5)))
+        if len(members) < 2:
+            continue
+        avg1 = round(statistics.mean(m["change1dPercent"] for _, m in members), 2)
+        avg5 = round(statistics.mean(m["change5dPercent"] for _, m in members), 2)
+        same_dir = sum(1 for _, m in members if (m["change5dPercent"] > 0) == (avg5 > 0))
+        if (abs(avg5) >= RADAR_THEME_5D or abs(avg1) >= RADAR_THEME_1D) and same_dir * 2 >= len(members):
+            m = dict(members[0][1])
+            m.update({"change1dPercent": avg1, "change5dPercent": avg5,
+                      "relative5dVsVooPercent": round(avg5 - bench_d5, 2),
+                      "basketMembers": [tk for tk, _ in members],
+                      "membersUp5d": sum(1 for _, mm in members if mm["change5dPercent"] > 0)})
+            consider(f"theme-{key}", "theme", name, [tk for tk, _ in members], m,
+                     max(abs(avg5), abs(avg1) * 2), query, keywords)
+    # 3) Market leaders: bigger bar than company tracking (which alerts at
+    #    3% daily); radar adds the 5-day / relative-strength view.
+    tracked = {c["ticker"] for c in tracked_companies(board)}
+    leaders = {}
+    for mk in board.get("markets", []):
+        for l in (mk.get("snapshot") or {}).get("leaders", []):
+            if l.get("ticker"):
+                leaders[TICKER_ALIASES.get(l["ticker"].upper(), l["ticker"].upper())] = l.get("name") or l["ticker"]
+    for tk, name in sorted(leaders.items()):
+        rows = get_rows(tk); scanned += 1
+        if not rows:
+            continue
+        m = _move_metrics(rows, bench_d5)
+        if f"price-{tk}-{m['priceDate']}" in seen_cluster:
+            continue  # company tracking already alerted this move today
+        if (abs(m["change1dPercent"]) >= RADAR_STOCK_1D or abs(m["change5dPercent"]) >= RADAR_STOCK_5D
+                or abs(m["relative5dVsVooPercent"]) >= RADAR_STOCK_REL5):
+            consider(f"leader-{tk}", "leader", name, [tk], m,
+                     max(abs(m["change5dPercent"]), abs(m["change1dPercent"]) * 2),
+                     f'"{COMPANY_EN.get(tk, name)}" stock', [tk.lower(), COMPANY_EN.get(tk, name).lower()])
+    # Strongest first, capped; reason lookup only for alerts that will show.
+    candidates.sort(key=lambda c: -c["strength"])
+    added, failures = 0, []
+    next_id = max([int(e.get("id") or 0) for e in events] + [4000]) + 1
+    for c in candidates[:RADAR_MAX_ALERTS]:
+        m, tk0 = c["metrics"], c["tickers"][0]
+        direction = "מתחזק" if m["change5dPercent"] > 0 else "נחלש"
+        if c["kind"] == "theme":
+            title = f"רדאר: {c['nameHe']} {direction} — {m['change5dPercent']:+.1f}% בחמישה ימי מסחר"
+            what = (f"סל {c['nameHe']} ({', '.join(c['tickers'])}) זז בממוצע {m['change1dPercent']:+.2f}% היום "
+                    f"ו־{m['change5dPercent']:+.2f}% בחמישה ימי מסחר, {m['relative5dVsVooPercent']:+.2f} נקודות אחוז מול השוק הרחב (VOO). "
+                    f"{m.get('membersUp5d', 0)} מתוך {len(c['tickers'])} חברות בסל עלו בחמישה ימים. נכון ליום המסחר {m['priceDate']}.")
+        else:
+            title = f"רדאר: {c['nameHe']} ({tk0}) {direction} — {m['change5dPercent']:+.1f}% בחמישה ימי מסחר"
+            what = (f"{c['nameHe']} ({tk0}) זז {m['change1dPercent']:+.2f}% היום ו־{m['change5dPercent']:+.2f}% בחמישה ימי מסחר "
+                    f"({m['change20dPercent']:+.2f}% בעשרים ימים), {m['relative5dVsVooPercent']:+.2f} נקודות אחוז מול השוק הרחב (VOO). "
+                    f"מחיר {m['price']} נכון ליום המסחר {m['priceDate']}.")
+        reason, reason_failed = None, False
+        try:
+            reason = _radar_reason(c["query"], c["keywords"], now, fetch_fn)
+        except Exception as e:
+            reason_failed = True
+            failures.append(f"radar reason {c['key']}: {e}")
+        if reason:
+            what += (f" מקור שדיווח באותו זמן: \"{reason['sourceTitle']}\" ({reason['sourceName']}, {reason['sourceDateLabel']}). "
+                     "לא אומת שזו הסיבה לתנועה — טרם נבדק לעומק.")
+        elif reason_failed:
+            what += " בדיקת המקור לסיבה נכשלה בריצה זו, ולכן הסיבה לא ידועה — לא ממציאים סיבה. טרם נבדק לעומק."
+        else:
+            what += " לא נמצא מקור שמסביר את התנועה בבדיקה האוטומטית; הסיבה לא ידועה ולא ממציאים סיבה. טרם נבדק לעומק."
+        ev = {"id": next_id, "titleHe": title, "categoryHe": "רדאר רלוונטיות",
+              "whatChangedHe": what,
+              "whyImportantHe": ("תנועה חריגה מחוץ לרשימת המעקב הקבועה יכולה לסמן נושא חדש שמתחזק, "
+                                 "כמו פלסטיק פתאום. מוצג כדווח, טרם נבדק, ולא משנה ציון עד בדיקה מול מקור."),
+              "affectedTopics": [c["topicSlug"]] if c["topicSlug"] else [],
+              "tickers": c["tickers"],
+              "importance": 4 if (abs(m["change5dPercent"]) >= 8 or abs(m["change1dPercent"]) >= 5) else 3,
+              "clusterKey": f"radar-{c['key']}-{m['priceDate']}",
+              "radar": True, "radarKind": c["kind"], "radarMetrics": m,
+              "sourceName": "Yahoo Finance (מושהה)",
+              "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk0)}",
+              "sourceTitle": f"{tk0} {m['change5dPercent']:+.2f}% in 5 sessions to {m['priceDate']}",
+              "fetchedAt": now.isoformat().replace("+00:00", "Z")}
+        if reason:
+            ev.update({"reasonSourceName": reason["sourceName"], "reasonSourceUrl": reason["sourceUrl"],
+                       "reasonSourceTitle": reason["sourceTitle"],
+                       "reasonSourceDateLabel": reason["sourceDateLabel"],
+                       "reasonVerified": False})
+        next_id += 1
+        try:
+            stamp_source_date(ev, m["priceDate"], "תאריך יום המסחר מהמקור (בלי שעת פרסום)")
+        except Exception:
+            continue
+        mark_reported(ev)  # דווח, טרם נבדק: לא משנה ציון בלי בדיקה
+        events.insert(0, ev)
+        seen_cluster.add(ev["clusterKey"])
+        state[c["key"]] = {"nameHe": c["nameHe"], "lastAlertDate": m["priceDate"],
+                           "change5dPercent": m["change5dPercent"]}
+        added += 1
+    radar.update({"updatedAt": now.isoformat().replace("+00:00", "Z"),
+                  "scanned": scanned, "candidates": len(candidates), "alertsAdded": added,
+                  "noteHe": "רדאר רלוונטיות: סריקת סקטורים, סחורות, סלי נושאים ומניות מובילות לתנועות חריגות. התראה כדווח, טרם נבדק, עם מקור ותאריך; סיבה רק ממקור, אחרת לא ידועה. לא משנה ציון בלי בדיקה."})
+    return added, failures, {"scanned": scanned, "candidates": len(candidates), "alerts": added}
+
+
 def main():
     now = datetime.now(timezone.utc)
     board = json.loads(BOARD.read_text(encoding="utf-8"))
@@ -668,6 +885,9 @@ def main():
     rss_added, rss_failures = rss_events(board, now)
     failures += rss_failures
     board["rssAdded"] = rss_added
+    radar_added, radar_failures, radar_stats = relevance_radar(board, now, get)
+    failures += radar_failures
+    board["radarUpdatesAdded"] = radar_added
     board["updatedAt"] = now.isoformat().replace("+00:00", "Z")
     board["refreshFailures"] = failures
     try:
@@ -676,6 +896,10 @@ def main():
         print("BOARD VALIDATION FAILED - board.json untouched:\n" + "\n".join(ex.errors), file=sys.stderr)
         return 2
     BOARD.write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
+    # Full listed-symbol directory (official Nasdaq Trader, free). Failure
+    # keeps the previous symbols.json; it never blocks the board update.
+    symbols_count, symbols_err = update_symbols()
+    if symbols_err: failures.append(symbols_err)
     # Derived summary (widget / fallback), same values as board
     topics = sorted(board["topics"], key=lambda t: t["snapshot"]["pressure"], reverse=True)
     DATA.write_text(json.dumps({
@@ -687,7 +911,7 @@ def main():
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added,
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added,
                       "failures": failures}, ensure_ascii=False))
     return 0
 
