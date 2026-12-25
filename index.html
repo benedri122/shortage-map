@@ -388,7 +388,7 @@ body.dark .green,body.dark .eyebrow.green{color:#4fd1b5}
 @media(max-width:560px){.watch-row{flex-direction:column}.watch-actions{flex-direction:row;width:100%}}
 /* v12: dark-mode contrast + mobile watch + ticker direction */
 :root{color-scheme:light}body.dark{color-scheme:dark}
-body.dark button:not([class]){color:#141f2c}
+body.dark main button:not([class]){color:#141f2c} /* scoped: nav/topnav are outside main; unscoped :not([class]) outranked nav rules */
 body.dark nav button,body.dark .topnav button{color:var(--muted)}
 body.dark nav button.on,body.dark .topnav button.on{color:var(--text)}
 body.dark .moregrid button,body.dark .chip,body.dark .map-chip,body.dark .home-row,
@@ -438,6 +438,14 @@ nav button{transition:none}
 .timeline article{margin:0 0 18px;position:relative}
 .timeline article:before{content:'';position:absolute;inset-inline-start:-24px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--accent)}
 .plain-line{font-size:18px;line-height:1.65}.term-link{border:0;background:none;color:var(--accent);font:inherit;font-weight:800;text-decoration:underline dotted;padding:0;cursor:pointer}.term-pop{position:fixed;inset:auto 16px 86px 16px;z-index:50;background:var(--card,#fff);color:inherit;border:2px solid var(--accent);border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.25)}.dict-btn{font-weight:900}
+/* v23 dark nav: inactive tabs visible on load, no click needed. Root cause was
+   body.dark button:not([class]){color:#141f2c} outranking body.dark nav button. */
+body.dark nav button{color:#c9d3df !important;opacity:1 !important;transition:none !important}
+body.dark nav button svg{stroke:currentColor !important}
+body.dark nav button.on{color:#ffffff !important;opacity:1 !important}
+body.dark .topnav button{color:#c9d3df !important;opacity:1 !important;transition:none !important}
+body.dark .topnav button.on{color:#ffffff !important}
+body.dark .moregrid button{color:var(--text) !important}
 </style></head><body>
 <div class="topnav"><button data-p="home">בית</button><button data-p="feed">פיד</button><button data-p="chat">צ׳אט</button><button data-p="guide">מדריך</button><button data-p="markets">שווקים</button><button data-p="stock">מניה</button><button data-p="watch">מעקב</button><button data-p="paper">תיק</button><button data-p="method">שיטה</button><button data-p="news">חדשות</button><button data-p="shortagesPage">מחסורים</button><button data-p="claims">טענות</button><button data-p="dictionary">מילון</button></div><main>
 <section id="home" class="page on">
@@ -472,7 +480,7 @@ nav button{transition:none}
  <button class="chip see-all" data-go="news">כל החדשות ‹</button>
  <button class="chip see-all" data-go="shortagesPage">לכל המחסורים ‹</button>
 </section>
-<section id="feed" class="page"><h2>פיד עדכונים: מה השתנה בעולם?</h2><p class="small">כל כרטיס עדכון אחד עם מקור, חברה מושפעת ותגובת מחיר. לחיצה פותחת את סיפור המניה. שווה בדיקה, לא המלצת קנייה.</p><div class="feed-filters"><button id="feedAll">הכול</button><button id="feedWatch">רק המעקב שלי</button></div><div id="feedList"></div></section>
+<section id="feed" class="page"><h2>פיד עדכונים: מה השתנה בעולם?</h2><p class="small">כל כרטיס עדכון אחד עם מקור, חברה מושפעת ותגובת מחיר. לחיצה פותחת את סיפור המניה. שווה בדיקה, לא המלצת קנייה.</p><div class="feed-filters"><button id="feedAll">הכול</button><button id="feedWatch">רק המעקב שלי</button><button id="feedUnchecked">טרם נבדקו</button></div><div id="feedList"></div></section>
 <section id="story" class="page"><button class="chip" data-go="feed">← חזרה לפיד</button><div id="storyBox"></div></section>
 <section id="chat" class="page">
  <h2>שאל את התוכנה</h2>
@@ -559,7 +567,7 @@ const store=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):loc
 function ilTime(iso){try{return new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return iso||'—'}}
 async function load(){
   let board=null;
-  try{const r=await fetch('board.json?v=21&t='+Date.now(),{cache:'no-store'});board=await r.json()}catch(e){}
+  try{const r=await fetch('board.json?v=23&t='+Date.now(),{cache:'no-store'});board=await r.json()}catch(e){}
   const stale=!board||!board.updatedAt||(Date.now()-new Date(board.updatedAt)>12*3600e3);
   if(stale){try{const r=await fetch('api/data',{cache:'no-store'});if(r.ok){const fresh=await r.json();
     if(fresh&&fresh.topics&&(!board||new Date(fresh.updatedAt)>new Date(board.updatedAt||0))){
@@ -713,14 +721,14 @@ function sources(a){if(!a?.length)return'';const seen=new Set(),list=a.filter(s=
  return '<div class="sources-visible"><h3>מקורות</h3><ul>'+list.map(s=>`<li><a target="_blank" rel="noopener" href="${esc(s.url||s.sourceUrl||'#')}">${esc(s.title||s.sourceTitle||s.name||s.sourceName||'מקור')}</a> <span class="small">· ${esc(srcName(s))} · ${s.dateLabel?'פורסם '+esc(s.dateLabel):'תאריך פרסום לא אומת'}${s.evidenceTypeHe?' · '+esc(s.evidenceTypeHe):''}</span>${s.claimHe?`<div class="small">${esc(s.claimHe)}</div>`:''}</li>`).join('')+'</ul></div>'}
 function topicDetail(t){const s=t.snapshot,q=s.quote||{};
  const status={active_shortage:'מחסור פעיל',bottleneck:'צוואר בקבוק',future_risk:'סיכון בהמשך'}[s.status]||s.status||'';
- return `${analysisOrder(t)}${followBtn(t)} <button class="chip" data-claim-topic="${esc(t.slug)}">בדוק את הטענה</button>${s.quote?.dividendLabelHe?`<div class="warn card"><b>${esc(s.quote.dividendLabelHe)}:</b> ${esc(s.quote.dividendNoteHe||'')} שינוי כולל דיבידנד ${fmt(s.quote.changePercent,2)}%.</div>`:''}${(()=>{const f=(t.dailyFinalScores||[]).at(-1);return `<div class="daily-final"><b>ציון סופי ליום: ${dailyFinalScore(t)}/100</b>${f?.date?' · '+esc(f.date):''}${t.scoreChangeVsPrevDayPoints!=null?' · שינוי מול סוף יום קודם: '+(t.scoreChangeVsPrevDayPoints>=0?'+':'')+t.scoreChangeVsPrevDayPoints+' נקודות':''}<div class="small">הציון משתנה רק עם מקור חדש, קישור וסיבה.${f?.reasonHe?' סיבה: '+esc(f.reasonHe):''}${f?.sourceUrl?' מקור: <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}</div></div>`})()}${changeMind(t)}
+ return `${analysisOrder(t)}${followBtn(t)} <button class="chip" data-claim-topic="${esc(t.slug)}">בדוק את הטענה</button>${s.quote?.dividendLabelHe?`<div class="warn card"><b>${esc(s.quote.dividendLabelHe)}:</b> ${esc(s.quote.dividendNoteHe||'')} שינוי כולל דיבידנד ${fmt(s.quote.changePercent,2)}%.</div>`:''}${(()=>{const f=dailyHistory(t).at(-1);return `<div class="daily-final"><b>ציון סופי אחרון: ${dailyFinalScore(t)}/100</b>${f?.date?' · '+esc(f.date):''}${t.scoreChangeVsPrevDayPoints!=null?' · שינוי מול סוף יום קודם: '+(t.scoreChangeVsPrevDayPoints>=0?'+':'')+t.scoreChangeVsPrevDayPoints+' נקודות':''}<div class="small">הציון משתנה רק עם מקור חדש, קישור וסיבה.${f?.reasonHe?' סיבה: '+esc(f.reasonHe):''}${f?.sourceUrl?' מקור: <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}</div></div>`})()}${changeMind(t)}
  <div class="why-box"><div class="why-label">למה זה זז / למה עכשיו?</div><p>${rich(s.whyNowHe||s.headlineHe||'',s.sources)}</p></div>
  <div class="meta-chips"><span class="tag">ציון לחץ/סיכון ${s.pressure}/100 <span class="gloss">לא מדידה מדויקת</span></span><span class="tag">ביטחון ${s.confidence??'—'}% <span class="gloss">חוזק הראיות</span></span>
  ${status?`<span class="tag">${esc(status)}${s.status==='bottleneck'?' <span class="gloss">אספקה תקועה</span>':''}</span>`:''}
  ${q.price?`<span class="tag" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(q.ticker||t.ticker)} $${fmt(q.price,2)}</span>${changeChip(q.changePercent)}`:''}</div>
  ${spark(q,'מחסורים בעולם')}
  ${subDetails('ממה מורכב מדד הלחץ?',subscoreChart(s.subscores),'רכיבי הציון')}
- ${subDetails('היסטוריית לחץ — איך הלחץ השתנה לאורך זמן? (בנקודות)',lineFigure((t.pressureHistory||[]).map(h=>({label:String(h.fetchedAt||'').slice(0,10),value:h.pressure})),{title:'גרף מדד לחץ — '+esc(t.nameHe),domain:'מחסורים בעולם',note:'למעלה = חסר יותר. אדום = נדיר מאוד, ירוק = לחץ נמוך. השינוי מוצג בנקודות, לא באחוזים.',color:topicColor(t),points:true})+'<h3>ציון סופי לכל יום (נקודות)</h3><ul>'+(t.dailyFinalScores||[]).map(f=>`<li>${esc(f.date)}: <b>${f.score}/100</b>${f.changePoints!=null?' ('+(f.changePoints>=0?'+':'')+f.changePoints+' נקודות מול סוף יום קודם)':''}${f.sourceUrl?' · <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}${f.reasonHe?' · '+esc(f.reasonHe):''}</li>`).join('')+'</ul>','היסטוריה')}
+ ${subDetails('היסטוריית לחץ — איך הלחץ השתנה לאורך זמן? (בנקודות)',lineFigure(pressureDaily(t).map(h=>({label:h.date,value:h.pressure})),{title:'גרף מדד לחץ — '+esc(t.nameHe),domain:'מחסורים בעולם',note:'למעלה = חסר יותר. אדום = נדיר מאוד, ירוק = לחץ נמוך. השינוי מוצג בנקודות, לא באחוזים.',color:topicColor(t),points:true})+'<h3>ציון סופי לכל יום (נקודות) — שורה רק ליום שבו הציון השתנה</h3><ul>'+dailyHistory(t).map(f=>`<li>${esc(f.date)}: <b>${f.score}/100</b>${f.changePoints!=null?' ('+(f.changePoints>=0?'+':'')+f.changePoints+' נקודות מול סוף יום קודם)':''}${f.sourceUrl?' · <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}${f.reasonHe?' · '+esc(f.reasonHe):''}</li>`).join('')+'</ul>','היסטוריה')}
  ${subDetails('שרשרת ההשפעה',list(s.chain,s.sources),'מה גורר מה')}
  ${subDetails('מה אומר ההפך?',list(s.counter,s.sources),'ראיות נגדיות')}
  ${subDetails('סיכונים',list(s.risks,s.sources))}
@@ -804,7 +812,14 @@ function openStock(ticker){goPage('stock');const i=$('#examineTicker');if(i)i.va
 const cta='<span class="open-cta">לחץ לפירוט מלא <span class="chev">‹</span></span>';
 
 function pointsChip(v){if(v==null||isNaN(v))return'';const up=v>=0;return `<span class="change-chip ${up?'up':'down'}">${up?'▲ +':'▼ −'}${fmt(Math.abs(v))} נקודות</span>`}
-function dailyFinalScore(t){const f=t.dailyFinalScores||[];return f.length?f[f.length-1].score:t.snapshot.pressure}
+function dailyHistory(t){const byDay={};for(const f of t.dailyFinalScores||[]){if(f.date)byDay[f.date]=f}
+ const rows=Object.values(byDay).sort((a,b)=>String(a.date).localeCompare(String(b.date)));const out=[];
+ for(const f of rows){const prev=out[out.length-1];if(prev&&f.score===prev.score)continue;
+  out.push({...f,changePoints:prev?f.score-prev.score:null})}return out}
+function pressureDaily(t){const byDay={};for(const h of t.pressureHistory||[]){const d=String(h.fetchedAt||'').slice(0,10);if(d)byDay[d]=h}
+ const rows=Object.entries(byDay).sort((a,b)=>a[0].localeCompare(b[0])).map(([date,h])=>({date,pressure:h.pressure}));const out=[];
+ for(const r of rows){if(out.length&&out[out.length-1].pressure===r.pressure)continue;out.push(r)}return out}
+function dailyFinalScore(t){const f=dailyHistory(t);return f.length?f[f.length-1].score:t.snapshot.pressure}
 function exposuresFor(ticker){const t=(ticker||'').toUpperCase();return (B.exposures||[]).filter(e=>e.ticker===t)}
 function topicsForTicker(ticker){const slugs=[...new Set(exposuresFor(ticker).map(e=>e.topicSlug).filter(Boolean))];
  return slugs.map(s=>(B.topics||[]).find(x=>x.slug===s)).filter(Boolean)}
@@ -829,19 +844,35 @@ const FEED_ART={'ai-memory':['💾','linear-gradient(140deg,#063b4d,#123a7a 55%,
 function feedArt(slug){return FEED_ART[slug]||['🌍','linear-gradient(140deg,#0f3d4a,#14532d,#713f12)']}
 function hebrewFeedTitle(title,topic){const t=String(title||'');const he=(t.match(/[\u0590-\u05FF]/g)||[]).length,en=(t.match(/[A-Za-z]/g)||[]).length;
  return he>=3&&he>=en?t:'עדכון חדש בנושא '+(topic?.nameHe||'השוק')}
+const HE_MONTHS={'ינואר':0,'פברואר':1,'מרץ':2,'מרס':2,'אפריל':3,'מאי':4,'יוני':5,'יולי':6,'אוגוסט':7,'ספטמבר':8,'אוקטובר':9,'נובמבר':10,'דצמבר':11};
+function parseFeedDate(v,refYear){if(!v)return null;const t=String(v).trim();
+ let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(Date.UTC(+m[1],+m[2]-1,+m[3]));
+ m=t.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$/);if(m){let y=m[3]?+m[3]:refYear;if(y<100)y+=2000;return new Date(Date.UTC(y,+m[2]-1,+m[1]))}
+ m=t.match(/^(\d{1,2})\s+ב(\S+)(?:\s+(\d{4}))?$/);if(m&&HE_MONTHS[m[2]]!=null)return new Date(Date.UTC(m[3]?+m[3]:refYear,HE_MONTHS[m[2]],+m[1]));
+ const d=new Date(t);return isNaN(d)?null:new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()))}
+function fmtFeedDate(d){if(!d)return 'תאריך פרסום לא אומת';const p=n=>String(n).padStart(2,'0');
+ return p(d.getUTCDate())+'.'+p(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()}
+function feedRefDate(){const r=parseFeedDate(B.updatedAt||B.exportedAt,new Date().getUTCFullYear());
+ return r||new Date()}
+function isUncheckedEvent(e){return e.checked===false||/טרם נבדק/.test(String(e.whatChangedHe||''))}
 function feedItems(){
- const items=[];
+ const ref=feedRefDate(),cutoff=new Date(ref.getTime()-7*864e5),items=[];
  for(const e of dedupedEvents()){const slug=(e.affectedTopics||[])[0];const t=(B.topics||[]).find(x=>x.slug===slug);
-  items.push({kind:'אירוע',date:e.sourceDateLabel||'',sort:e.fetchedAt||'',title:hebrewFeedTitle(e.titleHe,t),originalTitle:e.sourceTitle&&e.sourceTitle!==e.titleHe?e.sourceTitle:'',what:plainText(e.whatChangedHe||e.whyImportantHe||''),why:plainText(e.whyImportantHe||''),topic:t,tickers:e.tickers||[],source:e.sourceName,sourceUrl:e.sourceUrl,importance:e.importance})}
+  const d=parseFeedDate(e.sourceDateIso||e.sourceDateLabel,ref.getUTCFullYear())||parseFeedDate(e.fetchedAt,ref.getUTCFullYear());
+  if(!d||d<cutoff||d>new Date(ref.getTime()+864e5))continue;
+  items.push({kind:'אירוע',date:fmtFeedDate(parseFeedDate(e.sourceDateIso||e.sourceDateLabel,ref.getUTCFullYear())),dateValue:d.getTime(),unchecked:isUncheckedEvent(e),title:hebrewFeedTitle(e.titleHe,t),originalTitle:e.sourceTitle&&e.sourceTitle!==e.titleHe?e.sourceTitle:'',what:plainText(e.whatChangedHe||e.whyImportantHe||''),why:plainText(e.whyImportantHe||''),topic:t,tickers:e.tickers||[],source:e.sourceName,sourceUrl:e.sourceUrl,importance:e.importance})}
  const latestChange={};for(const c of B.changes||[]){if(!latestChange[c.topicNameHe]||String(c.createdAt)>String(latestChange[c.topicNameHe].createdAt))latestChange[c.topicNameHe]=c}for(const c of Object.values(latestChange)){const t=(B.topics||[]).find(x=>x.nameHe===c.topicNameHe);if(!t)continue;
-  items.push({kind:'שינוי ציון',date:String(c.createdAt||'').slice(0,10),sort:c.createdAt||'',title:c.topicNameHe+': '+plainChange(c,t).what,what:plainChange(c,t).reason+' '+plainChange(c,t).score,why:plainChange(c,t).why,topic:t,tickers:t.ticker?[t.ticker]:[],points:(c.newPressure??0)-(c.oldPressure??0),source:t.snapshot.sources?.[0]?.source,sourceUrl:t.snapshot.sources?.[0]?.url})}
- const seen=new Set();return items.sort((a,b)=>String(b.sort).localeCompare(String(a.sort))).filter(x=>{const k=x.title;if(seen.has(k))return false;seen.add(k);return true})}
+  const pts=(c.newPressure??0)-(c.oldPressure??0);if(!pts)continue;
+  const d=parseFeedDate(c.createdAt,ref.getUTCFullYear());if(!d||d<cutoff)continue;
+  items.push({kind:'שינוי ציון',date:fmtFeedDate(d),dateValue:d.getTime(),unchecked:false,title:c.topicNameHe+': '+plainChange(c,t).what,what:plainChange(c,t).reason+' '+plainChange(c,t).score,why:plainChange(c,t).why,topic:t,tickers:t.ticker?[t.ticker]:[],points:pts,source:t.snapshot.sources?.[0]?.source,sourceUrl:t.snapshot.sources?.[0]?.url})}
+ const seen=new Set();return items.sort((a,b)=>b.dateValue-a.dateValue).filter(x=>{const k=x.title;if(seen.has(k))return false;seen.add(k);return true}).slice(0,60)}
 function renderFeed(){
  const mode=store('feedFilter')||'all';
- $('#feedAll')?.classList.toggle('on',mode==='all');$('#feedWatch')?.classList.toggle('on',mode==='watch');
+ $('#feedAll')?.classList.toggle('on',mode==='all');$('#feedWatch')?.classList.toggle('on',mode==='watch');$('#feedUnchecked')?.classList.toggle('on',mode==='unchecked');
  const watched=new Set(watch().map(x=>x.ticker));const followed=followTopics();
- let items=feedItems();
+ let items=feedItems().filter(x=>mode==='unchecked'?x.unchecked:!x.unchecked);
  if(mode==='watch')items=items.filter(x=>x.tickers.some(t=>watched.has(t))||(x.topic&&followed[x.topic.slug]));
+ items=items.slice(0,15);
  const el=$('#feedList');if(!el)return;
  el.innerHTML=items.length?items.map((x,i)=>{const [icon,bg]=feedArt(x.topic?.slug);const tk=(mode==='watch'?x.tickers.find(t=>watched.has(t)):null)||x.tickers[0];const q=tk?quoteFor(tk):null;
   return `<button class="feed-card" data-feed-story="${esc(tk||'')}" data-feed-topic="${esc(x.topic?.slug||'')}" aria-label="${esc(x.title)}, פתח סיפור">
@@ -853,7 +884,7 @@ function renderFeed(){
   <p><b>למה זה חשוב?</b> ${esc(trunc(plainText(x.why),180))}</p>
   <p class="small" style="color:#b9cbdc">מקור: ${esc(x.source||'לא אומת')} · ${esc(x.date||'תאריך פרסום לא אומת')} · שווה בדיקה, לא המלצת קנייה</p>
   <span class="feed-cta">פתח את כל הסיפור ${tk?'של '+esc(tk):''} ←</span></span></button>`}).join('')
- :'<div class="card"><p>אין עדכונים במעקב שלך כרגע. הוסף מניה למעקב או עקוב אחרי מחסור, או עבור להכול.</p></div>';
+ :'<div class="card"><p>'+(mode==='unchecked'?'אין כותרות שטרם נבדקו בשבעת הימים האחרונים.':'אין עדכונים מאומתים בשבעת הימים האחרונים במעקב שלך כרגע. הוסף מניה למעקב או עקוב אחרי מחסור, או עבור להכול.')+'</p></div>';
  $$('#feedList [data-feed-story]').forEach(b=>b.onclick=()=>{if(b.dataset.feedStory)openStory(b.dataset.feedStory);else if(b.dataset.feedTopic)openTopic(b.dataset.feedTopic)});
 }
 function sparkSvg(q){const h=(q?.spark||[]).filter(x=>typeof x==='number');if(h.length<2)return '<p class="small">גרף מחיר: לא אומת במאגר.</p>';
@@ -891,9 +922,11 @@ function safeSection(name,fn,fallbackId,fallbackHtml){try{fn()}catch(e){console.
 function plainText(x){return String(x||'')
  .replace(/הסטטוס השתנה מ"[^"]*" ל"[^"]*",?\s*/g,'')
  .replace(/מדד ה?לחץ \(כמה חסר\) (?:זז )?[\d.]+ ← [\d.]+[.\s]*/g,'')
+ .replace(/צוואר בקבוק פעיל היום/g,'אספקה תקועה היום')
  .replace(/צוואר בקבוק \(אספקה תקועה\)/g,'אספקה תקועה')
  .replace(/צוואר בקבוק/g,'אספקה תקועה')
- .replace(/מחסור פעיל/g,'חסר עכשיו')
+ .replace(/מחסור פעיל היום/g,'חסר היום')
+ .replace(/מחסור פעיל/g,'חסר היום')
  .replace(/סיכון עתידי/g,'עלול לחסור בהמשך')
  .replace(/הלחץ מתרופף/g,'המחסור נחלש')
  .replace(/לחץ מתרופף/g,'מחסור נחלש')
@@ -1056,7 +1089,7 @@ function render(){
 const PLAIN_COMPANY={MU:['מיקרון, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית, ומיקרון כבר מכרה מראש את כל הייצור שלה לשנה הבאה'],SKHY:['SK hynix, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית'],ASML:['ASML, חברה שמייצרת מכונות לייצור שבבים','יש ביקוש גדול למכונות שמייצרות שבבים'],NVDA:['אנבידיה, חברת שבבי בינה מלאכותית','יש ביקוש גדול לשבבי בינה מלאכותית וקשה להגדיל אספקה מהר'],TSM:['TSMC, חברה שמייצרת שבבים עבור חברות אחרות','יש עומס בייצור שבבים מתקדמים']};
 function plainCompany(ticker){const t=(ticker||'').toUpperCase();if(PLAIN_COMPANY[t])return PLAIN_COMPANY[t];
  const seed=seedWatch().find(x=>x.ticker===t),topic=topicsForTicker(t)[0];
- return [seed?.nameHe||t,topic?'ברקע: '+plainText(topic.snapshot.headlineHe):''];}
+ return [seed?.nameHe||t,topic?plainText(topic.snapshot.headlineHe):''];}
 function plainStockLine(ticker,chg){const [who,bg]=plainCompany(ticker);
  const move=chg==null?'':chg<0?` ירדה היום ב־${fmt(Math.abs(chg),2)}%.`:chg>0?` עלתה היום ב־${fmt(chg,2)}%.`:' לא זזה היום.';
  return `${who}${move}${bg?' ברקע: '+bg+'.':''}`;}
@@ -1192,7 +1225,7 @@ function goPage(id){$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.
  $$('nav button,.topnav button').forEach(x=>x.classList.toggle('on',x.dataset.p===id));scrollTo(0,0)}
 $$('nav button,.topnav button').forEach(b=>b.onclick=()=>goPage(b.dataset.p));
 $$('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
-const fa=$('#feedAll'),fw=$('#feedWatch');if(fa)fa.onclick=()=>{store('feedFilter','all');renderFeed()};if(fw)fw.onclick=()=>{store('feedFilter','watch');renderFeed()};
+const fa=$('#feedAll'),fw=$('#feedWatch'),fu=$('#feedUnchecked');if(fa)fa.onclick=()=>{store('feedFilter','all');renderFeed()};if(fw)fw.onclick=()=>{store('feedFilter','watch');renderFeed()};if(fu)fu.onclick=()=>{store('feedFilter','unchecked');renderFeed()};
 const ts=$('#termSearch');if(ts)ts.oninput=renderTerms;
 $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store('theme',document.body.classList.contains('dark')?'dark':'light')};
 if(store('theme')==='dark')document.body.classList.add('dark');
@@ -1239,36 +1272,62 @@ $('#paperSell').onclick=()=>{const t=$('#paperTicker').value.trim().toUpperCase(
  if(i<0||!pr)return alert('אין החזקה או מחיר מאומת.');p.cash+=p.positions[i].shares*pr;
  p.trades.push({text:`מכירה וירטואלית ${t}`});p.positions.splice(i,1);store(PAPER_KEY,p);renderPaper()};
 $('#paperDeposit').onclick=()=>{const p=paper();p.cash+=10000;p.deposited+=10000;p.trades.push({text:'הפקדה וירטואלית $10,000'});store(PAPER_KEY,p);renderPaper()};
-function claimCard(r){return `<div class="card claim-result"><div class="claim-status">${esc(r.status)}</div>
+function claimCard(r){return `<div class="card claim-result">${r.part?`<p class="small"><b>${esc(r.part)}</b></p>`:''}<div class="claim-status">${esc(r.status)}</div>
  <p><b>למה:</b> ${esc(r.why)}</p><p><b>מה כן ידוע:</b> ${esc(r.known)}</p><p><b>מה חסר לבדיקה:</b> ${esc(r.missing)}</p>
  ${r.evidence?`<p><b>ראיה ישירה:</b> ${esc(r.evidence.claim)}<br><span class="small">פורסם: ${esc(r.evidence.published||'תאריך פרסום לא אומת')} · נבדק: ${new Date().toLocaleDateString('he-IL')}</span></p>`:''}
  <p>${r.evidence?.url?`<a class="chip" target="_blank" rel="noopener" href="${esc(r.evidence.url)}">פתח מקור</a>`:''} ${r.topicSlug?`<button class="chip" onclick="openTopic('${esc(r.topicSlug)}')">פתח ניתוח</button>`:''}</p></div>`}
 function checkClaim(q){
- const s=q.trim();const parts=s.split(/\s+(?:וגם|ו־|;|,)\s+/).filter(x=>x.length>8);
- if(parts.length>1&&!/מיקרון.*2027/.test(s))return parts.map(x=>checkClaim(x)[0]);
+ const s=String(q||'').trim();
  const micronDeck={claim:'מיקרון אישרה שכל ה־HBM שלה לשנת 2027 נמכר, מחירים ונפחים נסגרו.',published:'17.12.2026',url:'https://investors.micron.com/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf'};
- if(/מיקרון|Micron/i.test(s)&&/HBM/i.test(s)&&/(בטוח|תעלה|יעלה|מניה)/.test(s))
-  return[{status:'תחזית שאי אפשר להכריע',why:'זו תחזית מחיר מניה, לא עובדה על מחסור. מחסור לא מבטיח עליית מחיר; חלק מהסיפור יכול להיות כבר במחיר.',known:'מיקרון סגרה נפח HBM ל־2027 לפי דיווח החברה מ־17.12.2026. מחיר התחלה במאגר: MU $760.19 נכון ל־24.12.2026.',missing:'תאריך יעד ומחיר יעד לבדיקה בדיעבד, ומה כבר מתומחר.',evidence:micronDeck,topicSlug:'ai-memory'}];
- if(/(כל|כלל|עולמי|העולמי)/.test(s)&&/HBM/i.test(s)&&/(נמכר|אזל|נסגר)/.test(s))
-  return[{status:'אין מספיק ראיות',why:'הראיה היא על מיקרון בלבד, לא על כל היצרניות. היקף הטענה רחב מהראיה.',known:'מיקרון סגרה את ה־HBM שלה ל־2027.',missing:'אישור דומה מ־SK hynix ו־Samsung, וחלקן בהיצע העולמי.',evidence:micronDeck,topicSlug:'ai-memory'}];
- if(/מיקרון|Micron/i.test(s)&&/HBM/i.test(s)&&/2027/.test(s))
-  return[{status:'נתמך',why:'דיווח חברה ישיר של מיקרון מ־17.12.2026, על מיקרון בלבד ולשנת 2027.',known:'כל ה־HBM של מיקרון ל־2027 נמכר, מחירים ונפחים נסגרו.',missing:'זה לא מוכיח שכל ההיצע העולמי נמכר, ולא מבטיח מחיר מניה.',evidence:micronDeck,topicSlug:'ai-memory'}];
- if(/נחושת/.test(s)&&/(מחסור|חסר)/.test(s)&&/(עכשיו|כרגע|היום|עולמי|מזוקק)/.test(s))
-  return[{status:'אין מספיק ראיות',why:'אין ראיה ישירה במקורות שנבדקו למחסור עולמי בנחושת מזוקקת כרגע. ICSG מאוקטובר, כפי שדווח, הצביע על עודף שנתי.',known:'האתר מסמן נחושת כסיכון בהמשך, לא מחסור היום: עודף קטן עכשיו, סיכון למחסור בהמשך.',missing:'מלאים וזמינות עדכניים של נחושת מזוקקת, לפי אזור ותקופה.',evidence:{claim:'ICSG: עודף מזוקק חזוי של 104 אלף טון ב־2026 ו־368 אלף טון ב־2027 (תחזית מאוקטובר 2026 כפי שדווחה).',published:'אוקטובר 2026 (כפי שדווח)',url:'https://wego.laserraptor.eu/blog/20261118-copper-million-tonne-argument/'},topicSlug:'copper'}];
- if(/נחושת/.test(s)&&/(2028|בהמשך|עתיד)/.test(s))
-  return[{status:'מקורות חלוקים',why:'ICSG חוזה עודף גם ב־2027, וסיטי מעריכה גירעון ב־2028. תקופות ומקורות שונים.',known:'סיכון בהמשך קיים לפי חלק מהתחזיות; אין מחסור פעיל היום לפי הכרטיס.',missing:'עדכון ICSG הבא ומלאי מחסנים.',evidence:{claim:'סיטי: גירעון מזוקק של 103 אלף טון ב־2028; ICSG: עודף ב־2027.',published:'2026 (כפי שדווח בכרטיס)',url:'https://wego.laserraptor.eu/blog/20261118-copper-million-tonne-argument/'},topicSlug:'copper'}];
- if(/שנא/.test(s)&&/(שנים|תור|מחסור|זמן אספקה)/.test(s)&&!/(כל|תמיד|בטוח)/.test(s))
-  return[{status:'נתמך',why:'נתון מ־2025 של Wood Mackenzie על שנאי כוח בארה״ב.',known:'זמן אספקה ממוצע 128 שבועות, כ־2.5 שנים, ברבעון השני של 2025.',missing:'נתון עדכני יותר ולפי סוג שנאי ומדינה; לא כל שנאי בעולם אותו דבר.',evidence:{claim:'Wood Mackenzie Q2 2025: שנאי כוח 128 שבועות בממוצע.',published:'2025-Q2 (נתון מ־2025)',url:'https://www.scix.co.jp/en/column-cubicle-transformer-world'},topicSlug:'grid-equipment'}];
- if(/שנא/.test(s))
-  return[{status:'אין מספיק ראיות',why:'הטענה רחבה מהראיה: הנתון הוא על שנאי כוח בארה״ב ב־2025, לא על כל שנאי, כל מדינה וכל תקופה.',known:'ב־2025 זמן האספקה הממוצע לשנאי כוח היה 128 שבועות לפי Wood Mackenzie.',missing:'סוג שנאי, מדינה ותקופה מדויקים, ונתון עדכני.',evidence:{claim:'Wood Mackenzie Q2 2025: 128 שבועות לשנאי כוח.',published:'2025-Q2 (נתון מ־2025)',url:'https://www.scix.co.jp/en/column-cubicle-transformer-world'},topicSlug:'grid-equipment'}];
- if(/HBM/i.test(s))
-  return[{status:'אין מספיק ראיות',why:'צריך גוף, תקופה והיקף מדויקים: מיקרון מול כל היצרניות, שנה מול היום.',known:'מיקרון סגרה HBM ל־2027 לפי דיווחה.',missing:'איזו חברה, איזו תקופה, והאם מדובר ברווח או במחיר מניה.',evidence:micronDeck,topicSlug:'ai-memory'}];
- // generic search in topics/sources, not only news
- const words=s.split(/\s+/).filter(w=>w.length>2);
- const topic=(B.topics||[]).find(t=>words.some(w=>(t.nameHe+t.snapshot.headlineHe+(t.snapshot.whyNowHe||'')).includes(w)));
+ const forecastPart=t=>({part:'חלק 2 · תחזית על המניה',status:'תחזית שאי אפשר להכריע',why:'זו תחזית מחיר מניה, לא עובדה על מחסור. מחסור לא מבטיח עליית מחיר; חלק מהסיפור יכול להיות כבר במחיר.',known:'מיקרון סגרה נפח HBM ל־2027 לפי דיווח החברה מ־17.12.2026. מחיר התחלה במאגר: MU $760.19 נכון ל־24.12.2026.',missing:'תאריך יעד ומחיר יעד לבדיקה בדיעבד, ומה כבר מתומחר.',evidence:micronDeck,topicSlug:'ai-memory'});
+ // 7. split fact + forecast into two status lines
+ const splitM=s.match(/^(.+?)\s+(?:ולכן|לכן|בגלל זה|מה שאומר ש|אז)\s+(.+)$/);
+ if(splitM&&/(סגרה|מכרה|נמכר)/.test(splitM[1])&&/(בטוח|תעלה|יעלה|מניה|מחיר)/.test(splitM[2])){
+  const fact=checkClaim(splitM[1])[0];fact.part='חלק 1 · עובדה על האספקה';
+  return[fact,forecastPart(splitM[2])]}
+ const parts=s.split(/\s+(?:וגם|;)\s+/).filter(x=>x.length>8);
+ if(parts.length>1)return parts.map((x,i)=>{const r=checkClaim(x)[0];r.part='חלק '+(i+1);return r});
+ // entity / period / scope / negation parsing
+ const company=/מיקרון|Micron/i.test(s)?'מיקרון':/סמסונג|Samsung/i.test(s)?'סמסונג':/SK\s*hynix|הייניקס/i.test(s)?'SK hynix':null;
+ const year=(s.match(/20\d{2}/)||[])[0]||null;
+ const negated=/(^|\s)(לא|אין|טרם|מעולם לא)\s/.test(s)||/לא\s+(סגרה|מכרה|נמכר|נסגר|קיים|חסר)/.test(s);
+ const globalScope=/(כל ההיצע|כלל ההיצע|עולמי|העולמי|כל היצרניות|כל החברות|כל היצרנים)/.test(s);
+ if(/(בטוח|תעלה|יעלה)/.test(s)&&/(מניה|מניית|מיקרון|MU)/i.test(s)&&!/(סגרה|מכרה)/.test(s))
+  return[{...forecastPart(s),part:null}];
+ if(/HBM/i.test(s)){
+  if(/(בטוח|תעלה|יעלה)/.test(s)&&/(מניה|מחיר|מיקרון|MU)/i.test(s)&&!/(סגרה|מכרה)/.test(s))
+   return[{...forecastPart(s),part:null}];
+  if(globalScope&&/(נמכר|אזל|נסגר|סגרה|מכרה)/.test(s)){
+   if(negated)return[{status:'אין מספיק ראיות',why:'זיהינו טענה שלילית על כל ההיצע העולמי של HBM'+(year?', שנת '+year:'')+'. המקור הזמין מכסה את מיקרון בלבד, ולכן הוא לא מוכיח מה קורה אצל שאר היצרניות.',known:'מיקרון סגרה את ה־HBM שלה ל־2027.',missing:'אישור או הכחשה מ־SK hynix ו־Samsung, וחלקן בהיצע העולמי.',evidence:micronDeck,topicSlug:'ai-memory'}];
+   return[{status:'אין מספיק ראיות',why:'הראיה היא על מיקרון בלבד, לא על כל היצרניות. היקף הטענה רחב מהראיה.',known:'מיקרון סגרה את ה־HBM שלה ל־2027.',missing:'אישור דומה מ־SK hynix ו־Samsung, וחלקן בהיצע העולמי.',evidence:micronDeck,topicSlug:'ai-memory'}]}
+  if(company&&company!=='מיקרון')
+   return[{status:'אין מספיק ראיות',why:'זיהינו '+company+', HBM'+(year?', שנת '+year:'')+'. המקור הזמין מתייחס למיקרון בלבד, לא ל'+company+'.',known:'מיקרון סגרה את ה־HBM שלה ל־2027 לפי דיווחה מ־17.12.2026.',missing:'דיווח ישיר של '+company+' על נפחי HBM'+(year?' לשנת '+year:'')+'.',evidence:micronDeck,topicSlug:'ai-memory'}];
+  if(company==='מיקרון'&&year&&year!=='2027')
+   return[{status:'אין מספיק ראיות',why:'זיהינו מיקרון, HBM, שנת '+year+'. המקור הזמין מתייחס ל־2027 בלבד.',known:'מיקרון סגרה את ה־HBM שלה ל־2027, מחירים ונפחים נסגרו.',missing:'דיווח של מיקרון על שנת '+year+' עצמה.',evidence:micronDeck,topicSlug:'ai-memory'}];
+  if(company==='מיקרון'&&year==='2027'&&/(סגרה|מכרה|נמכר|נסגר|סגר)/.test(s)){
+   if(negated)
+    return[{status:'יש ראיה שסותרת',why:'הטענה אומרת שמיקרון לא סגרה מראש את נפח ה־HBM שלה ל־2027, אבל דיווח החברה מ־17.12.2026 אומר ההפך: הכמויות והמחירים ל־2027 כבר נסגרו.',known:'מיקרון אישרה שכל ה־HBM שלה לשנת 2027 נמכר, מחירים ונפחים נסגרו.',missing:'זה לא מוכיח שכל ההיצע העולמי נמכר, ולא מבטיח מחיר מניה.',evidence:micronDeck,topicSlug:'ai-memory'}];
+   return[{status:'נתמך',why:'דיווח חברה ישיר של מיקרון מ־17.12.2026, על מיקרון בלבד ולשנת 2027.',known:'כל ה־HBM של מיקרון ל־2027 נמכר, מחירים ונפחים נסגרו.',missing:'זה לא מוכיח שכל ההיצע העולמי נמכר, ולא מבטיח מחיר מניה.',evidence:micronDeck,topicSlug:'ai-memory'}]}
+  return[{status:'אין מספיק ראיות',why:'זיהינו HBM'+(company?', '+company:'')+(year?', שנת '+year:', בלי שנה')+'. המקור הזמין מתייחס למיקרון ולשנת 2027 בלבד.',known:'מיקרון סגרה HBM ל־2027 לפי דיווחה.',missing:'טענה מדויקת על חברה ושנה שהמקור מכסה, או מקור ישיר לחברה ולשנה שבטענה.',evidence:micronDeck,topicSlug:'ai-memory'}]}
+ if(/נחושת/.test(s)&&/(מחסור|חסר|אין)/.test(s)){
+  if(negated&&/(עכשיו|כרגע|היום|מזוקק|עולמי)/.test(s)&&!/(2028|בהמשך|עתיד)/.test(s))
+   return[{status:'נתמך',why:'לפי הכרטיס והמקורות שבו אין מחסור פעיל בנחושת היום: עודף קטן עכשיו, סיכון למחסור בהמשך.',known:'נחושת מסומנת סיכון בהמשך, לא מחסור היום.',missing:'מלאים וזמינות עדכניים יכולים לשנות את התמונה בהמשך.',evidence:{claim:'ICSG: עודף מזוקק חזוי של 104 אלף טון ב־2026 ו־368 אלף טון ב־2027 (תחזית מאוקטובר 2026 כפי שדווחה).',published:'אוקטובר 2026 (כפי שדווח)',url:'https://wego.laserraptor.eu/blog/20261118-copper-million-tonne-argument/'},topicSlug:'copper'}];
+  if(/(2028|בהמשך|עתיד)/.test(s))
+   return[{status:'מקורות חלוקים',why:'ICSG חוזה עודף גם ב־2027, וסיטי מעריכה גירעון ב־2028. תקופות ומקורות שונים.',known:'סיכון בהמשך קיים לפי חלק מהתחזיות; אין מחסור פעיל היום לפי הכרטיס.',missing:'עדכון ICSG הבא ומלאי מחסנים.',evidence:{claim:'סיטי: גירעון מזוקק של 103 אלף טון ב־2028; ICSG: עודף ב־2027.',published:'2026 (כפי שדווח בכרטיס)',url:'https://wego.laserraptor.eu/blog/20261118-copper-million-tonne-argument/'},topicSlug:'copper'}];
+  if(/(עכשיו|כרגע|היום|עולמי|מזוקק)/.test(s))
+   return[{status:'אין מספיק ראיות',why:'אין ראיה ישירה במקורות שנבדקו למחסור עולמי בנחושת מזוקקת כרגע. ICSG מאוקטובר, כפי שדווח, הצביע על עודף שנתי.',known:'האתר מסמן נחושת כסיכון בהמשך, לא מחסור היום: עודף קטן עכשיו, סיכון למחסור בהמשך.',missing:'מלאים וזמינות עדכניים של נחושת מזוקקת, לפי אזור ותקופה.',evidence:{claim:'ICSG: עודף מזוקק חזוי של 104 אלף טון ב־2026 ו־368 אלף טון ב־2027 (תחזית מאוקטובר 2026 כפי שדווחה).',published:'אוקטובר 2026 (כפי שדווח)',url:'https://wego.laserraptor.eu/blog/20261118-copper-million-tonne-argument/'},topicSlug:'copper'}]}
+ if(/שנא/.test(s)){
+  if(/(שנים|תור|מחסור|זמן אספקה)/.test(s)&&!/(כל|תמיד|בטוח)/.test(s)&&!negated)
+   return[{status:'נתמך',why:'נתון מ־2025 של Wood Mackenzie על שנאי כוח בארה״ב.',known:'זמן אספקה ממוצע 128 שבועות, כ־2.5 שנים, ברבעון השני של 2025.',missing:'נתון עדכני יותר ולפי סוג שנאי ומדינה; לא כל שנאי בעולם אותו דבר.',evidence:{claim:'Wood Mackenzie Q2 2025: שנאי כוח 128 שבועות בממוצע.',published:'2025-Q2 (נתון מ־2025)',url:'https://www.scix.co.jp/en/column-cubicle-transformer-world'},topicSlug:'grid-equipment'}];
+  return[{status:'אין מספיק ראיות',why:'הטענה רחבה מהראיה: הנתון הוא על שנאי כוח בארה״ב ב־2025, לא על כל שנאי, כל מדינה וכל תקופה.',known:'ב־2025 זמן האספקה הממוצע לשנאי כוח היה 128 שבועות לפי Wood Mackenzie.',missing:'סוג שנאי, מדינה ותקופה מדויקים, ונתון עדכני.',evidence:{claim:'Wood Mackenzie Q2 2025: 128 שבועות לשנאי כוח.',published:'2025-Q2 (נתון מ־2025)',url:'https://www.scix.co.jp/en/column-cubicle-transformer-world'},topicSlug:'grid-equipment'}]}
+ // strong topic match only: aliases / topic-name words, never generic words
+ const ALIAS={'copper':['נחושת'],'grid-equipment':['שנאי','שנאים','רשת חשמל'],'ai-memory':['HBM','זיכרון מהיר'],'rare-earths':['מתכות נדירות','מגנטים'],'uranium':['אורניום'],'silver':['כסף'],'fertilizer':['דשנים','אשלג','אוריאה','פוספט'],'shipping':['שילוח','הורמוז','מצרים','ספנות'],'user-1797670599387':['שבבים','מעבדים']};
+ const topic=(B.topics||[]).find(t=>(ALIAS[t.slug]||[]).some(a=>s.includes(a)));
  if(topic){const ev=(topic.snapshot.evidenceHe||[])[0];const src=ev||(topic.snapshot.sources||[])[0];
-  return[{status:'אין מספיק ראיות',why:'נמצא כרטיס קשור, אבל הראיה לא מתאימה במדויק לחומר, להיקף ולתקופה שבטענה.',known:topic.snapshot.headlineHe,missing:'ראיה ישירה לאותו גוף, מוצר, תקופה והיקף.',evidence:src?{claim:src.claimHe||topic.snapshot.headlineHe,published:src.dateLabel,url:src.sourceUrl||src.url}:null,topicSlug:topic.slug}]}
- return[{status:'אין מספיק ראיות',why:'לא נמצאה ראיה ישירה בכרטיסי המחסור ובמקורות שלהם.',known:'לא ידוע מהמאגר.',missing:'מקור ישיר עם גוף, מוצר, תקופה והיקף.',evidence:null}];
+  return[{status:'אין מספיק ראיות',why:'נמצא כרטיס קשור ('+topic.nameHe+'), אבל הראיה לא מתאימה במדויק לחומר, להיקף ולתקופה שבטענה.',known:topic.snapshot.headlineHe,missing:'ראיה ישירה לאותו גוף, מוצר, תקופה והיקף.',evidence:src?{claim:src.claimHe||topic.snapshot.headlineHe,published:src.dateLabel,url:src.sourceUrl||src.url}:null,topicSlug:topic.slug}]}
+ // 5. out of coverage: say so, empty evidence, no unrelated source
+ const subject=s.replace(/\s+/g,' ').slice(0,80);
+ return[{status:'מחוץ לכיסוי המאגר',why:'אין במאגר נתונים על "'+subject+'". הנושא לא נמצא בכרטיסי המחסור ובמקורות שלהם, ולכן אין ראיה להציג.',known:'לא ידוע מהמאגר.',missing:'מקור ישיר על הנושא הזה, עם גוף, מוצר, תקופה והיקף.',evidence:null}];
 }
 function renderClaimFollows(){const box=$('#claimFollowBox');if(!box)return;const f=store('claimFollows')||[];
  box.innerHTML=f.length?'<h3>טענות במעקב</h3>'+f.map(x=>`<p>• ${esc(x.claim)}<br><span class="small">נדרש לבדיקה מחדש: ${esc(x.missing)} · נשמר ${esc(x.savedAt)}</span></p>`).join(''):''}
@@ -1281,7 +1340,7 @@ $('#claimFollow').onclick=()=>{const q=$('#claimInput').value.trim();if(!q)retur
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=18').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=23').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 load();setInterval(load,30*60e3);
