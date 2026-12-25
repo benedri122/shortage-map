@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T21:01:49.043378Z",
+ "updated": "2026-12-25T21:25:51.706175Z",
  "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
@@ -105,7 +105,7 @@
   }
  ],
  "failures": [
-  "company RSS failed for 2/38: AMD: HTTP Error 429: Too Many Requests; GD: HTTP Error 429: Too Many Requests",
+  "company RSS failed for 1/38: COPX: HTTP Error 429: Too Many Requests",
   "economy WCESTUS1: HTTP Error 404: Not Found"
  ]
 }
