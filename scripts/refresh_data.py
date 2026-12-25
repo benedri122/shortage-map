@@ -12,6 +12,13 @@ This script updates ONLY what free public sources can update identically:
 - Accuracy board: fills only pending checkpoints whose due date has passed
   (frozen calls/start prices are never rewritten)
 - SEC EDGAR latest filing for seeded watchlist (MU/ASML)
+- Serious free economics layer (no paid key): FRED public CSV (policy rate,
+  10y yield, CPI inflation, unemployment, industrial production, copper/
+  aluminium prices) and EIA series served via FRED (WTI oil, Henry Hub gas,
+  weekly crude stocks), plus commodity indices already in the board.
+  Every value carries name/value/date/source+link and a plain-Hebrew reason
+  tied to a shortage/company; a feed update is added ONLY when a new
+  observation date is published (first sighting seeds state silently).
 - Hourly company tracking for every exposed/leader/watchlist company: an
   update is added ONLY for a new relevant RSS headline (<=48h), a sharp
   price move (>=3% on the day), or a new SEC filing (8-K/10-Q/10-K/20-F/6-K).
@@ -328,6 +335,153 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
     return added, failures, stats
 
 
+# --- Serious free economics layer: FRED public CSV + EIA (via FRED) ---
+# No API key, no spending. Values are never invented: a failed fetch keeps
+# the previous indicator and records the failure.
+ECON_SERIES = [
+ # id, nameHe, unitHe, transform, sourceName, topics, tickers, whyHe
+ ("DFF", "ריבית הבנק המרכזי בארה״ב", "%", "level", "FRED / Federal Reserve",
+  ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+  "ריבית גבוהה מייקרת מימון לפרויקטי חשמל ומפעלי שבבים, ולכן יכולה לדחות הרחבת אספקה."),
+ ("DGS10", "תשואת אג״ח ממשלתי אמריקאי ל־10 שנים", "%", "level", "FRED / U.S. Treasury",
+  ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+  "זו עלות הכסף ארוכת הטווח: כשהיא עולה, פרויקטים גדולים כמו רשת חשמל ומפעלי שבבים יקרים יותר למימון."),
+ ("CPIAUCSL", "אינפלציה בארה״ב (מדד מחירים לצרכן, שינוי שנתי)", "% בשנה", "yoy", "FRED / BLS",
+  ["copper", "fertilizer", "shipping"], ["COPX", "MOO", "SEA"],
+  "אינפלציה גבוהה לוחצת על הבנק המרכזי להשאיר ריבית גבוהה ומייקרת חומרי גלם ושילוח לחברות."),
+ ("UNRATE", "אבטלה בארה״ב", "%", "level", "FRED / BLS",
+  ["ai-memory", "copper"], ["MU", "COPX"],
+  "אבטלה נמוכה אומרת ביקוש חזק ועובדים קשים לגיוס במפעלים; עלייה חדה מסמנת האטה בביקוש."),
+ ("INDPRO", "ייצור תעשייתי בארה״ב (שינוי שנתי)", "% בשנה", "yoy", "FRED / Federal Reserve",
+  ["copper", "rare-earths", "grid-equipment"], ["COPX", "REMX", "GRID"],
+  "כשמפעלים מייצרים יותר, הם צורכים יותר נחושת, מתכות וציוד חשמל — ביקוש ישיר למחסורים שאנחנו עוקבים אחריהם."),
+ ("PCOPPUSDM", "מחיר נחושת עולמי", "דולר לטון", "level", "FRED / IMF",
+  ["copper", "grid-equipment"], ["COPX", "FCX"],
+  "מחיר הנחושת הוא הלב של מחסור הנחושת: עלייה מתמשכת מעלה רווח לכורים ועלות ליצרני כבלים ורשת."),
+ ("PALUMUSDM", "מחיר אלומיניום עולמי", "דולר לטון", "level", "FRED / IMF",
+  ["grid-equipment", "shipping"], ["GRID", "SEA"],
+  "אלומיניום הוא חומר מרכזי בכבלי חשמל ובתעשייה; מחירו משפיע על עלות הרחבת רשת החשמל."),
+ ("DCOILWTICO", "מחיר נפט WTI", "דולר לחבית", "level", "EIA (דרך FRED)",
+  ["shipping", "fertilizer"], ["SEA", "XOM", "CVX"],
+  "נפט יקר מייקר שילוח ודשנים ומעלה הכנסות לחברות אנרגיה; זול עושה את ההפך."),
+ ("DHHNGSP", "מחיר גז טבעי Henry Hub", "דולר ל־MMBtu", "level", "EIA (דרך FRED)",
+  ["fertilizer", "grid-equipment"], ["MOO", "NEE"],
+  "גז הוא חומר גלם לדשנים ודלק לתחנות כוח; מחירו קובע עלות ייצור דשן וחשמל."),
+ ("WCESTUS1", "מלאי נפט גולמי מסחרי בארה״ב (בלי רזרבה אסטרטגית)", "אלף חביות", "level", "EIA (דרך FRED)",
+  ["shipping"], ["SEA", "XOM", "CVX"],
+  "מלאי נמוך אומר כרית ביטחון קטנה: כל תקלת אספקה מזיזה את מחיר הנפט חזק יותר."),
+]
+
+def _fred_rows(series_id, fetch_fn, today):
+    start = (today - timedelta(days=3 * 366)).isoformat()
+    url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}&cosd={start}"
+    text = fetch_fn(url, timeout=10).decode("utf-8", "replace")
+    rows = []
+    for line in text.splitlines()[1:]:
+        parts = line.strip().split(",")
+        if len(parts) < 2 or parts[1] in ("", "."):
+            continue
+        try:
+            rows.append((parts[0], float(parts[1])))
+        except ValueError:
+            continue
+    if len(rows) < 2:
+        raise ValueError(f"only {len(rows)} observations")
+    return rows
+
+def economy_layer(board, now, fetch_fn=fetch):
+    """Refresh serious macro/commodity indicators; feed only on new print."""
+    state = board.setdefault("economy", {}).setdefault("state", {})
+    prev_ind = {i.get("id"): i for i in (board.get("economy") or {}).get("indicators", [])}
+    indicators, failures, added = [], [], 0
+    events = board.setdefault("events", [])
+    seen_cluster = {e.get("clusterKey") for e in events if e.get("clusterKey")}
+    next_id = max([int(e.get("id") or 0) for e in events] + [3000]) + 1
+    valid_topics = {t.get("slug") for t in board.get("topics", [])}
+    from concurrent.futures import ThreadPoolExecutor
+    def _get(spec):
+        try: return spec[0], _fred_rows(spec[0], fetch_fn, now.date()), None
+        except Exception as e: return spec[0], None, e
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        fetched = {sid: (rows, err) for sid, rows, err in ex.map(_get, ECON_SERIES)}
+    for sid, name, unit, transform, source, topics, tickers, why in ECON_SERIES:
+        rows, err = fetched[sid]
+        if err is not None:
+            e = err
+            failures.append(f"economy {sid}: {e}")
+            if sid in prev_ind:
+                indicators.append(prev_ind[sid])  # keep last verified value
+            continue
+        if transform == "yoy":
+            # monthly index: compare with observation ~12 months earlier
+            cur_date, cur_raw = rows[-1]
+            target = (date.fromisoformat(cur_date) - timedelta(days=365)).isoformat()
+            base = min(rows, key=lambda r: abs((date.fromisoformat(r[0]) - date.fromisoformat(target)).days))
+            if abs((date.fromisoformat(base[0]) - date.fromisoformat(target)).days) > 45 or not base[1]:
+                failures.append(f"economy {sid}: no year-ago base")
+                if sid in prev_ind: indicators.append(prev_ind[sid])
+                continue
+            value = round((cur_raw / base[1] - 1) * 100, 2)
+            # previous YoY for change display
+            p_date, p_raw = rows[-2]
+            p_target = (date.fromisoformat(p_date) - timedelta(days=365)).isoformat()
+            p_base = min(rows, key=lambda r: abs((date.fromisoformat(r[0]) - date.fromisoformat(p_target)).days))
+            prev_value = round((p_raw / p_base[1] - 1) * 100, 2) if p_base[1] else None
+            obs_date, prev_date = cur_date, p_date
+        else:
+            obs_date, value = rows[-1][0], round(rows[-1][1], 4)
+            prev_date, prev_value = rows[-2][0], round(rows[-2][1], 4)
+        ind = {"id": sid, "nameHe": name, "value": value, "unitHe": unit,
+               "date": obs_date, "prevValue": prev_value, "prevDate": prev_date,
+               "change": round(value - prev_value, 4) if prev_value is not None else None,
+               "sourceName": source,
+               "sourceUrl": f"https://fred.stlouisfed.org/series/{sid}",
+               "whyHe": why,
+               "affectedTopics": [t for t in topics if t in valid_topics],
+               "tickers": tickers}
+        indicators.append(ind)
+        last_seen = state.get(sid, {}).get("lastDate")
+        state[sid] = {"lastDate": obs_date, "lastValue": value}
+        cluster = f"econ-{sid}-{obs_date}"
+        # Feed ONLY on a genuinely new publication; first sighting seeds silently.
+        # Daily series print every day: feed only on a material move, not noise.
+        material = True
+        if sid in ("DFF", "DGS10"):
+            material = abs(ind["change"] or 0) >= 0.05
+        elif sid in ("DCOILWTICO", "DHHNGSP"):
+            material = bool(prev_value) and abs((ind["change"] or 0) / prev_value * 100) >= 1.0
+        if last_seen and obs_date > last_seen and material and cluster not in seen_cluster:
+            direction = "עלה" if (ind["change"] or 0) > 0 else ("ירד" if (ind["change"] or 0) < 0 else "נשאר")
+            events.insert(0, {
+                "id": next_id, "titleHe": f"נתון כלכלה חדש: {name} — {value} {unit}",
+                "categoryHe": "כלכלה וסחורות",
+                "whatChangedHe": f"פורסם ערך חדש ל־{obs_date}: {value} {unit} ({direction} מ־{prev_value} ב־{prev_date}).",
+                "whyImportantHe": why,
+                "affectedTopics": ind["affectedTopics"], "tickers": tickers,
+                "importance": 3, "scoreChanging": False, "clusterKey": cluster,
+                "sourceName": source, "sourceUrl": ind["sourceUrl"],
+                "sourceTitle": f"{sid} {obs_date}: {value}",
+                "sourceDateLabel": obs_date,
+                "fetchedAt": now.isoformat().replace("+00:00", "Z")})
+            seen_cluster.add(cluster); next_id += 1; added += 1
+    # Commodity indices already verified in the board (topic quotes)
+    commodity = []
+    for t in board.get("topics", []):
+        q = (t.get("snapshot") or {}).get("quote") or {}
+        if t.get("ticker") and q.get("price") is not None:
+            commodity.append({"topicSlug": t.get("slug"), "nameHe": t.get("nameHe"),
+                              "ticker": t["ticker"], "price": q["price"],
+                              "changePercent": q.get("changePercent"),
+                              "date": str(q.get("asOf") or "")[:10],
+                              "sourceName": "Yahoo Finance (מושהה)",
+                              "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(t['ticker'])}",
+                              "whyHe": "מדד הסחורה/התחום מהמאגר: מראה אם השוק כבר מתמחר את המחסור."})
+    board["economy"].update({"updatedAt": now.isoformat().replace("+00:00", "Z"),
+                             "indicators": indicators, "commodityIndices": commodity,
+                             "noteHe": "נתוני כלכלה רשמיים וחינמיים (FRED/EIA). ערך חדש נכנס לפיד רק כשמתפרסם. לא משנה ציון לבד."})
+    return added, failures, {"indicators": len(indicators), "commodityIndices": len(commodity)}
+
+
 def main():
     now = datetime.now(timezone.utc)
     board = json.loads(BOARD.read_text(encoding="utf-8"))
@@ -427,6 +581,9 @@ def main():
     comp_added, comp_failures, comp_stats = company_events(board, now, get)
     failures += comp_failures
     board["companyUpdatesAdded"] = comp_added
+    econ_added, econ_failures, econ_stats = economy_layer(board, now)
+    failures += econ_failures
+    board["economyUpdatesAdded"] = econ_added
     rss_added, rss_failures = rss_events(board, now)
     failures += rss_failures
     board["rssAdded"] = rss_added
@@ -449,7 +606,7 @@ def main():
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "company_tracking": comp_stats, "company_updates_added": comp_added,
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added,
                       "failures": failures}, ensure_ascii=False))
     return 0
 
