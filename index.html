@@ -126,6 +126,11 @@ font-weight:800;font-size:16px;cursor:pointer;min-height:44px}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .chip{background:var(--accent-soft);color:var(--text);border:1px solid color-mix(in srgb,var(--accent) 50%,transparent);
 border-radius:999px;margin:3px;padding:8px 15px;font-weight:700;font-size:15px;min-height:40px}
+.sym-results{display:grid;gap:4px;margin:2px 0 8px}
+.sym-results:empty{display:none}
+.sym-hit{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:right;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:12px;padding:9px 12px;font-size:14px;font-weight:600;min-height:40px;width:100%}
+.sym-hit b{font-weight:900}
+.sym-hit small{color:var(--muted);font-weight:600}
 input,select,textarea{width:100%;padding:13px 15px;border-radius:14px;border:1px solid var(--border);
 background:var(--surface);color:var(--text);font-family:inherit;font-size:16px;margin:5px 0;min-height:44px}
 .msg{padding:12px 15px;border-radius:18px;margin:8px 0;line-height:1.65;white-space:pre-wrap;font-size:16px}
@@ -490,8 +495,8 @@ body.dark .moregrid button{color:var(--text) !important}
  <p class="small">נשמר במכשיר שלך בלבד.</p>
  <div class="card" id="watchlist"></div>
  <div class="card"><h3>הוסף מניה למעקב</h3>
- <input id="addTicker" placeholder="NVDA · סימול" aria-label="סימול, למשל NVDA" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate"><input id="addNote" placeholder="למה עוקבים אחריה?">
- <button id="addWatch">הוסף למעקב</button><p class="small" id="addWatchMsg" role="status"></p><p class="small">אפשר להוסיף רק מניה שקיימת במאגר המאומת שלנו, עם מחיר ותאריך. סימול שלא קיים יידחה.</p></div>
+ <input id="addTicker" placeholder="NVDA · סימול או שם חברה" aria-label="סימול או שם חברה, למשל NVDA" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="addTickerResults"></div><input id="addNote" placeholder="למה עוקבים אחריה?">
+ <button id="addWatch">הוסף למעקב</button><p class="small" id="addWatchMsg" role="status"></p><p class="small">אפשר להוסיף כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד) לפי הרשימה הרשמית של Nasdaq Trader. חפש לפי סימול או שם. סימול שלא קיים ברשימה יידחה.</p></div>
  </section>
 <section id="portfolio" class="page">
  <h2>תיק וירטואלי: בונים תיק בלי כסף אמיתי</h2>
@@ -528,9 +533,9 @@ body.dark .moregrid button{color:var(--text) !important}
  <h2>כל תחום: למה הוא זז?</h2>
  <div id="sectors"></div>
  </section><section id="stock" class="page"><h2>בדוק מניה אחת</h2>
-<p class="small">קודם “למה היא זזה?”, אחר כך חוזקות וסיכונים. דוגמאות: NVDA · MU · TSM · AMD · COPX · SPY</p><div class="card"><h3>בחינת מניה והשוואה</h3>
- <input id="examineTicker" placeholder="MU · סימול לבחינה" aria-label="סימול לבחינה, למשל MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate"><button id="examineBtn">בחן מניה</button>
- <input id="cmpA" placeholder="MU · מניה ראשונה" aria-label="מניה ראשונה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate"><input id="cmpB" placeholder="NVDA · מניה שנייה" aria-label="מניה שנייה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">
+<p class="small">כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. קודם “למה היא זזה?”, אחר כך חוזקות וסיכונים. דוגמאות: NVDA · MU · TSM · AMD · COPX · SPY</p><div class="card"><h3>בחינת מניה והשוואה</h3>
+ <input id="examineTicker" placeholder="MU · סימול או שם חברה" aria-label="סימול לבחינה, למשל MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
+ <input id="cmpA" placeholder="MU · מניה ראשונה" aria-label="מניה ראשונה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpAResults"></div><input id="cmpB" placeholder="NVDA · מניה שנייה" aria-label="מניה שנייה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpBResults"></div>
  <button id="cmpBtn">השווה</button><div id="examineOut" class="small"></div></div>
 </section><section id="method" class="page"><h2>השיטה שלנו: איך מחליטים בלי לנחש</h2><p class="small">מה חסר ← מי מרוויח ← משלמים יותר? ← המחיר כבר יודע?</p><div class="card" id="methodBox"></div><h2>האם צדקנו?</h2><p class="small">קריאות ישנות לא משכתבים. בודקים מה קרה באמת.</p><div class="card" id="accuracyBox"></div>
  </section><section id="shortagesPage" class="page"><h2>מה חסר בעולם עכשיו? <span class="gloss">ציון לחץ/סיכון, לא מדידה מדויקת</span></h2>
@@ -557,7 +562,7 @@ const store=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):loc
 function ilTime(iso){try{return new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return iso||'—'}}
 async function load(){
   let board=null;
-  try{const r=await fetch('board.json?v=29&t='+Date.now(),{cache:'no-store'});board=await r.json()}catch(e){}
+  try{const r=await fetch('board.json?v=30&t='+Date.now(),{cache:'no-store'});board=await r.json()}catch(e){}
   const stale=!board||!board.updatedAt||(Date.now()-new Date(board.updatedAt)>12*3600e3);
   if(stale){try{const r=await fetch('api/data',{cache:'no-store'});if(r.ok){const fresh=await r.json();
     if(fresh&&fresh.topics&&(!board||new Date(fresh.updatedAt)>new Date(board.updatedAt||0))){
@@ -748,7 +753,8 @@ function seedWatch(){return (B.seedWatchlist||[]).map(x=>({ticker:x.ticker,note:
 function watch(){return store('watch')||seedWatch()}
 function priceOf(t){const ex=(B.extraQuotes||{})[t];if(ex?.price)return ex.price;const s=seedWatch().find(x=>x.ticker===t);if(s?.price)return s.price;
  for(const x of[...(B.topics||[]),...(B.markets||[])])if(x.ticker===t&&x.snapshot.quote?.price)return x.snapshot.quote.price;
- const sec=(B.method?.sectors||[]).find(x=>x.ticker===t);return sec?.price||null}
+ const sec=(B.method?.sectors||[]).find(x=>x.ticker===t);if(sec?.price)return sec.price;
+ return liveQuoteCache()[t]?.price||null}
 let MAP_FILTER='all';
 function mapFilterTopics(topics){return MAP_FILTER==='active'?topics.filter(isActive):MAP_FILTER==='future'?topics.filter(t=>t.snapshot.status==='future_risk'):topics}
 function renderMapCounts(topics){
@@ -792,7 +798,12 @@ function openMarket(slug){goPage('markets');
  const d=document.getElementById('market-'+slug);
  if(d){d.open=true;d.scrollIntoView?.({behavior:'smooth',block:'start'})}}
 function openEvent(id){goPage('feed')}
-function openStock(ticker){goPage('stock');const i=$('#examineTicker');if(i)i.value=ticker;
+async function openStock(ticker){goPage('stock');const i=$('#examineTicker');if(i)i.value=ticker;
+ $('#examineOut').innerHTML='<p class="small">בודק את הסימול ברשימה הרשמית…</p>';
+ const dir=await ensureSymbol(ticker);
+ if(!dir&&!knownTickers().has(String(ticker).toUpperCase())){
+  $('#examineOut').innerHTML='<p class="small">הסימול '+esc(String(ticker).toUpperCase())+' לא קיים ברשימת המניות הרשמית של Nasdaq Trader, ולכן אי אפשר לבחון אותו. בדוק את האותיות.</p>';return}
+ if(!quoteFor(ticker)?.price)await fetchLiveQuote(ticker);
  $('#examineOut').innerHTML=examine(ticker)}
 const cta='<span class="open-cta">לחץ לפירוט מלא <span class="chev">‹</span></span>';
 
@@ -811,7 +822,8 @@ function topicsForTicker(ticker){const slugs=[...new Set(exposuresFor(ticker).ma
 function quoteFor(ticker){const t=(ticker||'').toUpperCase();const ex=(B.extraQuotes||{})[t];if(ex)return ex;
  const seed=seedWatch().find(x=>x.ticker===t);
  for(const x of[...(B.topics||[]),...(B.markets||[])])if(x.ticker===t&&x.snapshot.quote?.price)return{ticker:t,price:x.snapshot.quote.price,changePercent:x.snapshot.quote.changePercent,priceDate:String(x.snapshot.quote.asOf||'').slice(0,10),dividendLabelHe:x.snapshot.quote.dividendLabelHe,spark:x.snapshot.quote.spark,history:x.snapshot.quote.history};
- if(seed)return{...seed,sourceName:'מאגר האפליקציה'};const sec=(B.method?.sectors||[]).find(x=>x.ticker===t);return sec?{ticker:t,price:sec.price,priceDate:sec.closeDate}:null}
+ if(seed)return{...seed,sourceName:'מאגר האפליקציה'};const sec=(B.method?.sectors||[]).find(x=>x.ticker===t);if(sec)return{ticker:t,price:sec.price,priceDate:sec.closeDate};
+ const live=liveQuoteCache()[t];return live||null}
 function followTopics(){return store('followTopics')||{}}
 function followBtn(t){const on=!!followTopics()[t.slug];return `<button class="chip follow-btn" data-follow="${esc(t.slug)}" onclick="event.stopPropagation()">${on?'✓ עוקב אחרי המחסור':'עקוב אחרי המחסור'}</button>`}
 function bindFollow(root){$$( (root||'')+' [data-follow]').forEach(b=>b.onclick=e=>{e.stopPropagation();const f=followTopics();
@@ -1131,7 +1143,7 @@ function render(){
 const PLAIN_COMPANY={MU:['מיקרון, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית, ומיקרון כבר מכרה מראש את כל הייצור שלה לשנה הבאה'],SKHY:['SK hynix, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית'],ASML:['ASML, חברה שמייצרת מכונות לייצור שבבים','יש ביקוש גדול למכונות שמייצרות שבבים'],NVDA:['אנבידיה, חברת שבבי בינה מלאכותית','יש ביקוש גדול לשבבי בינה מלאכותית וקשה להגדיל אספקה מהר'],TSM:['TSMC, חברה שמייצרת שבבים עבור חברות אחרות','יש עומס בייצור שבבים מתקדמים']};
 function plainCompany(ticker){const t=(ticker||'').toUpperCase();if(PLAIN_COMPANY[t])return PLAIN_COMPANY[t];
  const seed=seedWatch().find(x=>x.ticker===t),topic=topicsForTicker(t)[0];
- return [seed?.nameHe||t,topic?plainText(topic.snapshot.headlineHe):''];}
+ const dir=symInfo(t);return [seed?.nameHe||dir?.name||t,topic?plainText(topic.snapshot.headlineHe):''];}
 function plainStockLine(ticker,chg){const [who,bg]=plainCompany(ticker);
  const move=chg==null?'':chg<0?` ירדה היום ב־${fmt(Math.abs(chg),2)}%.`:chg>0?` עלתה היום ב־${fmt(chg,2)}%.`:' לא זזה היום.';
  return `${who}${move}${bg?' ברקע: '+bg+'.':''}`;}
@@ -1149,6 +1161,58 @@ function whyMoved(ticker){
  if(ev)return ev.titleHe;
  return '';
 }
+
+/* ===== Full listed-symbol directory (official Nasdaq Trader, free) =====
+   symbols.json is built hourly by scripts/build_symbols.py from
+   nasdaqlisted.txt + otherlisted.txt. Listing proves only that the
+   security trades on that exchange; shortage exposure is shown only
+   when documented in the board, never invented. */
+let SYM=null,SYM_MAP=null,SYM_P=null;
+function loadSymbols(){if(SYM)return Promise.resolve(SYM);
+ if(!SYM_P)SYM_P=fetch('symbols.json?v=30').then(r=>r.ok?r.json():null).then(d=>{
+   if(d&&Array.isArray(d.symbols)){SYM=d;SYM_MAP=new Map(d.symbols.map(r=>[r[0],r]))}
+   return SYM}).catch(()=>null);
+ return SYM_P}
+function symInfo(t){const r=SYM_MAP?.get(String(t||'').trim().toUpperCase());if(!r)return null;
+ return{ticker:r[0],name:r[1],exchange:(SYM.exchanges||{})[r[2]]||r[2],etf:!!r[3]}}
+async function ensureSymbol(t){await loadSymbols();return symInfo(t)}
+function searchSymbols(q){q=String(q||'').trim().toUpperCase();if(!q||!SYM)return[];
+ const pre=[],byName=[];
+ for(const r of SYM.symbols){if(r[0].startsWith(q))pre.push(r);
+  else if(r[1].toUpperCase().includes(q))byName.push(r);
+  if(pre.length>=40&&byName.length>=40)break}
+ pre.sort((a,b)=>a[0].length-b[0].length||a[0].localeCompare(b[0]));
+ return pre.concat(byName).slice(0,12).map(r=>symInfo(r[0]))}
+function attachSymbolSearch(inputId,boxId,onPick){const inp=document.getElementById(inputId),box=document.getElementById(boxId);
+ if(!inp||!box)return;let seq=0;
+ inp.addEventListener('input',async()=>{const my=++seq,q=inp.value.trim();
+  if(q.length<1){box.innerHTML='';return}
+  await loadSymbols();if(my!==seq)return;
+  const hits=searchSymbols(q);
+  box.innerHTML=hits.length?hits.map(h=>`<button type="button" class="sym-hit" data-sym="${esc(h.ticker)}"><span><b dir="ltr">${esc(h.ticker)}</b> <span dir="ltr">${esc(h.name)}</span></span><small>${esc(h.exchange)}${h.etf?' · קרן ETF':''}</small></button>`).join('')
+   :`<p class="small">לא נמצא סימול או חברה בשם הזה ברשימה הרשמית.</p>`;
+  box.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.sym;box.innerHTML='';if(onPick)onPick(b.dataset.sym)})});
+ inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},250))}
+/* Live price for any listed symbol, free Yahoo chart endpoint, cached on
+   device. If it cannot be fetched, no price is shown — never invented. */
+function liveQuoteCache(){return store('liveQuotes')||{}}
+async function fetchLiveQuote(t){t=String(t||'').trim().toUpperCase();if(!t)return null;
+ const cache=liveQuoteCache(),hit=cache[t];
+ if(hit&&Date.now()-hit.at<6*3600e3)return hit;
+ try{const y=t.replace(/\./g,'-');
+  const r=await fetch('https://query1.finance.yahoo.com/v8/finance/chart/'+encodeURIComponent(y)+'?range=5d&interval=1d');
+  if(!r.ok)throw new Error(r.status);
+  const res=(await r.json())?.chart?.result?.[0],meta=res?.meta||{};
+  const closes=(res?.indicators?.quote?.[0]?.close||[]).filter(x=>x!=null);
+  const price=meta.regularMarketPrice??closes[closes.length-1];
+  const prev=meta.chartPreviousClose??closes[closes.length-2];
+  if(!(price>0))throw new Error('no price');
+  const q={ticker:t,price:Math.round(price*100)/100,
+   changePercent:prev>0?Math.round((price/prev-1)*10000)/100:null,
+   priceDate:new Date((meta.regularMarketTime||Date.now()/1000)*1000).toISOString().slice(0,10),
+   sourceName:'Yahoo Finance (מחיר מושהה)',at:Date.now()};
+  cache[t]=q;store('liveQuotes',cache);return q}catch(e){return hit||null}}
+
 function knownTickers(){const m=new Map();
  const add=(t,name)=>{t=String(t||'').toUpperCase();if(t&&!m.has(t))m.set(t,name||t)};
  seedWatch().forEach(x=>add(x.ticker,x.nameHe));Object.values(B.extraQuotes||{}).forEach(x=>add(x.ticker,x.nameHe));
@@ -1162,12 +1226,18 @@ function haltLine(ticker){const h=haltInfo(ticker);
  if(!h)return '<div class="halt-line halt-none">עצירת מסחר / איסור מסחר: אין נתון מאומת במאגר.</div>';
  return `<div class="halt-line halt-yes">${h.banned?'אסור לסחור במניה':'המסחר במניה נעצר'} · ${esc(h.date)}${h.reasonHe?' · סיבה: '+esc(h.reasonHe):''} · <a target="_blank" rel="noopener" href="${esc(h.sourceUrl)}">${esc(h.sourceName||'מקור מאומת')}</a></div>`}
 function renderWatch(){const w=watch();$('#watchlist').innerHTML=w.map((x,i)=>{const p=priceOf(x.ticker)||x.price;
- const seed=seedWatch().find(y=>y.ticker===x.ticker),chg=x.changePercent??seed?.changePercent,why=whyMovedDir(x.ticker,chg);
- return `<div class="row watch-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(x.ticker)}</b> ${seed?.nameHe?esc(seed.nameHe):''} ${p?`<span dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">$${fmt(p,2)}</span>`:''} ${changeChip(chg)}
+ const seed=seedWatch().find(y=>y.ticker===x.ticker),chg=x.changePercent??seed?.changePercent??quoteFor(x.ticker)?.changePercent,why=whyMovedDir(x.ticker,chg),dirName=x.name||symInfo(x.ticker)?.name;
+ return `<div class="row watch-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(x.ticker)}</b> ${seed?.nameHe?esc(seed.nameHe):dirName?esc(dirName):''} ${p?`<span dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">$${fmt(p,2)}</span>`:''} ${changeChip(chg)}
  ${haltLine(x.ticker)}<div class="watch-why"><div class="plain-line">${esc(why)}</div><div class="small">לחץ לפירוט מלא כדי לראות את ההסבר המקצועי, הדוחות והמקורות.</div></div></div>
  <span class="watch-actions"><button class="chip" data-detail="${esc(x.ticker)}">לפירוט מלא ‹</button><button class="chip" data-del="${i}">הסר</button></span></div>`}).join('')||'<p class="small">המעקב ריק.</p>';
  $$('#watchlist [data-del]').forEach(b=>b.onclick=()=>{const a=watch();a.splice(+b.dataset.del,1);store('watch',a);renderWatch()});
- $$('#watchlist [data-detail]').forEach(b=>b.onclick=()=>openStock(b.dataset.detail))}
+ $$('#watchlist [data-detail]').forEach(b=>b.onclick=()=>openStock(b.dataset.detail));
+ // Directory-only watch items: load names and try a free live price once.
+ const missing=w.filter(x=>!priceOf(x.ticker)||!symInfo(x.ticker));
+ if(missing.length&&!renderWatch._filling){renderWatch._filling=1;
+  loadSymbols().then(async()=>{let changed=false;
+   for(const x of missing){if(!priceOf(x.ticker)){const q=await fetchLiveQuote(x.ticker);if(q)changed=true}}
+   renderWatch._filling=0;if(changed||missing.some(x=>symInfo(x.ticker)))renderWatch()})}}
 
 function paperPortfolio(){const p=store('paperPortfolioV29');if(p&&typeof p.cash==='number'&&p.holdings)return p;return{cash:30000,holdings:{}}}
 function savePaper(p){store('paperPortfolioV29',p)}
@@ -1325,24 +1395,31 @@ if(store('theme')==='dark')document.body.classList.add('dark');
 function openAI(){$('#aiPanel').hidden=false;$('#chatBox input')?.focus()}
 $('#aiBubble').onclick=openAI;$('#aiClose').onclick=()=>{$('#aiPanel').hidden=true};
 $$('[data-ask]').forEach(b=>b.onclick=()=>{openAI();const i=$('#chatBox input');if(i){i.value=b.dataset.ask;$('#chatBox form').requestSubmit()}});
-$('#addWatch').onclick=()=>{const t=$('#addTicker').value.trim().toUpperCase(),msg=$('#addWatchMsg');
- const known=knownTickers(),q=quoteFor(t);
- if(!t||!known.has(t)||!q?.price){msg.textContent='הסימול '+(t||'')+' לא קיים במאגר המאומת שלנו, ולכן לא נוסף. בדוק את האותיות, או בחר מניה שמופיעה באפליקציה.';return}
+$('#addWatch').onclick=async()=>{const t=$('#addTicker').value.trim().toUpperCase(),msg=$('#addWatchMsg');
+ if(!t){msg.textContent='כתוב סימול או שם חברה.';return}
+ msg.textContent='בודק את הסימול ברשימה הרשמית…';
+ const dir=await ensureSymbol(t),known=knownTickers().has(t);
+ if(!dir&&!known){msg.textContent='הסימול '+t+' לא קיים ברשימת המניות הרשמית של Nasdaq Trader (NASDAQ/NYSE/AMEX ועוד), ולכן לא נוסף. בדוק את האותיות או חפש לפי שם חברה.';return}
  const a=watch();if(a.find(x=>x.ticker===t)){msg.textContent=t+' כבר במעקב שלך.';return}
- a.push({ticker:t,note:$('#addNote').value.trim()});store('watch',a);msg.textContent=t+' נוספה למעקב. מחיר מאומת: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.';renderWatch()};
+ let q=quoteFor(t);if(!q?.price)q=await fetchLiveQuote(t);
+ a.push({ticker:t,name:dir?.name||'',exchange:dir?.exchange||'',note:$('#addNote').value.trim()});store('watch',a);
+ msg.textContent=t+(dir?' ('+dir.name+', '+dir.exchange+')':'')+' נוספה למעקב.'+(q?.price?' מחיר: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.':' מחיר לא נטען כרגע ממקור חינמי; ננסה שוב בפתיחה הבאה.');
+ renderWatch()};
 function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=seedWatch().find(x=>x.ticker===t);
  const exps=exposuresFor(t),linked=topicsForTicker(t);
  const leader=[];(B.markets||[]).forEach(m=>(m.snapshot.leaders||[]).forEach(l=>{if(l.ticker===t)leader.push(m.nameHe+': '+l.roleHe)}));
  return{t,q,seed,exps,linked,leader,why:whyMovedDir(t,q?.changePercent)}}
 function examine(t){const d=examineData(t);if(!d.t)return'';
- return `${haltLine(d.t)}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן להסבר</span></summary>
+ const dir=symInfo(d.t);
+ const dirLine=dir?`<p class="small"><b dir="ltr">${esc(dir.ticker)}</b> <span dir="ltr">${esc(dir.name)}</span> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`:'';
+ return `${haltLine(d.t)}${dirLine}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן להסבר</span></summary>
  <p><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(d.t)}</b>${d.q?.nameHe?' '+esc(d.q.nameHe):''}${d.q?.price?` · $${fmt(d.q.price,2)} <span class="small">נכון ל־${esc(d.q.priceDate||'לא ידוע')}${d.q.sourceName?' · '+esc(d.q.sourceName):''}</span>`:''} ${changeChip(d.q?.changePercent)}${d.q?.dividendLabelHe?' <span class="tag">'+esc(d.q.dividendLabelHe)+'</span>':''}</p>
  ${d.seed?.statusHe?`<p class="small">${esc(d.seed.statusHe)}</p>`:''}
  ${d.leader.length?`<h3>איפה היא מובילה?</h3>${d.leader.map(x=>`<p class="small">${esc(x)}</p>`).join('')}`:''}
  ${d.linked.length?d.linked.map(topic=>`<p class="small">מחסור קשור: <b>${esc(topic.nameHe)}</b> · ציון לחץ/סיכון ${topic.snapshot.pressure}/100 <span class="gloss">לא מדידה מדויקת</span></p>${scoreBar(topic.snapshot.pressure,'shortage',topic)}`).join('')+
    d.exps.map(e=>`<div class="company-check"><b>${esc(e.topicNameHe||'')}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe)}</span><span><b>איך מושפע —</b> ${esc(e.effectHe)}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'אין מקור מאומת במאגר'}</span></span></div>`).join('')+
    d.linked.map(topic=>changeMind(topic)).join('')
-  :companyLinesFallback()}
+  :companyLinesFallback()+'<p class="small">אין חשיפה מאומתת של המניה הזו למחסור במאגר שלנו. זה לא אומר שאין השפעה בעולם — רק שלא תועדה אצלנו ממקור, ולכן לא ממציאים קשר.</p>'}
  </details><p class="small">ירוק = שווה בדיקה, לא המלצת קנייה.</p>`}
 function compareTable(a,b){const A=examineData(a),B2=examineData(b);
  const row=(label,f)=>`<tr><th>${label}</th><td>${f(A)}</td><td>${f(B2)}</td></tr>`;
@@ -1354,12 +1431,22 @@ function compareTable(a,b){const A=examineData(a),B2=examineData(b);
  ${row('תפקיד וחשיפה',d=>d.exps.length?d.exps.map(e=>esc(e.roleHe)+' — '+esc(e.effectHe)).join('<br>'):'אין נתון מאומת במאגר')}
  ${row('מקור',d=>d.exps.find(e=>e.sourceUrl)?`<a target="_blank" rel="noopener" href="${esc(d.exps.find(e=>e.sourceUrl).sourceUrl)}">${esc(d.exps.find(e=>e.sourceUrl).sourceTitle||'מקור')}</a>`:'לא אומת')}
  </table></div><p class="small">ירוק = שווה בדיקה, לא המלצת קנייה.</p>`}
-$('#examineBtn').onclick=()=>$('#examineOut').innerHTML=examine($('#examineTicker').value);
-$('#cmpBtn').onclick=()=>$('#examineOut').innerHTML=compareTable($('#cmpA').value,$('#cmpB').value);
+$('#examineBtn').onclick=()=>openStock($('#examineTicker').value.trim());
+$('#cmpBtn').onclick=async()=>{const a=$('#cmpA').value.trim().toUpperCase(),b=$('#cmpB').value.trim().toUpperCase();
+ $('#examineOut').innerHTML='<p class="small">בודק את הסימולים ברשימה הרשמית…</p>';
+ const [da,db]=await Promise.all([ensureSymbol(a),ensureSymbol(b)]),known=knownTickers();
+ const bad=[!da&&!known.has(a)?a:null,!db&&!known.has(b)?b:null].filter(Boolean);
+ if(bad.length){$('#examineOut').innerHTML='<p class="small">הסימול '+esc(bad.join(', '))+' לא קיים ברשימת המניות הרשמית של Nasdaq Trader, ולכן אי אפשר להשוות. בדוק את האותיות.</p>';return}
+ await Promise.all([quoteFor(a)?.price?null:fetchLiveQuote(a),quoteFor(b)?.price?null:fetchLiveQuote(b)]);
+ $('#examineOut').innerHTML=compareTable(a,b)};
+attachSymbolSearch('addTicker','addTickerResults');
+attachSymbolSearch('examineTicker','examineTickerResults',t=>openStock(t));
+attachSymbolSearch('cmpA','cmpAResults');
+attachSymbolSearch('cmpB','cmpBResults');
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=29').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=30').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 load();setInterval(load,30*60e3);
