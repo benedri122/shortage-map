@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T14:59:49.393441Z",
+ "updated": "2026-12-25T15:01:43.902094Z",
  "note": "מתעדכן אוטומטית פעם ביום: מחירים מושהים, מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
@@ -104,5 +104,10 @@
    "statusHe": "דוח SEC אחרון: 6-K מ־2026-10-14"
   }
  ],
- "failures": []
+ "failures": [
+  "RSS copper: HTTP Error 429: Too Many Requests",
+  "RSS grid-equipment: HTTP Error 429: Too Many Requests",
+  "RSS fertilizer: HTTP Error 429: Too Many Requests",
+  "RSS shipping: HTTP Error 429: Too Many Requests"
+ ]
 }
