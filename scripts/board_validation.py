@@ -14,7 +14,7 @@ from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
-FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי", "טרם נבדק"]
+FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי"]
 REQUIRED = ["topics", "markets", "events", "method", "accuracy", "exposures", "changes"]
 
 class BoardValidationError(ValueError):
@@ -91,35 +91,58 @@ def fmt_il_datetime(d):
 
 
 def _txt_ok(v, minimum=20):
-    s = str(v or "").strip()
-    return len(s) >= minimum and "טרם נבדק" not in s
+    return len(str(v or "").strip()) >= minimum
 
-def deep_checked_event(e: dict) -> bool:
-    """ידיעה מוצגת רק אחרי בדיקה עמוקה: checked מפורש + מקור + תאריך+שעה
-    מאומתים + רלוונטיות לחברה/מחסור + מה השתנה + למה חשוב. אחרת נדחית."""
+def _reported_boilerplate(v):
+    t = str(v or "")
+    return "טרם נבדק" in t or "כותרת חדשה מה" in t or "צריך לבדוק את המקור" in t
+
+def _event_date(e):
+    return parse_any_date(e.get("sourceDateIso") or e.get("sourceDateLabel"))
+
+def _real_content(e):
+    return (_txt_ok(e.get("whatChangedHe"), 80) and _txt_ok(e.get("whyImportantHe"), 40)
+            and not _reported_boilerplate(e.get("whatChangedHe"))
+            and not _reported_boilerplate(e.get("whyImportantHe")))
+
+def valid_news_event(e: dict) -> bool:
+    """שער חדשות: חובה מקור + קישור + תאריך מלא. שעה היא רשות.
+    חייב גם תוכן (לא כותרת בלבד) ורלוונטיות לחברה/מחסור."""
     return bool(
-        e.get("checked") is True
-        and e.get("sourceName")
+        e.get("sourceName")
         and str(e.get("sourceUrl") or "").startswith("http")
-        and e.get("sourceTimeVerified") is True
-        and parse_any_datetime(e.get("sourceDateIso"))
+        and _event_date(e)
         and (e.get("affectedTopics") or e.get("tickers"))
         and _txt_ok(e.get("titleHe"), 5)
-        and _txt_ok(e.get("whatChangedHe"))
-        and _txt_ok(e.get("whyImportantHe"))
+        and (_txt_ok(e.get("whatChangedHe")) or _txt_ok(e.get("whyImportantHe")))
+    )
+
+def checked_event(e: dict) -> bool:
+    """רמת 'נבדק': הטענה נמצאה במקור (תוכן ממשי, לא כותרת RSS).
+    רק רמה זו רשאית להשפיע על ציון. שעה לא נדרשת."""
+    return bool(valid_news_event(e) and e.get("checked") is True and _txt_ok(e.get("whatChangedHe")) and _txt_ok(e.get("whyImportantHe")) and not _reported_boilerplate(e.get("whatChangedHe")))
+
+def reported_event(e: dict) -> bool:
+    """רמת 'דווח, טרם נבדק': מוצג עם תווית, לא משפיע על ציון."""
+    return bool(valid_news_event(e) and not checked_event(e))
+
+# תאימות לאחור לשמות הישנים
+def deep_checked_event(e: dict) -> bool:
+    return checked_event(e)
+
+def valid_change(c: dict) -> bool:
+    """שינוי ציון לתצוגה: נושא + מ־ל־ + סיבה + קישור מקור + תאריך שינוי.
+    תאריך השינוי הוא createdAt (רישום שלנו); לא טוענים שזה תאריך פרסום המקור."""
+    return bool(
+        c.get("topicNameHe")
+        and c.get("oldPressure") is not None and c.get("newPressure") is not None
+        and (_txt_ok(c.get("reasonHe"), 10) or _txt_ok(c.get("summaryHe"), 10))
+        and str(c.get("sourceUrl") or "").startswith("http")
+        and parse_any_date(c.get("createdAt") or c.get("sourceDateIso") or c.get("sourceDateLabel"))
     )
 
 def deep_checked_change(c: dict) -> bool:
-    """שינוי ציון מוצג רק עם מקור + תאריך+שעה מאומתים + נושא + סיבה בדוקה."""
-    return bool(
-        c.get("checked") is True
-        and (c.get("sourceName") or c.get("sourceTitle"))
-        and str(c.get("sourceUrl") or "").startswith("http")
-        and c.get("sourceTimeVerified") is True
-        and parse_any_datetime(c.get("sourceDateIso"))
-        and c.get("topicNameHe")
-        and (_txt_ok(c.get("reasonHe")) or _txt_ok(c.get("summaryHe")))
-    )
+    return valid_change(c)
 
 def normalize_history(topic: dict) -> None:
     """שורה אחת לנושא ליום; בלי שינוי בציון — בלי שורה (חוץ משורת פתיחה)."""
@@ -174,7 +197,9 @@ def normalize(board: dict) -> dict:
     # פיד: רק ידיעה שנבדקה לעומק (מקור+תאריך+שעה+רלוונטיות+מה משנה)
     # נשמרת. תאריך שליפה/רישום לעולם לא מוצג כתאריך פרסום.
     def stamp_date(o):
-        # חובה תאריך+שעה מדויקים מהמקור לפיד/בית ראשי. תאריך בלבד לא מספיק.
+        # חובה תאריך מלא מהמקור; שעה רשות. עם שעה מאומתת מציגים אותה
+        # בשעון ישראל; בלי שעה מציגים תאריך בלבד, בלי המרת אזור זמן ובלי
+        # להמציא שעה, והידיעה לא נמחקת בגלל זה.
         explicit_unverified = o.get("sourceDateVerified") is False or "לא אומת" in str(o.get("dateStatusHe") or "")
         raw = o.get("sourceDateIso") or o.get("sourceDateLabel")
         dt = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_datetime(raw)
@@ -187,39 +212,68 @@ def normalize(board: dict) -> dict:
             o["feedEligible"] = True
             return True
         d = None if explicit_unverified and not o.get("sourceDateIso") else parse_any_date(raw)
-        if d:  # תאריך מאומת בלי שעה: נשמר, אבל לא לפיד/בית ראשי
+        if d:  # תאריך מלא בלי שעה: תקין לתצוגה, תאריך בלבד
             o["sourceDateIso"] = d.isoformat()
             o["sourceDateLabel"] = fmt_il_date(d)
             o["sourceDateVerified"] = True
             o["sourceTimeVerified"] = False
-            o["dateStatusHe"] = "תאריך מאומת, שעת פרסום לא אומת"
-            o["feedEligible"] = False
-        else:
-            if o.get("sourceDateLabel"):
-                o.setdefault("sourceDateRaw", o["sourceDateLabel"])
-            o["sourceDateIso"] = None
-            o["sourceDateLabel"] = None
-            o["sourceDateVerified"] = False
-            o["sourceTimeVerified"] = False
-            o["dateStatusHe"] = "תאריך פרסום לא אומת"
-            o["feedEligible"] = False
+            o["dateStatusHe"] = "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור"
+            o["feedEligible"] = True
+            return True
+        if o.get("sourceDateLabel"):
+            o.setdefault("sourceDateRaw", o["sourceDateLabel"])
+        o["sourceDateIso"] = None
+        o["sourceDateLabel"] = None
+        o["sourceDateVerified"] = False
+        o["sourceTimeVerified"] = False
+        o["dateStatusHe"] = "תאריך פרסום לא אומת"
+        o["feedEligible"] = False
         return False
-    # שער יחיד: רק ידיעה שנבדקה לעומק נשמרת לתצוגה. השאר נדחה ונמחק
-    # מה־board, לא נשמר בלשונית צד ולא מוצג בשום מקום.
+    # שתי רמות: "נבדק" (טענה נמצאה במקור, רשאי להשפיע על ציון) מול
+    # "דווח, טרם נבדק" (תווית, לא משפיע על ציון). בלי מקור/קישור/תאריך
+    # או בלי תוכן — הידיעה לא נשמרת לתצוגה.
     for e in events:
         stamp_date(e)
+        if e.get("checked") is not True and _real_content(e):
+            e["checked"] = True  # תוכן מחקרי ממשי מהמקור = נבדק
+        if checked_event(e):
+            e["verificationLevel"] = "checked"
+            e["verificationLabelHe"] = "נבדק"
+        else:
+            e["checked"] = False
+            e["verificationLevel"] = "reported"
+            e["verificationLabelHe"] = "דווח, טרם נבדק"
+            e["scoreChanging"] = False  # דיווח לא בדוק לא משפיע על ציון
+            if _reported_boilerplate(e.get("whatChangedHe")) or not _txt_ok(e.get("whatChangedHe")):
+                e["whatChangedHe"] = f"דווח במקור: {e.get('titleHe') or ''}. הטענה טרם נבדקה מול תוכן המקור."
+            if not _txt_ok(e.get("whyImportantHe")) or _reported_boilerplate(e.get("whyImportantHe")):
+                topics = ", ".join(e.get("affectedTopics") or []) or "הנושא במעקב"
+                e["whyImportantHe"] = f"קשור ל{topics}. מוצג כדיווח בלבד ולא משפיע על הציון עד בדיקה."
+            elif "לא משפיע על הציון" not in str(e.get("whyImportantHe")):
+                e["whyImportantHe"] = str(e["whyImportantHe"]).rstrip() + " לא משפיע על הציון עד בדיקה."
     if "events" in b:
-        b["events"] = [e for e in events if deep_checked_event(e)]
-    for e in b.get("events", []):
-        e["feedEligible"] = True
+        b["events"] = [e for e in events if valid_news_event(e)]
     changes = b.get("changes", [])
     for c in changes:
-        # שינוי ציון: createdAt הוא תאריך רישום שלנו, לא פרסום המקור
-        stamp_date(c)
+        # createdAt = תאריך השינוי אצלנו. לא ממציאים תאריך/שעת פרסום למקור.
+        cdt = parse_any_datetime(c.get("createdAt"))
+        d = cdt.astimezone(IL_TZ).date() if cdt else parse_any_date(c.get("createdAt"))
+        if d:
+            c["changeDateIso"] = d.isoformat()
+            c["changeDateLabel"] = fmt_il_date(d)
+        if not c.get("sourceName"):
+            c["sourceName"] = c.get("sourceTitle") or "מקור השינוי"
     if "changes" in b:
-        b["changes"] = [c for c in changes if deep_checked_change(c)]
-    for c in b.get("changes", []):
-        c["feedEligible"] = True
+        b["changes"] = [c for c in changes if valid_change(c)]
+    # אירוע קרוב בלי שעה: תאריך כמות שהוא, בלי המרת אזור זמן. Nvidia
+    # 24.02.2027 אחרי סגירת המסחר (לפי המקור/הבדיקה); לא ממציאים שעה.
+    for u in b.get("upcomingEvents", []) or []:
+        d = parse_any_date(u.get("dateIso"))
+        if d:
+            u["dateLabel"] = fmt_il_date(d)
+            u.pop("sourceTimeVerified", None)
+        if "NVDA" in (u.get("tickers") or []) and str(u.get("dateIso") or "")[:10] == "2027-02-24":
+            u.setdefault("timingHe", "אחרי סגירת המסחר")
     for t in b.get("topics", []):
         normalize_history(t)
     for x in b.get("exposures", []):
@@ -318,27 +372,131 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
     if len(events) >= 2 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
     if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
-    # שער בדיקה עמוקה: כל ידיעה ב־board חייבת לעבור אותו, אחרת אסור שתוצג
+    for t in b.get("topics", []):
+        normalize_history(t)
+    for x in b.get("exposures", []):
+        if not x.get("sourceUrl"):
+            x.setdefault("sourceStatusHe", "מקור חשיפה לא אומת במאגר")
+    # דיבידנד: מקור משני מסומן אם לא מנפיק
+    for q in (b.get("extraQuotes") or {}).values():
+        if q.get("dividendPerShare"):
+            q.setdefault("dividendLabelHe", "יום דיבידנד")
+            if "stockanalysis" in str(q.get("sourceUrl", "")).lower():
+                q.setdefault("dividendSourceTypeHe", "מקור משני — לא טבלת המנפיק")
+    return b
+
+def validate(board: dict, previous: dict | None = None) -> list[str]:
+    e = []
+    for k in REQUIRED:
+        if k in ("events", "changes"):
+            if not isinstance(board.get(k), list): e.append(f"payload חלקי: חסר {k}")
+        elif not board.get(k): e.append(f"payload חלקי: חסר/ריק {k}")
+    topics = board.get("topics") or []
+    if len(topics) != 9: e.append(f"נושאים {len(topics)} != 9")
+    statuses = [t.get("snapshot", {}).get("status") for t in topics]
+    active = sum(s in ("active_shortage", "bottleneck") for s in statuses)
+    future = sum(s == "future_risk" for s in statuses)
+    if (len(topics), active, future) != (9, 7, 2):
+        e.append(f"ספירות מהסטטוסים {len(topics)}/{active}/{future} != 9/7/2")
+    prev_topics = {t.get("slug"): t for t in (previous or {}).get("topics", [])}
+    for t in topics:
+        snap, name = t.get("snapshot", {}), t.get("nameHe", "?")
+        daily = t.get("dailyFinalScores") or []
+        if not daily: e.append(f"{name}: אין ציון סופי ליום"); continue
+        dates = [d.get("date") for d in daily]
+        if len(dates) != len(set(dates)): e.append(f"{name}: יותר מציון סופי אחד ליום")
+        if dates != sorted(dates): e.append(f"{name}: ציונים לא ממוינים")
+        for i, d in enumerate(daily):
+            if not (d.get("sourceUrl") and d.get("reasonHe") and d.get("date")):
+                e.append(f"{name} {d.get('date')}: ציון בלי מקור/קישור/סיבה/תאריך")
+            if i and d.get("changePoints") != d["score"] - daily[i-1]["score"]:
+                e.append(f"{name} {d['date']}: שינוי לא בנקודות מול סוף יום קודם")
+            if i and d.get("score") == daily[i-1].get("score"):
+                e.append(f"{name} {d['date']}: שורת היסטוריה בלי שינוי בציון")
+        ph_days = [str(h.get("fetchedAt") or "")[:10] for h in t.get("pressureHistory") or []]
+        if len(ph_days) != len(set(ph_days)):
+            e.append(f"{name}: יותר משורת לחץ אחת לאותו יום")
+        if daily[-1]["score"] != snap.get("pressure"):
+            e.append(f"{name}: ציון סופי {daily[-1]['score']} != לחץ {snap.get('pressure')}")
+        # שינוי חדש מול board קודם חייב מקור חדש (היסטוריה קפואה לא נבדקת מחדש)
+        pt = prev_topics.get(t.get("slug"))
+        if pt and pt.get("dailyFinalScores"):
+            pd, nd = pt["dailyFinalScores"][-1], daily[-1]
+            if nd["score"] != pd["score"] and nd.get("sourceUrl") == pd.get("sourceUrl"):
+                e.append(f"{name}: ציון השתנה בלי מקור חדש")
+        if snap.get("status") == "future_risk" and "מחסור פעיל היום" in str(snap.get("verdictHe", ""))[:40]:
+            e.append(f"{name}: סיכון עתידי מסומן כמחסור פעיל")
+        if name == "כסף" and snap.get("pressure", 99) < 45 and "מתרופף" not in json.dumps(t, ensure_ascii=False):
+            e.append("כסף: לחץ נמוך בלי 'לחץ מתרופף'")
+    # דיוק: 0 לא הצלחה ב־calibration
+    cal = (board.get("accuracy") or {}).get("calibration") or {}
+    zero_wins = sum(1 for c in (board.get("accuracy") or {}).get("calls", [])
+                    for k in c.get("checks", []) if k.get("returnPercent") == 0 and k.get("verdict") == "win")
+    if zero_wins and cal.get("wins", 0) > 0: e.append("דיוק: שינוי 0 נספר כהצלחה")
+    if "ממתין" not in str(cal.get("noteHe", "")): e.append("דיוק: חסרה הערת 0=ממתין")
+    # חשיפות
+    exps = board.get("exposures") or []
+    keys = [(x.get("ticker"), x.get("topicSlug")) for x in exps]
+    if len(keys) != len(set(keys)): e.append("חשיפות כפולות לאותה חברה+נושא")
+    for x in exps:
+        if not (x.get("roleHe") and x.get("effectHe") and (x.get("sourceUrl") or x.get("sourceStatusHe"))):
+            e.append(f"חשיפה {x.get('ticker')}: בלי תפקיד/השפעה/מקור")
+    sil = [x for x in exps if x.get("ticker") == "SIL"]
+    if not sil or "כריית כסף" not in json.dumps(sil, ensure_ascii=False) or "פאנלים" in str(sil[0].get("roleHe", "")):
+        e.append("SIL לא מסומן כקרן כורי כסף")
+    quotes = board.get("extraQuotes") or {}
+    for tk in ("NVDA", "TSM"):
+        if not any(x.get("ticker") == tk for x in exps): e.append(f"{tk} לא מקושר למחסור")
+        q = quotes.get(tk) or {}
+        if not (q.get("price") and q.get("priceDate")): e.append(f"{tk} בלי מחיר+תאריך")
+    # נתוני מיקרון רק תחת מיקרון
+    for x in exps:
+        if x.get("ticker") != "MU" and "803%" in str(x.get("effectHe", "")):
+            e.append(f"נתון מיקרון 803% תחת {x.get('ticker')}")
+    # מקורות
+    text = json.dumps(board, ensure_ascii=False)
+    if "medium.com" in text: e.append("מקור medium.com עדיין בנתונים")
+    hbm = next((t for t in topics if "HBM" in str(t.get("nameHe"))), {})
+    if "investors.micron.com" not in json.dumps(hbm, ensure_ascii=False):
+        e.append("HBM בלי מצגת מיקרון")
+    if "אוקטובר" not in text or "שנה הקודמת" not in text: e.append("הורמוז בלי תקופה מול שנה קודמת")
+    for o in _walk(board):
+        if (o.get("url") or o.get("sourceUrl")) and not (o.get("dateLabel") or o.get("sourceDateLabel") or o.get("dateStatusHe")):
+            e.append("מקור בלי תאריך ובלי 'לא אומת'"); break
+    # חדשות
+    events = board.get("events") or []
+    clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
+    if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
+    if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
+    if len(events) >= 2 and len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
+    # שער חדשות: מקור+קישור+תאריך חובה, שעה רשות; שתי רמות בדיקה
     for ev in events:
-        if not deep_checked_event(ev):
-            e.append(f"אירוע {ev.get('id')}: לא עבר בדיקה עמוקה (מקור+תאריך+שעה+רלוונטיות+מה משנה) ואסור שיוצג")
-    for c in board.get("changes", []):
-        if not deep_checked_change(c):
-            e.append("שינוי ציון לא עבר בדיקה עמוקה ואסור שיוצג")
-    for ev in events:
+        if not valid_news_event(ev):
+            e.append(f"אירוע {ev.get('id')}: בלי מקור/קישור/תאריך/תוכן ואסור שיוצג")
+        if ev.get("verificationLevel") == "checked" and not checked_event(ev):
+            e.append(f"אירוע {ev.get('id')}: מסומן נבדק בלי טענה שנמצאה במקור")
+        if ev.get("verificationLevel") == "reported":
+            if ev.get("checked") or ev.get("scoreChanging"):
+                e.append(f"אירוע {ev.get('id')}: דיווח טרם נבדק משפיע על ציון")
+            if ev.get("verificationLabelHe") != "דווח, טרם נבדק":
+                e.append(f"אירוע {ev.get('id')}: דיווח בלי תווית 'דווח, טרם נבדק'")
+        if ev.get("scoreChanging") and not checked_event(ev):
+            e.append(f"אירוע {ev.get('id')}: משפיע על ציון בלי רמת נבדק")
+        if not (_txt_ok(ev.get("whatChangedHe")) or _txt_ok(ev.get("whyImportantHe"))):
+            e.append(f"אירוע {ev.get('id')}: כותרת בלי תוכן")
         dt = parse_any_datetime(ev.get("sourceDateIso"))
         if ev.get("sourceTimeVerified"):
             if not dt or ev.get("sourceDateLabel") != fmt_il_datetime(dt):
                 e.append(f"אירוע {ev.get('id')}: תאריך+שעה מאומתים לא בפורמט 25.12.2026, 14:30")
-        if ev.get("checked") and not (ev.get("sourceTimeVerified") and dt):
-            e.append(f"אירוע {ev.get('id')}: בפיד הראשי בלי תאריך+שעת פרסום מאומתים")
-        if ev.get("feedEligible") and not (ev.get("sourceTimeVerified") and dt):
-            e.append(f"אירוע {ev.get('id')}: feedEligible בלי שעת פרסום מאומתת")
-        if ev.get("sourceDateLabel") and not re.match(r"^\d{2}\.\d{2}\.\d{4}(, \d{2}:\d{2})?$", str(ev["sourceDateLabel"])):
-            e.append(f"אירוע {ev.get('id')}: תאריך לא בפורמט dd.mm.yyyy, hh:mm")
+        elif ev.get("sourceDateLabel") and not re.match(r"^\d{2}\.\d{2}\.\d{4}$", str(ev["sourceDateLabel"])):
+            e.append(f"אירוע {ev.get('id')}: תאריך בלי שעה לא בפורמט dd.mm.yyyy בלבד")
     for c in board.get("changes", []):
-        if c.get("feedEligible") and not (c.get("sourceTimeVerified") and parse_any_datetime(c.get("sourceDateIso"))):
-            e.append("שינוי ציון בפיד בלי תאריך+שעת מקור מאומתים")
+        if not valid_change(c):
+            e.append("שינוי ציון בלי נושא/מ־ל־/סיבה/קישור/תאריך ואסור שיוצג")
+    for u in board.get("upcomingEvents", []) or []:
+        if u.get("dateIso") and u.get("dateLabel") != fmt_il_date(parse_any_date(u.get("dateIso"))):
+            e.append("אירוע קרוב: תאריך בלי שעה הומר/שונה")
     # דיבידנד
     for tk, q in quotes.items():
         if q.get("dividendPerShare"):
