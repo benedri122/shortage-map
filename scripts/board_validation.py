@@ -1,0 +1,176 @@
+"""שער ולידציה לייצור board.json — נכשל בקול, לא כותב נתון מפר.
+
+כללים נאכפים כאן בייצור (refresh_data קורא ל־enforce לפני כתיבה):
+ציון סופי אחד ליום + שינוי רק עם מקור חדש, סטטוס/ספירות, דיוק 0=ממתין,
+שיוך חברות, מקורות/תאריך או "לא אומת", חדשות מאוחדות ומוגבלות,
+דיבידנד, תמחור/לא אומת, טקסט אסור, payload שלם.
+היסטוריה קפואה לא משוכתבת: בדיקת "מקור חדש" חלה על שינוי מול board קודם,
+והדיוק נבדק דרך calibration (0 לא נספר), לא דרך שכתוב קריאות קפואות.
+"""
+from __future__ import annotations
+import copy, json, re
+from pathlib import Path
+
+FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי", "תמחור טרם נבדק"]
+REQUIRED = ["topics", "markets", "events", "method", "accuracy", "exposures", "changes"]
+
+class BoardValidationError(ValueError):
+    def __init__(self, errors): super().__init__("\n".join(errors)); self.errors = errors
+
+def _walk(o):
+    if isinstance(o, dict):
+        yield o
+        for v in o.values(): yield from _walk(v)
+    elif isinstance(o, list):
+        for v in o: yield from _walk(v)
+
+def normalize(board: dict) -> dict:
+    """נרמול דטרמיניסטי: אותם נתונים -> אותו פלט, בלי זמן/אקראיות."""
+    b = copy.deepcopy(board)
+    # מקורות בלי תאריך מסומנים במפורש, לא מומצא תאריך
+    for o in _walk(b):
+        if (o.get("url") or o.get("sourceUrl")) and not (o.get("dateLabel") or o.get("sourceDateLabel")):
+            o.setdefault("dateStatusHe", "תאריך פרסום לא אומת")
+        if "seventhbiz.com" in str(o.get("url") or o.get("sourceUrl") or ""):
+            o["linkStatusHe"] = "קישור שבור — נבדק והחזיר 404"
+    # חדשות: איחוד לפי clusterKey (חברה+אירוע), שומר חשיבות גבוהה ואז חדש
+    seen = {}
+    for e in b.get("events", []):
+        k = e.get("clusterKey") or (tuple(sorted(e.get("tickers") or [])), e.get("titleHe"))
+        cur = seen.get(k)
+        if cur is None or (e.get("importance", 0), e.get("fetchedAt", "")) > (cur.get("importance", 0), cur.get("fetchedAt", "")):
+            seen[k] = e
+    events = sorted(seen.values(), key=lambda e: (-e.get("importance", 0), e.get("fetchedAt", ""), str(e.get("id"))))
+    fives = 0
+    for e in events:
+        if e.get("importance") == 5:
+            fives += 1
+            if fives > 3: e["importance"] = 4
+        if e.get("scoreChangePercent") is not None and e.get("scoreChangePoints") is None:
+            e["scoreChangePoints"] = e.pop("scoreChangePercent")
+    b["events"] = events
+    for x in b.get("exposures", []):
+        if not x.get("sourceUrl"):
+            x.setdefault("sourceStatusHe", "מקור חשיפה לא אומת במאגר")
+    # דיבידנד: מקור משני מסומן אם לא מנפיק
+    for q in (b.get("extraQuotes") or {}).values():
+        if q.get("dividendPerShare"):
+            q.setdefault("dividendLabelHe", "יום דיבידנד")
+            if "stockanalysis" in str(q.get("sourceUrl", "")).lower():
+                q.setdefault("dividendSourceTypeHe", "מקור משני — לא טבלת המנפיק")
+    return b
+
+def validate(board: dict, previous: dict | None = None) -> list[str]:
+    e = []
+    for k in REQUIRED:
+        if not board.get(k): e.append(f"payload חלקי: חסר/ריק {k}")
+    topics = board.get("topics") or []
+    if len(topics) != 9: e.append(f"נושאים {len(topics)} != 9")
+    statuses = [t.get("snapshot", {}).get("status") for t in topics]
+    active = sum(s in ("active_shortage", "bottleneck") for s in statuses)
+    future = sum(s == "future_risk" for s in statuses)
+    if (len(topics), active, future) != (9, 7, 2):
+        e.append(f"ספירות מהסטטוסים {len(topics)}/{active}/{future} != 9/7/2")
+    prev_topics = {t.get("slug"): t for t in (previous or {}).get("topics", [])}
+    for t in topics:
+        snap, name = t.get("snapshot", {}), t.get("nameHe", "?")
+        daily = t.get("dailyFinalScores") or []
+        if not daily: e.append(f"{name}: אין ציון סופי ליום"); continue
+        dates = [d.get("date") for d in daily]
+        if len(dates) != len(set(dates)): e.append(f"{name}: יותר מציון סופי אחד ליום")
+        if dates != sorted(dates): e.append(f"{name}: ציונים לא ממוינים")
+        for i, d in enumerate(daily):
+            if not (d.get("sourceUrl") and d.get("reasonHe") and d.get("date")):
+                e.append(f"{name} {d.get('date')}: ציון בלי מקור/קישור/סיבה/תאריך")
+            if i and d.get("changePoints") != d["score"] - daily[i-1]["score"]:
+                e.append(f"{name} {d['date']}: שינוי לא בנקודות מול סוף יום קודם")
+        if daily[-1]["score"] != snap.get("pressure"):
+            e.append(f"{name}: ציון סופי {daily[-1]['score']} != לחץ {snap.get('pressure')}")
+        # שינוי חדש מול board קודם חייב מקור חדש (היסטוריה קפואה לא נבדקת מחדש)
+        pt = prev_topics.get(t.get("slug"))
+        if pt and pt.get("dailyFinalScores"):
+            pd, nd = pt["dailyFinalScores"][-1], daily[-1]
+            if nd["score"] != pd["score"] and nd.get("sourceUrl") == pd.get("sourceUrl"):
+                e.append(f"{name}: ציון השתנה בלי מקור חדש")
+        if snap.get("status") == "future_risk" and "מחסור פעיל היום" in str(snap.get("verdictHe", ""))[:40]:
+            e.append(f"{name}: סיכון עתידי מסומן כמחסור פעיל")
+        if name == "כסף" and snap.get("pressure", 99) < 45 and "מתרופף" not in json.dumps(t, ensure_ascii=False):
+            e.append("כסף: לחץ נמוך בלי 'לחץ מתרופף'")
+    # דיוק: 0 לא הצלחה ב־calibration
+    cal = (board.get("accuracy") or {}).get("calibration") or {}
+    zero_wins = sum(1 for c in (board.get("accuracy") or {}).get("calls", [])
+                    for k in c.get("checks", []) if k.get("returnPercent") == 0 and k.get("verdict") == "win")
+    if zero_wins and cal.get("wins", 0) > 0: e.append("דיוק: שינוי 0 נספר כהצלחה")
+    if "ממתין" not in str(cal.get("noteHe", "")): e.append("דיוק: חסרה הערת 0=ממתין")
+    # חשיפות
+    exps = board.get("exposures") or []
+    keys = [(x.get("ticker"), x.get("topicSlug")) for x in exps]
+    if len(keys) != len(set(keys)): e.append("חשיפות כפולות לאותה חברה+נושא")
+    for x in exps:
+        if not (x.get("roleHe") and x.get("effectHe") and (x.get("sourceUrl") or x.get("sourceStatusHe"))):
+            e.append(f"חשיפה {x.get('ticker')}: בלי תפקיד/השפעה/מקור")
+    sil = [x for x in exps if x.get("ticker") == "SIL"]
+    if not sil or "כריית כסף" not in json.dumps(sil, ensure_ascii=False) or "פאנלים" in str(sil[0].get("roleHe", "")):
+        e.append("SIL לא מסומן כקרן כורי כסף")
+    quotes = board.get("extraQuotes") or {}
+    for tk in ("NVDA", "TSM"):
+        if not any(x.get("ticker") == tk for x in exps): e.append(f"{tk} לא מקושר למחסור")
+        q = quotes.get(tk) or {}
+        if not (q.get("price") and q.get("priceDate")): e.append(f"{tk} בלי מחיר+תאריך")
+    # נתוני מיקרון רק תחת מיקרון
+    for x in exps:
+        if x.get("ticker") != "MU" and "803%" in str(x.get("effectHe", "")):
+            e.append(f"נתון מיקרון 803% תחת {x.get('ticker')}")
+    # מקורות
+    text = json.dumps(board, ensure_ascii=False)
+    if "medium.com" in text: e.append("מקור medium.com עדיין בנתונים")
+    hbm = next((t for t in topics if "HBM" in str(t.get("nameHe"))), {})
+    if "investors.micron.com" not in json.dumps(hbm, ensure_ascii=False):
+        e.append("HBM בלי מצגת מיקרון")
+    if "אוקטובר" not in text or "שנה הקודמת" not in text: e.append("הורמוז בלי תקופה מול שנה קודמת")
+    for o in _walk(board):
+        if (o.get("url") or o.get("sourceUrl")) and not (o.get("dateLabel") or o.get("sourceDateLabel") or o.get("dateStatusHe")):
+            e.append("מקור בלי תאריך ובלי 'לא אומת'"); break
+    # חדשות
+    events = board.get("events") or []
+    clusters = [ev.get("clusterKey") for ev in events if ev.get("clusterKey")]
+    if len(clusters) != len(set(clusters)): e.append("חדשות לא מאוחדות לפי חברה+אירוע")
+    if sum(ev.get("importance") == 5 for ev in events) > 3: e.append("יותר מ־3 אירועי 5/5")
+    if len({ev.get("importance") for ev in events}) < 2: e.append("דירוגי חדשות לא שונים")
+    if re.search(r"שינוי ציון[^0-9]{0,12}[+-]?\d+(\.\d+)?%", text): e.append("שינוי ציון באחוזים")
+    # דיבידנד
+    for tk, q in quotes.items():
+        if q.get("dividendPerShare"):
+            if q.get("dividendLabelHe") != "יום דיבידנד": e.append(f"{tk}: בלי תווית יום דיבידנד")
+            if q.get("prevClose") and q.get("price"):
+                expect = ((q["price"] + q["dividendPerShare"]) / q["prevClose"] - 1) * 100
+                if abs(expect - q.get("changePercent", 999)) > 0.05:
+                    e.append(f"{tk}: שינוי לא כולל דיבידנד ({q.get('changePercent')} != {expect:.2f})")
+    # תמחור / טקסט אסור / מילון
+    if not board.get("valuation"): e.append("אין בדיקת תמחור/לא אומת")
+    for bad in FORBIDDEN:
+        if bad in text: e.append(f"טקסט אסור: {bad}")
+    if "שווה בדיקה" not in text: e.append("חסר 'שווה בדיקה'")
+    gloss = board.get("glossary") or []
+    terms = [g.get("termHe") for g in gloss if isinstance(g, dict)]
+    if len(terms) != len(set(terms)): e.append("מילון עם מונח כפול")
+    return e
+
+def enforce(board: dict, previous: dict | None = None) -> dict:
+    """מחזיר board מנורמל תקין, או זורק BoardValidationError. דטרמיניסטי."""
+    out = normalize(board)
+    errors = validate(out, previous)
+    if errors: raise BoardValidationError(errors)
+    return out
+
+def main(argv=None):
+    import sys
+    path = Path(argv[1]) if argv and len(argv) > 1 else Path(__file__).resolve().parents[2] / "market-app-standalone/board.json"
+    board = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        enforce(board); print(f"OK {path}"); return 0
+    except BoardValidationError as ex:
+        print("VALIDATION FAILED:\n" + "\n".join("- " + x for x in ex.errors)); return 1
+
+if __name__ == "__main__":
+    import sys; sys.exit(main(sys.argv))
