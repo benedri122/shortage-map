@@ -127,14 +127,17 @@ def rss_events(board, now):
                 src_el = item.find("source")
                 src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
                 if not title or not link or link in existing or title.lower() in titles: continue
+                try: pub_d = parsedate_to_datetime(pub).date()
+                except Exception: continue  # no verifiable date -> not a feed card
+                if pub_d < now.date() - timedelta(days=7) or pub_d > now.date() + timedelta(days=1): continue
                 board.setdefault("events", []).insert(0, {
                     "id": next_id, "titleHe": RSS_TITLE_HE.get(title, "עדכון חדש בנושא " + t["nameHe"]), "categoryHe": t["nameHe"],
                     "whatChangedHe": "כותרת חדשה מה־RSS. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
                     "whyImportantHe": "קשור לנושא " + t["nameHe"] + ". צריך לבדוק את המקור לפני מסקנה.",
                     "affectedTopics": [t["slug"]], "tickers": [t["ticker"]] if t.get("ticker") else [],
-                    "importance": 3, "scoreChanging": False, "clusterKey": "rss-" + link[-40:],
+                    "importance": 3, "scoreChanging": False, "checked": False, "clusterKey": "rss-" + link[-40:],
                     "sourceName": src, "sourceUrl": link, "sourceTitle": title,
-                    "sourceDateLabel": pub, "fetchedAt": now.isoformat().replace("+00:00","Z")})
+                    "sourceDateLabel": pub_d.isoformat(), "sourceDateIso": pub_d.isoformat(), "fetchedAt": now.isoformat().replace("+00:00","Z")})
                 existing.add(link); titles.add(title.lower()); next_id += 1; added += 1
                 break  # one new item per topic per day: feed, not noise
         except Exception as e:
@@ -207,6 +210,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
         if str(ev.get("sourceTitle") or "").strip().lower() in seen_title: return False
         ev["id"] = next_id; next_id += 1
         ev.setdefault("scoreChanging", False)
+        ev.setdefault("checked", False)  # company tracking: unchecked until read in depth
         ev["fetchedAt"] = now.isoformat().replace("+00:00", "Z")
         events.insert(0, ev)
         seen_cluster.add(ev["clusterKey"]); seen_url.add(ev["sourceUrl"])
@@ -458,7 +462,7 @@ def economy_layer(board, now, fetch_fn=fetch):
                 "whatChangedHe": f"פורסם ערך חדש ל־{obs_date}: {value} {unit} ({direction} מ־{prev_value} ב־{prev_date}).",
                 "whyImportantHe": why,
                 "affectedTopics": ind["affectedTopics"], "tickers": tickers,
-                "importance": 3, "scoreChanging": False, "clusterKey": cluster,
+                "importance": 3, "scoreChanging": False, "checked": True, "clusterKey": cluster,
                 "sourceName": source, "sourceUrl": ind["sourceUrl"],
                 "sourceTitle": f"{sid} {obs_date}: {value}",
                 "sourceDateLabel": obs_date,

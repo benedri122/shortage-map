@@ -9,6 +9,8 @@
 """
 from __future__ import annotations
 import copy, json, re
+from datetime import date
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 FORBIDDEN = ["מומלץ", "[object Object]", "undefined", "NaN", "לפי לפי", "תמחור טרם נבדק"]
@@ -23,6 +25,64 @@ def _walk(o):
         for v in o.values(): yield from _walk(v)
     elif isinstance(o, list):
         for v in o: yield from _walk(v)
+
+HE_MONTHS = {"ינואר":1,"פברואר":2,"מרץ":3,"מרס":3,"אפריל":4,"מאי":5,"יוני":6,"יולי":7,
+             "אוגוסט":8,"ספטמבר":9,"אוקטובר":10,"נובמבר":11,"דצמבר":12}
+
+def parse_any_date(v, ref_year=None):
+    """תאריך מלא מכל פורמט במאגר -> date, או None. לא ממציא תאריך חלקי."""
+    if not v: return None
+    t = str(v).strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", t)
+    if m:
+        try: return date(int(m[1]), int(m[2]), int(m[3]))
+        except ValueError: return None
+    m = re.match(r"^(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?$", t)
+    if m:
+        y = int(m[3]) if m[3] else ref_year
+        if y is None: return None
+        if y < 100: y += 2000
+        try: return date(y, int(m[2]), int(m[1]))
+        except ValueError: return None
+    m = re.match(r"^(\d{1,2})\s+ב(\S+)(?:\s+(\d{4}))?$", t)
+    if m and m[2] in HE_MONTHS:
+        y = int(m[3]) if m[3] else ref_year
+        if y is None: return None
+        try: return date(y, HE_MONTHS[m[2]], int(m[1]))
+        except ValueError: return None
+    try:
+        d = parsedate_to_datetime(t)
+        return d.date() if d else None
+    except Exception:
+        return None
+
+def fmt_il_date(d):
+    return f"{d.day:02d}.{d.month:02d}.{d.year}" if d else None
+
+def normalize_history(topic: dict) -> None:
+    """שורה אחת לנושא ליום; בלי שינוי בציון — בלי שורה (חוץ משורת פתיחה)."""
+    by_day = {}
+    for f in topic.get("dailyFinalScores") or []:
+        if f.get("date"): by_day[f["date"]] = f  # אחרון באותו יום מנצח
+    out = []
+    for day in sorted(by_day):
+        f = dict(by_day[day])
+        if out and f.get("score") == out[-1].get("score"):
+            continue
+        f["changePoints"] = (f["score"] - out[-1]["score"]) if out else None
+        out.append(f)
+    if out: topic["dailyFinalScores"] = out
+    by_day = {}
+    for h in topic.get("pressureHistory") or []:
+        d = str(h.get("fetchedAt") or "")[:10]
+        if d: by_day[d] = h
+    out = []
+    for day in sorted(by_day):
+        h = by_day[day]
+        if out and h.get("pressure") == out[-1].get("pressure"):
+            continue
+        out.append(h)
+    if out: topic["pressureHistory"] = out
 
 def normalize(board: dict) -> dict:
     """נרמול דטרמיניסטי: אותם נתונים -> אותו פלט, בלי זמן/אקראיות."""
@@ -49,6 +109,18 @@ def normalize(board: dict) -> dict:
         if e.get("scoreChangePercent") is not None and e.get("scoreChangePoints") is None:
             e["scoreChangePoints"] = e.pop("scoreChangePercent")
     b["events"] = events
+    # פיד: תאריך אחיד dd.mm.yyyy + סימון בדיקה מפורש
+    ref = parse_any_date(b.get("updatedAt") or b.get("exportedAt"))
+    ref_year = ref.year if ref else None
+    for e in events:
+        d = parse_any_date(e.get("sourceDateIso") or e.get("sourceDateLabel"), ref_year)
+        if d:
+            e["sourceDateIso"] = d.isoformat()
+            e["sourceDateLabel"] = fmt_il_date(d)
+        if "checked" not in e:
+            e["checked"] = "טרם נבדק" not in str(e.get("whatChangedHe") or "")
+    for t in b.get("topics", []):
+        normalize_history(t)
     for x in b.get("exposures", []):
         if not x.get("sourceUrl"):
             x.setdefault("sourceStatusHe", "מקור חשיפה לא אומת במאגר")
@@ -84,6 +156,11 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
                 e.append(f"{name} {d.get('date')}: ציון בלי מקור/קישור/סיבה/תאריך")
             if i and d.get("changePoints") != d["score"] - daily[i-1]["score"]:
                 e.append(f"{name} {d['date']}: שינוי לא בנקודות מול סוף יום קודם")
+            if i and d.get("score") == daily[i-1].get("score"):
+                e.append(f"{name} {d['date']}: שורת היסטוריה בלי שינוי בציון")
+        ph_days = [str(h.get("fetchedAt") or "")[:10] for h in t.get("pressureHistory") or []]
+        if len(ph_days) != len(set(ph_days)):
+            e.append(f"{name}: יותר משורת לחץ אחת לאותו יום")
         if daily[-1]["score"] != snap.get("pressure"):
             e.append(f"{name}: ציון סופי {daily[-1]['score']} != לחץ {snap.get('pressure')}")
         # שינוי חדש מול board קודם חייב מקור חדש (היסטוריה קפואה לא נבדקת מחדש)
