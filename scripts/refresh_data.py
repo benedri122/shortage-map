@@ -12,6 +12,11 @@ This script updates ONLY what free public sources can update identically:
 - Accuracy board: fills only pending checkpoints whose due date has passed
   (frozen calls/start prices are never rewritten)
 - SEC EDGAR latest filing for seeded watchlist (MU/ASML)
+- Hourly company tracking for every exposed/leader/watchlist company: an
+  update is added ONLY for a new relevant RSS headline (<=48h), a sharp
+  price move (>=3% on the day), or a new SEC filing (8-K/10-Q/10-K/20-F/6-K).
+  Deduped by URL/title/clusterKey + companyTracking state; Hebrew title,
+  source+date on every update, marked "טרם נבדקה לעומק", never changes scores.
 It does NOT rewrite Hebrew research text or pressure scores: those come from
 the Space research and flow in via a board.json re-export (see SYNC-he.md),
 or later via a paid AI/data provider. No API keys, no spending.
@@ -19,7 +24,8 @@ On failure, previous values stay and the failure is recorded. Never invents.
 """
 from __future__ import annotations
 import json, re, statistics, sys, urllib.parse, urllib.request, xml.etree.ElementTree as ET
-from datetime import datetime, timezone, date
+from datetime import datetime, timezone, date, timedelta
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -128,6 +134,200 @@ def rss_events(board, now):
             failures.append(f"RSS {t.get('slug')}: {e}")
     return added, failures
 
+# --- Hourly company tracking (exposures + leaders + watchlist) ---
+PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
+RSS_MAX_AGE_HOURS = 48         # only fresh headlines become updates
+SEC_FORMS = ("8-K", "10-Q", "10-K", "20-F", "6-K")
+SEC_FIRST_SEEN_DAYS = 7        # first run: alert only if filing is this fresh
+TICKER_ALIASES = {"TSMC": "TSM"}  # board label -> traded ticker
+COMPANY_EN = {"MU": "Micron", "NVDA": "Nvidia", "TSM": "TSMC", "AMD": "AMD",
+ "AVGO": "Broadcom", "ASML": "ASML", "SKHY": "SK hynix", "SIL": "silver miners ETF",
+ "COPX": "copper miners ETF", "SEA": "shipping ETF", "GRID": "smart grid ETF",
+ "GOOGL": "Alphabet", "AMZN": "Amazon", "MSFT": "Microsoft", "AAPL": "Apple",
+ "XOM": "Exxon Mobil", "CVX": "Chevron", "NEE": "NextEra Energy",
+ "CEG": "Constellation Energy", "GEV": "GE Vernova", "ETN": "Eaton",
+ "PWR": "Quanta Services", "FCX": "Freeport-McMoRan", "BHP": "BHP",
+ "RIO": "Rio Tinto", "NEM": "Newmont", "LMT": "Lockheed Martin", "RTX": "RTX",
+ "GD": "General Dynamics", "RHM.DE": "Rheinmetall", "LLY": "Eli Lilly",
+ "NVO": "Novo Nordisk", "PFE": "Pfizer", "AZN": "AstraZeneca", "JPM": "JPMorgan",
+ "BAC": "Bank of America", "IBN": "ICICI Bank", "HDB": "HDFC Bank"}
+
+def tracked_companies(board):
+    """Every company we must follow: exposures, market leaders, watchlist.
+    One entry per traded ticker; topics/roles merged, nothing invented."""
+    out = {}
+    def add(ticker, name, topic_slug=None, topic_name=None):
+        if not ticker: return
+        tk = TICKER_ALIASES.get(str(ticker).strip().upper(), str(ticker).strip().upper())
+        c = out.setdefault(tk, {"ticker": tk, "nameHe": name or tk, "topics": [], "topicNames": []})
+        if name and (c["nameHe"] == tk or len(str(name)) > len(c["nameHe"])): c["nameHe"] = name
+        if topic_slug and topic_slug not in c["topics"]: c["topics"].append(topic_slug)
+        if topic_name and topic_name not in c["topicNames"]: c["topicNames"].append(topic_name)
+    valid_topics = {t.get("slug") for t in board.get("topics", [])}
+    for x in board.get("exposures", []):
+        add(x.get("ticker"), x.get("nameHe"),
+            x.get("topicSlug") if x.get("topicSlug") in valid_topics else None, x.get("topicNameHe"))
+    for m in board.get("markets", []):
+        for l in (m.get("snapshot") or {}).get("leaders", []):
+            add(l.get("ticker"), l.get("name"), None, m.get("nameHe"))
+    for w in (board.get("seedWatchlist") or []) + (board.get("watchlist") or []):
+        if isinstance(w, dict): add(w.get("ticker"), w.get("nameHe"))
+    return [out[k] for k in sorted(out)]
+
+def _pub_dt(text):
+    try:
+        d = parsedate_to_datetime(text)
+        return d.astimezone(timezone.utc) if d.tzinfo else d.replace(tzinfo=timezone.utc)
+    except Exception:
+        return None
+
+def company_events(board, now, get_rows, fetch_fn=fetch):
+    """Add an update only when something relevant actually happened.
+    Returns (added, failures, stats). Deduped; Hebrew title; source+date;
+    every auto update is marked not-yet-checked and never moves a score."""
+    companies = tracked_companies(board)
+    state = board.setdefault("companyTracking", {}).setdefault("companies", {})
+    events = board.setdefault("events", [])
+    seen_url = {(e.get("sourceUrl") or "") for e in events}
+    seen_title = {str(e.get("sourceTitle") or e.get("titleHe") or "").strip().lower() for e in events}
+    seen_cluster = {e.get("clusterKey") for e in events if e.get("clusterKey")}
+    next_id = max([int(e.get("id") or 0) for e in events] + [2000]) + 1
+    added, failures = 0, []
+    stats = {"tracked": len(companies), "rss": 0, "price": 0, "sec": 0}
+    def push(ev):
+        nonlocal added, next_id
+        if ev["clusterKey"] in seen_cluster or (ev["sourceUrl"] and ev["sourceUrl"] in seen_url): return False
+        if str(ev.get("sourceTitle") or "").strip().lower() in seen_title: return False
+        ev["id"] = next_id; next_id += 1
+        ev.setdefault("scoreChanging", False)
+        ev["fetchedAt"] = now.isoformat().replace("+00:00", "Z")
+        events.insert(0, ev)
+        seen_cluster.add(ev["clusterKey"]); seen_url.add(ev["sourceUrl"])
+        seen_title.add(str(ev.get("sourceTitle") or "").strip().lower())
+        added += 1
+        return True
+    def base(c, kind):
+        return {"categoryHe": (c["topicNames"][0] if c["topicNames"] else "מעקב חברות"),
+                "affectedTopics": c["topics"], "tickers": [c["ticker"]],
+                "whatChangedHe": "", "whyImportantHe":
+                f"{c['nameHe']} ({c['ticker']}) במעקב כי היא חשופה ל"
+                + (", ".join(c["topicNames"]) if c["topicNames"] else "נושא במאגר")
+                + ". טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת."}
+    # 1) Sharp price move (also refreshes extraQuotes for every tracked company)
+    quotes = board.setdefault("extraQuotes", {})
+    for c in companies:
+        tk = c["ticker"]; rows = get_rows(tk)
+        if not rows: continue
+        closes = [r["close"] for r in rows]
+        price, chg, pdate = round(closes[-1], 2), round(pct(closes, 1), 2), rows[-1]["date"]
+        old = quotes.get(tk) or {}
+        if old.get("dividendPerShare") and old.get("priceDate") == pdate:
+            chg = old.get("changePercent", chg)  # dividend day: total change, not raw drop
+        else:
+            for k in ("dividendPerShare", "dividendExDate", "dividendLabelHe",
+                      "dividendSourceTypeHe", "prevClose", "rawChangePercent"):
+                old.pop(k, None)
+            old.update({"ticker": tk, "nameHe": c["nameHe"], "price": price,
+                        "changePercent": chg, "priceDate": pdate,
+                        "sourceName": "Yahoo Finance (מושהה)",
+                        "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk)}",
+                        "sourceDateLabel": pdate})
+            old.pop("dateStatusHe", None)
+            quotes[tk] = old
+        st = state.setdefault(tk, {"nameHe": c["nameHe"]})
+        st.update({"nameHe": c["nameHe"], "lastPrice": price,
+                   "lastChangePercent": chg, "priceDate": pdate})
+        if abs(chg) >= PRICE_ALERT_PCT and st.get("lastPriceAlertDate") != pdate:
+            direction = "עלתה" if chg > 0 else "ירדה"
+            ev = base(c, "price")
+            ev.update({"titleHe": f"{c['nameHe']} ({tk}) {direction} בחדות היום: {chg:+.2f}%",
+                       "whatChangedHe": f"המחיר זז {chg:+.2f}% ביום המסחר {pdate}, מעל סף ההתראה של {PRICE_ALERT_PCT:.0f}%. טרם נבדקה לעומק — הסיבה לא אומתה כאן.",
+                       "importance": 4 if abs(chg) >= 5 else 3,
+                       "clusterKey": f"price-{tk}-{pdate}",
+                       "sourceName": "Yahoo Finance (מושהה)",
+                       "sourceUrl": f"https://finance.yahoo.com/quote/{urllib.parse.quote(tk)}",
+                       "sourceTitle": f"{tk} {chg:+.2f}% on {pdate}",
+                       "sourceDateLabel": pdate})
+            if push(ev): stats["price"] += 1; st["lastPriceAlertDate"] = pdate
+    # 2) New relevant RSS headline per company (fresh only, title must name it)
+    rss_fail = []
+    for c in companies:
+        if stats["rss"] >= 12: break  # feed, not noise: cap new headlines per run
+        tk, en = c["ticker"], COMPANY_EN.get(c["ticker"], c["nameHe"])
+        q = f'"{en}" stock' if " " in en else f"{en} {tk} stock"
+        url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(q) + "&hl=en-US&gl=US&ceid=US:en"
+        try:
+            root = ET.fromstring(fetch_fn(url, timeout=15))
+        except Exception as e:
+            rss_fail.append(f"{tk}: {e}"); continue
+        names = {en.lower(), tk.lower(), tk.split(".")[0].lower()}
+        for item in root.iter("item"):
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub_raw = (item.findtext("pubDate") or "").strip()
+            pub = _pub_dt(pub_raw)
+            src_el = item.find("source")
+            src = (src_el.text.strip() if src_el is not None and src_el.text else "Google News RSS")
+            if not title or not link or not pub: continue
+            if now - pub > timedelta(hours=RSS_MAX_AGE_HOURS) or pub > now + timedelta(hours=6): continue
+            if not any(re.search(r"(?<![a-z0-9])" + re.escape(n) + r"(?![a-z0-9])", title.lower()) for n in names): continue
+            if link in seen_url or title.lower() in seen_title: continue
+            ev = base(c, "rss")
+            ev.update({"titleHe": RSS_TITLE_HE.get(title, f"עדכון חדש על {c['nameHe']} ({tk})"),
+                       "whatChangedHe": "כותרת חדשה מה־RSS על החברה. טרם נבדקה לעומק — לא משנה ציון בלי מקור מאומת.",
+                       "importance": 3, "clusterKey": "company-rss-" + link[-40:],
+                       "sourceName": src, "sourceUrl": link, "sourceTitle": title,
+                       "sourceDateLabel": pub.date().isoformat()})
+            if push(ev):
+                stats["rss"] += 1
+                state.setdefault(tk, {}).update({"lastRssUrl": link, "lastRssDate": pub.date().isoformat()})
+            break  # one new headline per company per run
+    if rss_fail:
+        failures.append(f"company RSS failed for {len(rss_fail)}/{len(companies)}: " + "; ".join(rss_fail[:3]))
+    # 3) New SEC filing (CIK from SEC's own ticker map; state prevents repeats)
+    try:
+        cik_map = {str(v.get("ticker", "")).upper(): str(v["cik_str"]).zfill(10)
+                   for v in json.loads(fetch_fn("https://www.sec.gov/files/company_tickers.json", ua=SEC_UA, timeout=20)).values()}
+    except Exception as e:
+        cik_map = {}; failures.append(f"SEC ticker map: {e}")
+    sec_fail = []
+    for c in companies:
+        tk, cik = c["ticker"], cik_map.get(c["ticker"])
+        if not cik: continue  # foreign/ETF without SEC CIK: no filing invented
+        try:
+            d = json.loads(fetch_fn(f"https://data.sec.gov/submissions/CIK{cik}.json", ua=SEC_UA, timeout=15))
+        except Exception as e:
+            sec_fail.append(f"{tk}: {e}"); continue
+        r = d.get("filings", {}).get("recent", {})
+        st = state.setdefault(tk, {"nameHe": c["nameHe"]})
+        for form, fdate, acc, doc in zip(r.get("form", []), r.get("filingDate", []),
+                                         r.get("accessionNumber", []), r.get("primaryDocument", [])):
+            if form not in SEC_FORMS: continue
+            if st.get("lastSecAccession") == acc: break  # already known, nothing new
+            fresh = False
+            try: fresh = (now.date() - date.fromisoformat(fdate)).days <= SEC_FIRST_SEEN_DAYS
+            except Exception: pass
+            is_new = bool(st.get("lastSecAccession")) or fresh
+            st.update({"lastSecAccession": acc, "lastSecForm": form, "lastSecDate": fdate})
+            if is_new:
+                ev = base(c, "sec")
+                ev.update({"titleHe": f"דוח חדש של {c['nameHe']} ({tk}): טופס {form}",
+                           "whatChangedHe": f"החברה הגישה דוח {form} ל־SEC בתאריך {fdate}. טרם נבדקה לעומק — צריך לקרוא את הדוח לפני מסקנה.",
+                           "importance": 4 if form in ("10-Q", "10-K", "20-F") else 3,
+                           "clusterKey": f"sec-{tk}-{acc}",
+                           "sourceName": "SEC EDGAR",
+                           "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{doc}",
+                           "sourceTitle": f"{tk} {form} filed {fdate}",
+                           "sourceDateLabel": fdate})
+                if push(ev): stats["sec"] += 1
+            break  # only the latest relevant filing per company
+    if sec_fail:
+        failures.append(f"company SEC failed for {len(sec_fail)}: " + "; ".join(sec_fail[:3]))
+    board["companyTracking"]["updatedAt"] = now.isoformat().replace("+00:00", "Z")
+    board["companyTracking"]["stats"] = stats
+    return added, failures, stats
+
+
 def main():
     now = datetime.now(timezone.utc)
     board = json.loads(BOARD.read_text(encoding="utf-8"))
@@ -224,6 +424,9 @@ def main():
     board["seedWatchlist"] = seed
     if ok == 0:
         print("ALL PRICE SOURCES FAILED - board.json untouched", failures, file=sys.stderr); return 1
+    comp_added, comp_failures, comp_stats = company_events(board, now, get)
+    failures += comp_failures
+    board["companyUpdatesAdded"] = comp_added
     rss_added, rss_failures = rss_events(board, now)
     failures += rss_failures
     board["rssAdded"] = rss_added
@@ -239,14 +442,14 @@ def main():
     topics = sorted(board["topics"], key=lambda t: t["snapshot"]["pressure"], reverse=True)
     DATA.write_text(json.dumps({
         "updated": board["updatedAt"],
-        "note": "מתעדכן אוטומטית פעם ביום: מחירים מושהים, מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
+        "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
         "shortages": [{"name": t["nameHe"], "score": t["snapshot"]["pressure"], "ticker": t.get("ticker"),
                        "headline": t["snapshot"]["headlineHe"],
                        "change": f"{(t['snapshot'].get('quote') or {}).get('changePercent', 0):+.2f}%",
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live),
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "company_tracking": comp_stats, "company_updates_added": comp_added,
                       "failures": failures}, ensure_ascii=False))
     return 0
 
