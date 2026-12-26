@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T11:47:39.625747Z",
+ "updated": "2026-12-26T12:03:28.777690Z",
  "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
@@ -105,15 +105,6 @@
   }
  ],
  "failures": [
-  "company RSS failed for 38/38: AAPL: HTTP Error 503: Service Unavailable; AMD: HTTP Error 429: Too Many Requests; AMZN: HTTP Error 503: Service Unavailable",
-  "economy WCESTUS1: HTTP Error 404: Not Found",
-  "rss ai-memory: HTTP Error 503: Service Unavailable",
-  "rss copper: HTTP Error 503: Service Unavailable",
-  "rss uranium: HTTP Error 503: Service Unavailable",
-  "rss rare-earths: HTTP Error 503: Service Unavailable",
-  "rss grid-equipment: HTTP Error 503: Service Unavailable",
-  "rss silver: HTTP Error 503: Service Unavailable",
-  "rss fertilizer: HTTP Error 503: Service Unavailable",
-  "rss shipping: HTTP Error 503: Service Unavailable"
+  "economy WCESTUS1: HTTP Error 404: Not Found"
  ]
 }
