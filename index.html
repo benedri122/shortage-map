@@ -508,55 +508,95 @@ body.dark .ai-panel .small{color:#c9d8e6}
 .econ-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .econ-card{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
 .econ-card .val{font-family:'Frank Ruhl Libre',Georgia,serif;font-size:26px;font-weight:900}
+
+/* v38 simple home: 1 shortage list, 2 why stocks move, 3 what happens, rest below */
+.hero-compact{padding-bottom:18px}
+.hero-compact h1{font-size:34px}
+.simple-group{font-size:15px;font-weight:900;color:var(--muted);margin:14px 2px 4px}
+.simple-group:first-child{margin-top:2px}
+.short-row{align-items:flex-start}
+.short-row .home-thumb{width:56px;height:56px;border-radius:14px;margin-top:2px}
+.short-score{flex:none;text-align:center;min-width:58px}
+.short-score b{font-family:'Frank Ruhl Libre',Georgia,serif;font-size:30px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.short-score small{display:block;font-size:11px;font-weight:800;color:var(--muted);line-height:1.35}
+.short-bar{display:block;height:7px;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);overflow:hidden;margin-top:6px}
+.short-bar i{display:block;height:100%;border-radius:99px}
+.why-move{font-weight:900}
+.why-move.up{color:var(--teal)} .why-move.down{color:var(--red)} .why-move.flat{color:var(--muted)}
+body.dark .why-move.up{color:var(--teal-bright)} body.dark .why-move.down{color:var(--red-bright)}
+.simple-update{border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:18px;padding:13px 15px;margin:12px 0;box-shadow:var(--shadow)}
+.simple-update b{color:var(--accent)}
+details.more-home{margin:22px 0 0;border:1px solid var(--border);background:var(--surface);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow)}
+details.more-home>summary{font-size:19px;font-weight:900;cursor:pointer;list-style:none}
+details.more-home>summary::-webkit-details-marker{display:none}
+details.more-home>summary::after{content:' ‹';color:var(--accent)}
+details.more-home[open]>summary::after{content:' ⌄'}
+details.more-home .map-sub{color:var(--muted);font-size:15px;line-height:1.6}
+details.more-home .legend{border-color:var(--border);background:transparent}
+@media(max-width:560px){.hero-compact h1{font-size:30px}.short-row .home-thumb{width:46px;height:46px}.short-score{min-width:50px}.short-score b{font-size:26px}}
 </style></head><body>
 <div class="topnav"><button data-p="home">בית</button><button data-p="feed">פיד</button><button data-p="shortagesPage">מחסורים</button><button data-p="watch">מעקב</button><button data-p="portfolio">תיק וירטואלי</button><button data-p="method">שיטה</button><button data-p="markets">שווקים</button><button data-p="stock">מניה</button><button data-p="guide">מדריך</button><button data-p="dictionary">מילון</button></div><main>
 <section id="home" class="page on">
- <div class="hero">
+ <div class="hero hero-compact">
   <div class="pills"><span class="pill"><span class="dot" style="background:#8aa0b4;animation:none"></span>לא זמן אמת</span>
   <span class="pill" id="updated">טוען נתונים…</span>
   <button class="pill" id="themeBtn">כהה / בהיר</button></div>
-  <h1>מה חסר בעולם עכשיו,<br><span class="peach">ואילו חברות מושפעות מזה?</span></h1>
-  <p class="lead">מתחילים ממה שחסר בעולם. אחר כך בודקים איזו חברה מושפעת, ולמה.</p>
+  <h1>מה חסר בעולם עכשיו?</h1>
+  <p class="lead">קודם רשימת המחסורים. אחר כך למה מניות עולות או יורדות.</p>
   <p class="purpose">כלי לימודי · לא המלצת קנייה</p>
-  <div id="prefsBox"></div>
-  <div class="hero-update" id="heroUpdate"></div>
   <div class="tiles" id="kpis" hidden></div>
-  <details class="legend"><summary>מה הצבעים אומרים? תלוי מה מודדים</summary>
-   <p>בתחומי שוק: <span class="cdot" style="background:#35b8a8"></span>ירוק = תחום חזק · <span class="cdot" style="background:#e3ac45"></span>צהוב = בינוני, להיזהר · <span class="cdot" style="background:#e07a5f"></span>אדום = תחום חלש</p>
-   <p>במחסורים בעולם: <span class="cdot" style="background:#e07a5f"></span>אדום = מחסור חזק, נדיר מאוד היום · <span class="cdot" style="background:#e3ac45"></span>צהוב = מתהדק · <span class="cdot" style="background:#35b8a8"></span>ירוק = לחץ נמוך · <span class="cdot" style="background:#7a5aa0;border-radius:2px;transform:rotate(45deg)"></span>◆ סגול = סיכון עתידי, לא מחסור היום</p>
-   <p>ירוק תמיד אומר שווה בדיקה, לא המלצת קנייה.</p></details>
-  <div class="q-head">1 · מה השתנה מאז שבדקתי?</div>
-  <h2 style="margin-top:0">מה השתנה מאז העדכון הקודם — ולמה</h2>
-  <p class="small" id="homeChangesDate" style="color:#b9cbdc"></p>
-  <div class="card home-list" id="homeChanges"></div>
-  <div class="q-head">2 · מה קורה עכשיו?</div>
-  <div class="map-title">מפת המחסורים: מה חסר וכמה <span class="map-tag">מחסורים בעולם בלבד</span></div>
-  <p class="map-sub">למעלה = חסר יותר. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך. <b>● עיגול = מגבלה פעילה היום · ◆ מעוין = סיכון למחסור בהמשך</b> (לא מחסור היום). הציון הוא לחץ/סיכון, לא מדידה מדויקת. לחץ על מספר לסינון, על נקודה לפרטים.</p>
+ </div>
+
+ <h2>1 · רשימת המחסורים</h2>
+ <p class="small">מהחזק לחלש. <b>מה המספר אומר?</b> כמה חסר, מתוך 100: <b>100 = הכי חסר שיש, 0 = יש מספיק</b>. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך · <b>◆ סגול = סיכון בהמשך, לא מחסור היום</b>. לחיצה על שורה פותחת פירוט מלא עם מקורות.</p>
+ <div class="card home-list" id="shortageList"></div>
+ <button class="chip see-all" data-go="shortagesPage">לכל המחסורים ‹</button>
+
+ <h2>2 · למה מניות עולות או יורדות?</h2>
+ <p class="small">בשפה פשוטה: מניה <b>עולה</b> כשהמשקיעים מצפים שהחברה תרוויח יותר, ו<b>יורדת</b> כשהם מצפים לפחות רווח או ליותר סיכון. כאן לא מנחשים סיבה: מראים כמה המניה זזה, באיזה תאריך, ומה ידוע ברקע מהמחסור — עם מקור ותאריך.</p>
+ <div class="card home-list" id="whyStocks"></div>
+ <button class="chip see-all" data-go="feed">כל העדכונים בפיד ‹</button>
+
+ <h2>3 · מה קורה? מה השתנה?</h2>
+ <div class="simple-update" id="heroUpdate"></div>
+ <p class="small" id="homeChangesDate"></p>
+ <div class="card home-list" id="homeChanges"></div>
+ <div class="card home-list" id="homeNews"></div>
+
+ <div id="prefsBox"></div>
+ <div id="forYouBox"></div>
+
+ <details class="more-home"><summary>מפת המחסורים בגרף</summary>
+  <p class="map-sub">למעלה = חסר יותר. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך. <b>● עיגול = חסר היום · ◆ מעוין = סיכון בהמשך</b> (לא מחסור היום). לחץ על מספר לסינון, על נקודה לפרטים.</p>
   <div class="map-counts" id="mapCounts"></div>
   <div class="map" id="pressureMap"></div>
   <div class="map-chips" id="mapChips"></div>
- </div>
- <div id="forYouBox"></div>
- <h2>כל המחסורים בעולם</h2><p class="swipe-hint">החלק לצדדים בין הכרטיסים. לחיצה פותחת ניתוח מלא עם מקורות.</p>
- <div class="rail" id="topicsRail"></div>
- <button class="chip see-all" data-go="shortagesPage">לכל המחסורים ‹</button>
+  <details class="legend"><summary>מה הצבעים אומרים? תלוי מה מודדים</summary>
+   <p>במחסורים בעולם: <span class="cdot" style="background:#e07a5f"></span>אדום = מחסור חזק, נדיר מאוד היום · <span class="cdot" style="background:#e3ac45"></span>צהוב = מתהדק · <span class="cdot" style="background:#35b8a8"></span>ירוק = לחץ נמוך · <span class="cdot" style="background:#7a5aa0;border-radius:2px;transform:rotate(45deg)"></span>◆ סגול = סיכון עתידי, לא מחסור היום</p>
+   <p>בתחומי שוק: <span class="cdot" style="background:#35b8a8"></span>ירוק = תחום חזק, שווה בדיקה · <span class="cdot" style="background:#e3ac45"></span>צהוב = בינוני, להיזהר · <span class="cdot" style="background:#e07a5f"></span>אדום = תחום חלש</p>
+   <p>ירוק תמיד אומר שווה בדיקה, לא המלצת קנייה.</p></details>
+ </details>
+
  <h2>תחומי שוק: מה חזק ומה חלש?</h2><p class="swipe-hint">החלק לצדדים. ירוק = חזק, שווה בדיקה · אדום = חלש. לא המלצת קנייה.</p>
  <div class="rail" id="marketsRail"></div>
  <button class="chip see-all" data-go="markets">לכל תחומי השוק ‹</button>
- <h2>כל התחומים: 11 סקטורים ותתי־תחומים</h2><p class="swipe-hint">החלק לצדדים. בתוך כל תחום: מה זה, למה חשוב, מניות רלוונטיות מתועדות, מקור ותאריך. שווה בדיקה, לא המלצת קנייה.</p>
+ <h2>כל התחומים: 11 סקטורים ותתי־תחומים</h2><p class="swipe-hint">החלק לצדדים. בתוך כל תחום: מה זה, למה חשוב, מניות רלוונטיות מתועדות, מקור ותאריך.</p>
  <div class="rail" id="domainsRail"></div>
- <h2>מניות שמושפעות מהמחסורים</h2><p class="swipe-hint">החלק לצדדים. כל מניה עם תפקיד, מחיר, תאריך ומקור.</p>
- <div class="rail" id="stocksRail"></div>
  <div id="economyHome"></div>
- <button id="install" hidden style="margin-top:16px">הוסף אייקון למסך הבית</button>
- <p class="small" id="iosHint" hidden>באייפון: לחץ <b>שתף</b> ואז <b>הוסף למסך הבית</b>. יופיע אייקון שור כמו אפליקציה רגילה.</p>
- <h2>3 · מה קרה בעולם?</h2><p class="small">החדשות כאן ובפיד. אין מסך חדשות נפרד.</p>
- <div class="card home-list" id="homeNews"></div>
- <button class="chip see-all" data-go="feed">כל העדכונים בפיד ‹</button>
+
+ <details class="more-home"><summary>עוד כרטיסים בתמונות: מחסורים ומניות</summary>
+  <h2>כל המחסורים בעולם</h2><p class="swipe-hint">החלק לצדדים בין הכרטיסים. לחיצה פותחת ניתוח מלא עם מקורות.</p>
+  <div class="rail" id="topicsRail"></div>
+  <h2>מניות שמושפעות מהמחסורים</h2><p class="swipe-hint">החלק לצדדים. כל מניה עם תפקיד, מחיר, תאריך ומקור.</p>
+  <div class="rail" id="stocksRail"></div>
+ </details>
+
  <h2>אירועים גדולים לעקוב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים גדולים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>תאריך משוער</b> = לוח דיווחים, החברה טרם הכריזה והוא יכול לזוז. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בזה לפי הנתונים, ומה יאשר או יפריך. לא דעה ולא תחזית מחיר.</p>
  <div class="feed-filters"><button id="bigMine">לפי האפיון שלי</button><button id="bigAll">כל האירועים הגדולים</button></div>
  <div class="rail" id="bigEventsRail"></div>
  <div class="card home-list" id="upcomingHome" hidden></div>
+ <button id="install" hidden style="margin-top:16px">הוסף אייקון למסך הבית</button>
+ <p class="small" id="iosHint" hidden>באייפון: לחץ <b>שתף</b> ואז <b>הוסף למסך הבית</b>. יופיע אייקון שור כמו אפליקציה רגילה.</p>
  <h2>השיטה והדיוק</h2>
  <div class="card" id="methodStrip"></div>
 </section>
@@ -1022,7 +1062,7 @@ function artScene(kind){const s='stroke="rgba(255,255,255,.92)" stroke-width="5"
  }[kind]||`<circle cx="160" cy="90" r="58" ${s}/><path d="M102 90 h116" ${s}/>`}
 function artSvg(key,label){const [a,b,kind]=ART[key]||['#0f3d4a','#713f12','globe'];const id='g'+(++ART_N);
  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label||'')}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="180" fill="url(#${id})"/><circle cx="286" cy="8" r="86" fill="rgba(255,255,255,.13)"/><circle cx="18" cy="172" r="66" fill="rgba(0,0,0,.18)"/>${[0,1,2,3,4].map(i=>`<circle cx="${34+i*62}" cy="${26+(i%3)*18}" r="2.4" fill="rgba(255,255,255,.55)"/>`).join('')}${artScene(kind)}</svg>`}
-function firstDatedSource(sources){return (sources||[]).find(s=>s.url&&s.dateLabel)||(sources||[]).find(s=>s.url)||null}
+function firstDatedSource(sources){return (sources||[]).find(s=>s.url&&/^\d{4}-\d{2}-\d{2}/.test(String(s.dateLabel||'')))||(sources||[]).find(s=>s.url&&s.dateLabel)||(sources||[]).find(s=>s.url)||null}
 function sourceLine(sources,fallbackDate){const s=firstDatedSource(sources);
  if(!s)return fallbackDate?`<p class="src">תאריך נתון: ${esc(fallbackDate)}</p>`:'';
  const d=s.dateLabel?String(s.dateLabel).slice(0,10).split('-').reverse().join('.'):fallbackDate;
@@ -1352,18 +1392,17 @@ function renderHomeChanges(topics){
   <span class="home-thumb">${artSvg(t?.slug,c.topicNameHe)}</span>
   <span class="grow"><span class="row-title">${esc(c.topicNameHe)} — ${esc(pc.what)}</span>
   <span class="change-lines">
-  <span><b>מה קרה —</b> ${esc(trunc(pc.reason||'לא נמצא תיאור שינוי במאגר',190))}</span>
+  <span><b>מה קרה —</b> ${esc(trunc(pc.reason||'לא נמצא תיאור שינוי במאגר',170))}</span>
   <span><b>מה המספר אומר —</b> ${esc(pc.score)}</span>
-  <span><b>מקור ותאריך —</b> ${c.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(c.sourceUrl)}" onclick="event.stopPropagation()">${esc(c.sourceTitle||'מקור')}</a>`:'מקור לא נמצא במאגר'} · תאריך שינוי: ${esc(changeDateInfo(c)?.label||'')}</span>
   <span><b>למה זה חשוב —</b> ${esc(pc.why)}</span>
-  <span><b>מה לבדוק בהמשך —</b> ${watch?rich(trunc(watch,150),t?.snapshot?.sources):'אין נקודת בדיקה מאומתת במאגר'}</span>
+  <span><b>מקור ותאריך —</b> ${c.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(c.sourceUrl)}" onclick="event.stopPropagation()">${esc(c.sourceTitle||'מקור')}</a>`:'מקור לא נמצא במאגר'} · תאריך שינוי: ${esc(changeDateInfo(c)?.label||'')}</span>
   </span></span>
   <span class="row-chev">‹</span></button>`}).join('')+newsBlock;
  $$('#homeChanges [data-home-change]').forEach(b=>b.onclick=()=>{if(b.dataset.homeChange)openTopic(b.dataset.homeChange);else goPage('shortagesPage')});
  $$('#homeChanges [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));
 }
 function renderHomeNews(){const all=dedupedEvents();
- const evs=[...all].sort((a,b)=>(prefMatchEvent(b)-prefMatchEvent(a))||String(pubDateInfo(b)?.value||0).localeCompare(String(pubDateInfo(a)?.value||0))).slice(0,5);
+ const evs=[...all].sort((a,b)=>(prefMatchEvent(b)-prefMatchEvent(a))||String(pubDateInfo(b)?.value||0).localeCompare(String(pubDateInfo(a)?.value||0))).slice(0,3);
  const el=$('#homeNews');if(!el)return;
  el.innerHTML=evs.length?evs.map(e=>{const t=(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0]);
   return `<button class="home-row" data-home-event="${esc(e.id)}" aria-label="${esc(e.titleHe)}, לחץ לפירוט מלא">
@@ -1438,6 +1477,55 @@ function stockRailCard(c,i){const {e,topic:t,q}=c;
  <p>${esc(priceLine(q))}</p>
  ${sourceLine(src,fmtPriceDate(q))}
  <span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`}
+
+/* v38 simple home step 1: the shortage list first, one plain line each.
+   No empty row: content + source + date required, same gate as cards. */
+function shortageRow(t){
+ const s=t.snapshot,q=quoteFor(t.ticker);
+ const what=plainText(s.headlineHe||'');
+ if(!cardOk(what,s.sources,fmtPriceDate(q)))return'';
+ const who=[...new Set((B.exposures||[]).filter(e=>e.topicSlug===t.slug).map(e=>stockLabel(e.ticker,e.nameHe)))].slice(0,3).join(' · ')
+  ||(s.sectors||[]).map(x=>x.nameHe).filter(Boolean).slice(0,2).join(' · ');
+ const col=topicColor(t);
+ return `<button class="home-row short-row" data-shortage-row="${esc(t.slug)}" aria-label="${esc(t.nameHe)}, ${esc(statusLabel(t))}, ${s.pressure} מתוך 100. לחץ לפירוט מלא">
+ <span class="home-thumb">${artSvg(t.slug,t.nameHe)}</span>
+ <span class="grow"><span class="row-title" style="display:block">${s.status==='future_risk'?'◆ ':''}${esc(t.nameHe)}${prefMatchTopic(t.slug)?' · בחרת':''}</span>
+ <span class="row-sub" style="display:block"><b>מה חסר?</b> ${esc(trunc(what,150))}</span>
+ <span class="row-sub" style="display:block"><b>כמה חסר?</b> ${s.pressure} מתוך 100 — ${esc(shortageVerdict(t).label.replace('◆ ',''))}${s.status==='future_risk'?' (סיכון בהמשך, לא היום)':' היום'}. ככל שהמספר גבוה יותר, כך חסר יותר.</span>
+ ${who?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${esc(who)}</span>`:''}
+ ${sourceLine(s.sources,fmtPriceDate(q))}</span>
+ <span class="short-score"><b style="color:${col}">${s.pressure}</b><small>כמה חסר<br>מתוך 100<br>${esc(shortageVerdict(t).label.replace('◆ ',''))}</small>
+ <span class="short-bar"><i style="width:${s.pressure}%;background:${col}"></i></span></span>
+ <span class="row-chev">‹</span></button>`}
+function renderShortageList(topics){
+ const el=$('#shortageList');if(!el)return;
+ const today=topics.filter(t=>t.snapshot.status!=='future_risk').map(shortageRow).filter(Boolean);
+ const future=topics.filter(t=>t.snapshot.status==='future_risk').map(shortageRow).filter(Boolean);
+ el.innerHTML=(today.length?`<div class="simple-group">חסר היום — מהחזק לחלש</div>`+today.join(''):'')
+  +(future.length?`<div class="simple-group">◆ סיכון למחסור בהמשך — לא מחסור היום</div>`+future.join(''):'')
+  ||'<p class="small">אין מחסור עם תוכן, מקור ותאריך במאגר כרגע.</p>';
+ $$('#shortageList [data-shortage-row]').forEach(b=>b.onclick=()=>openTopic(b.dataset.shortageRow));
+}
+/* v38 simple home step 2: why stocks rise/fall, plain words, no invented
+   reason — move + date + what is known in the background, with source. */
+function renderWhyStocks(){
+ const el=$('#whyStocks');if(!el)return;
+ const rows=stockRailCards().filter(c=>c.q.changePercent!=null).slice(0,6).map(c=>{
+  const {e,topic:t,q}=c,chg=q.changePercent;
+  const cls=chg>0?'up':chg<0?'down':'flat';
+  const move=chg>0?`עלתה ${fmt(chg,2)}%`:chg<0?`ירדה ${fmt(Math.abs(chg),2)}%`:'לא זזה';
+  const src=e.sourceUrl?[{url:e.sourceUrl,source:e.sourceTitle||'מקור',dateLabel:e.sourceDateLabel}]:[];
+  return `<button class="home-row short-row" data-why-stock="${esc(e.ticker)}" aria-label="${esc(stockLabel(e.ticker,e.nameHe))}, ${move}. לחץ לסיפור המניה">
+  <span class="home-thumb">${artSvg(t.slug,t.nameHe)}</span>
+  <span class="grow"><span class="row-title" style="display:block">${esc(stockLabel(e.ticker,e.nameHe))}${prefMatchTicker(e.ticker)?' · בחרת':''} — <span class="why-move ${cls}">${move}</span></span>
+  <span class="row-sub" style="display:block">ביום המסחר האחרון במאגר (${esc(fmtPriceDate(q))}) · מחיר מניה אחת: ${esc(priceLine(q))}</span>
+  <span class="row-sub" style="display:block"><b>מה ידוע ברקע?</b> ${esc(t.nameHe)} (${esc(statusLabel(t))}; כמה חסר: ${t.snapshot.pressure} מתוך 100 — ${esc(shortageVerdict(t).label.replace('◆ ',''))}): ${esc(trunc(e.effectHe,170))}</span>
+  ${sourceLine(src,fmtPriceDate(q))}</span>
+  <span class="row-chev">‹</span></button>`});
+ el.innerHTML=rows.length?rows.join(''):'<p class="small">אין מניה עם מחיר, תאריך ומקור במאגר כרגע.</p>';
+ $$('#whyStocks [data-why-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.whyStock));
+}
+
 function renderHomeExtra(topics,markets){
  const tr=$('#topicsRail');if(tr)tr.innerHTML=topics.map(topicRailCard).join('');
  const mr=$('#marketsRail');if(mr)mr.innerHTML=markets.map(marketRailCard).join('');
@@ -1495,6 +1583,7 @@ function render(){
  $$('#important [data-imp-topic]').forEach(b=>b.onclick=()=>openTopic(b.dataset.impTopic));
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
  safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents();loadBriefs()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
+ safeSection('shortageList',()=>renderShortageList(topics),'shortageList');safeSection('whyStocks',renderWhyStocks,'whyStocks');
  safeSection('homeNews',renderHomeNews,'homeNews');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);
