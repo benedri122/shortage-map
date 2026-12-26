@@ -169,9 +169,121 @@ def normalize_history(topic: dict) -> None:
         out.append(h)
     if out: topic["pressureHistory"] = out
 
+
+MICRON_HBM_TEXT = ("מיקרון כבר מכרה את כל הזיכרון המהיר (HBM) שלה ל־2027. "
+                   "זה זיכרון למחשבי בינה מלאכותית. היא מוכרת גם סוגים אחרים.")
+MICRON_DECK = {
+    "dateLabel": "2026-12-17", "source": "investors.micron.com",
+    "title": "מצגת מיקרון מ־17.12.2026",
+    "url": "https://investors.micron.com/files/doc_financials/2027/q1/Q1-27-Earnings-Deck.pdf",
+    "evidenceTypeHe": "דיווח חברה", "claimHe": MICRON_HBM_TEXT,
+}
+SILVER_TEXT = ("השנה צפויים להשתמש בקצת יותר כסף ממה שמייצרים. "
+               "הפער קטן, כ־3%, ולא כולם מסכימים שהוא קיים.")
+
+def apply_accuracy_corrections(b: dict) -> dict:
+    """תיקוני דיוק צרים בלבד; לא משנה ציונים, סדר או עיצוב."""
+    topics = {t.get("slug"): t for t in b.get("topics", [])}
+    hbm = topics.get("ai-memory")
+    if hbm:
+        snap = hbm.setdefault("snapshot", {})
+        snap["headlineHe"] = MICRON_HBM_TEXT
+        sources = snap.setdefault("sources", [])
+        deck_i = next((i for i, x in enumerate(sources)
+                       if "investors.micron.com" in str(x.get("url") or "")), None)
+        if deck_i is None:
+            sources.insert(0, dict(MICRON_DECK)); deck_i = 0
+        else:
+            sources[deck_i].update(MICRON_DECK)
+        for ind in snap.get("indicators", []):
+            if "מיקרון" in str(ind.get("nameHe", "")):
+                ind.update({"readingHe": MICRON_HBM_TEXT, "sourceIdx": deck_i,
+                            "sourceTitle": MICRON_DECK["title"],
+                            "sourceUrl": MICRON_DECK["url"],
+                            "dateLabel": "2026-12-17"})
+                ind.pop("dateStatusHe", None)
+        ev = snap.get("evidenceHe") or []
+        for x in ev:
+            if "מיקרון" in str(x.get("aboutHe", "")) or "micron.com" in str(x.get("sourceUrl", "")):
+                x.update({"claimHe": MICRON_HBM_TEXT, "dateLabel": "2026-12-17",
+                          "sourceTitle": MICRON_DECK["title"],
+                          "sourceUrl": MICRON_DECK["url"]})
+        if snap.get("chain"):
+            snap["chain"][0] = ("יותר HBM לכל מאיץ ← הביקוש עולה. " + MICRON_HBM_TEXT)
+        verdict = str(snap.get("verdictHe", ""))
+        verdict = verdict.replace("כל ייצור HBM של SK hynix ומיקרון ל־2026 נמכר לפי מקור, ", "")
+        verdict = verdict.replace("וכל תפוקת HBM שלה ל־2027 נמכרה במחירים ובכמויות מוסכמים",
+                                  "והמחירים והכמויות של מיקרון ל־2027 סוכמו מראש")
+        if verdict and MICRON_HBM_TEXT not in verdict:
+            verdict = MICRON_HBM_TEXT + " " + verdict
+        snap["verdictHe"] = verdict
+        # הציון השמור ל־24.12 מוצג כמות שהוא; לא מחשבים אותו מחדש.
+        daily = sorted(hbm.get("dailyFinalScores") or [], key=lambda x: str(x.get("date", "")))
+        saved = next((x for x in daily if x.get("date") == "2026-12-24"), None)
+        if saved:
+            prev = [x for x in daily if str(x.get("date", "")) < "2026-12-24"]
+            if prev:
+                p = prev[-1]; delta = saved["score"] - p["score"]
+                snap["scoreChangeReasonHe"] = (
+                    f"ב־24.12.2026 נשמר ציון {saved['score']}. "
+                    f"ביום השמור הקודם, {p['date'][8:10]}.{p['date'][5:7]}.{p['date'][:4]}, "
+                    f"הציון היה {p['score']}. לכן השינוי הוא {delta:+d} נקודות. "
+                    + MICRON_HBM_TEXT)
+            else:
+                snap["scoreChangeReasonHe"] = "אין לנו נתון קודם. " + MICRON_HBM_TEXT
+        elif daily:
+            snap["scoreChangeReasonHe"] = "אין לנו נתון קודם ל־24.12.2026. " + MICRON_HBM_TEXT
+        for f in daily:
+            f.update({"sourceTitle": MICRON_DECK["title"], "sourceUrl": MICRON_DECK["url"],
+                      "sourceDateLabel": "2026-12-17", "reasonHe": MICRON_HBM_TEXT})
+            f.pop("dateStatusHe", None)
+        for c in b.get("changes", []):
+            if c.get("topicNameHe") == hbm.get("nameHe"):
+                c.update({"sourceTitle": MICRON_DECK["title"], "sourceName": MICRON_DECK["title"],
+                          "sourceUrl": MICRON_DECK["url"], "sourceDateLabel": "2026-12-17",
+                          "reasonHe": MICRON_HBM_TEXT})
+                c.pop("dateStatusHe", None)
+    silver = topics.get("silver")
+    if silver:
+        snap = silver.setdefault("snapshot", {})
+        snap["headlineHe"] = SILVER_TEXT
+        snap["status"] = "small_gap"
+        snap["verdictHe"] = str(snap.get("verdictHe", "")).replace(
+            "מדובר במחסור פעיל אך מתון ומצטמצם", "מדובר בפער קטן ומצטמצם")
+        for src in snap.get("sources", []):
+            if "silverinstitute.org" in str(src.get("url") or ""):
+                src["dateLabel"] = "2026-11-12"; src.pop("dateStatusHe", None)
+        for c in b.get("changes", []):
+            if c.get("topicNameHe") == silver.get("nameHe"):
+                c["reasonHe"] = SILVER_TEXT
+                c["sourceDateLabel"] = "2026-11-12"; c.pop("dateStatusHe", None)
+    rare = topics.get("rare-earths")
+    if rare:
+        snap = rare.setdefault("snapshot", {})
+        dates = [parse_any_date(x.get("dateLabel")) for x in snap.get("sources", [])]
+        dates = [d for d in dates if d]
+        # רק אם באמת אין מקור חדש יותר מנובמבר 2025.
+        if dates and max(dates) <= date(2025, 11, 30):
+            note = "המידע האחרון שמצאנו הוא מנובמבר 2025."
+            if note not in str(snap.get("headlineHe", "")):
+                snap["headlineHe"] = str(snap.get("headlineHe", "")).rstrip(". ") + ". " + note
+    for x in b.get("exposures", []):
+        ticker = str(x.get("ticker", "")).upper()
+        if ticker == "MU" and x.get("topicSlug") == "ai-memory":
+            x.update({"effectHe": MICRON_HBM_TEXT, "sourceTitle": MICRON_DECK["title"],
+                      "sourceUrl": MICRON_DECK["url"], "sourceDateLabel": "2026-12-17"})
+            x.pop("sourceStatusHe", None); x.pop("dateStatusHe", None)
+        elif ticker in ("TSM", "TSMC", "SKHY"):
+            # מצגת מיקרון אינה מקור על TSMC או על SK hynix.
+            x["sourceTitle"] = None; x["sourceUrl"] = None; x["sourceDateLabel"] = None
+            x["sourceStatusHe"] = "לא מצאנו מקור ישיר"
+            x.pop("dateStatusHe", None)
+    return b
+
 def normalize(board: dict) -> dict:
     """נרמול דטרמיניסטי: אותם נתונים -> אותו פלט, בלי זמן/אקראיות."""
     b = copy.deepcopy(board)
+    apply_accuracy_corrections(b)
     # מקורות בלי תאריך מסומנים במפורש, לא מומצא תאריך
     for o in _walk(b):
         if (o.get("url") or o.get("sourceUrl")) and not (o.get("dateLabel") or o.get("sourceDateLabel")):
@@ -308,7 +420,7 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
     topics = board.get("topics") or []
     if len(topics) != 9: e.append(f"נושאים {len(topics)} != 9")
     statuses = [t.get("snapshot", {}).get("status") for t in topics]
-    active = sum(s in ("active_shortage", "bottleneck") for s in statuses)
+    active = sum(s in ("active_shortage", "bottleneck", "small_gap") for s in statuses)
     future = sum(s == "future_risk" for s in statuses)
     if (len(topics), active, future) != (9, 7, 2):
         e.append(f"ספירות מהסטטוסים {len(topics)}/{active}/{future} != 9/7/2")
@@ -340,8 +452,8 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
                 e.append(f"{name}: ציון השתנה בלי מקור חדש")
         if snap.get("status") == "future_risk" and "מחסור פעיל היום" in str(snap.get("verdictHe", ""))[:40]:
             e.append(f"{name}: סיכון עתידי מסומן כמחסור פעיל")
-        if name == "כסף" and snap.get("pressure", 99) < 45 and "מתרופף" not in json.dumps(t, ensure_ascii=False):
-            e.append("כסף: לחץ נמוך בלי 'לחץ מתרופף'")
+        if name == "כסף" and snap.get("status") != "small_gap":
+            e.append("כסף: הסטטוס חייב להיות 'פער קטן'")
     # דיוק: 0 לא הצלחה ב־calibration
     cal = (board.get("accuracy") or {}).get("calibration") or {}
     zero_wins = sum(1 for c in (board.get("accuracy") or {}).get("calls", [])
