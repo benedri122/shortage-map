@@ -235,6 +235,16 @@ COMPANY_EN = {"MU": "Micron", "NVDA": "Nvidia", "TSM": "TSMC", "AMD": "AMD",
  "NVO": "Novo Nordisk", "PFE": "Pfizer", "AZN": "AstraZeneca", "JPM": "JPMorgan",
  "BAC": "Bank of America", "IBN": "ICICI Bank", "HDB": "HDFC Bank"}
 
+def fix_known_hebrew(obj):
+    """מתקן ניסוח שבור שכבר נוצר בעבר (למשל «להשוק» מהדבקת ל+השוק)."""
+    if isinstance(obj, str):
+        return obj.replace("להשוק", "לשוק")
+    if isinstance(obj, dict):
+        return {k: fix_known_hebrew(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [fix_known_hebrew(v) for v in obj]
+    return obj
+
 def tracked_companies(board):
     """Every company we must follow: exposures, market leaders, watchlist.
     One entry per traded ticker; topics/roles merged, nothing invented."""
@@ -300,8 +310,8 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
         return {"categoryHe": (c["topicNames"][0] if c["topicNames"] else "מעקב חברות"),
                 "affectedTopics": c["topics"], "tickers": [c["ticker"]],
                 "whatChangedHe": "", "whyImportantHe":
-                f"{c['nameHe']} ({c['ticker']}) במעקב כי היא חשופה ל"
-                + (", ".join(c["topicNames"]) if c["topicNames"] else "נושא במאגר")
+                f"{c['nameHe']} ({c['ticker']}) במעקב. נושאים קשורים: "
+                + (", ".join(c["topicNames"]) if c["topicNames"] else "מעקב חברות")
                 + "."}
     # 1) Sharp price move (also refreshes extraQuotes for every tracked company)
     quotes = board.setdefault("extraQuotes", {})
@@ -783,7 +793,7 @@ def relevance_radar(board, now, get_rows, fetch_fn=fetch):
 
 def main():
     now = datetime.now(timezone.utc)
-    board = json.loads(BOARD.read_text(encoding="utf-8"))
+    board = fix_known_hebrew(json.loads(BOARD.read_text(encoding="utf-8")))
     previous = json.loads(json.dumps(board))  # להשוואת ציון מול מקור חדש
     failures, cache = [], {}
     def get(ticker):

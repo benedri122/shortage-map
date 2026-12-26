@@ -41,6 +41,8 @@ PATTERNS = [
     (re.compile(rf"{HE}\s+[,.!?;:]"), "רווח לפני סימן פיסוק"),
     (re.compile(rf"{HE}-[{HE[1:-1]}]"), "מקף־מינוס בין מילים עבריות (צריך מקף עברי ־ או קו מפריד)"),
     (re.compile(r"\[object Object\]|undefined|NaN"), "ערך תוכנה דלף לתצוגה"),
+    (re.compile(r"\bלה(?:שוק|מחסור|תחום|מניה|חברה|בנק|מדד|כלכלה|ריבית|אינפלציה)\b"),
+     "הדבקת ל+ה־הידיעה (למשל «להשוק» במקום «לשוק»)"),
 ]
 
 class HebrewValidationError(ValueError):
@@ -99,6 +101,7 @@ def check_file(path: Path):
     text = path.read_text(encoding="utf-8")
     if path.suffix == ".json":
         return check_obj(json.loads(text), path.name)
+    errs = []
     # כפילויות שנוצרות בזמן רינדור מחיבור תבנית+תווית — השער על
     # מחרוזות נתונים לא רואה אותן, אז בודקים את התבנית עצמה
     for pat, why in [
@@ -108,7 +111,6 @@ def check_file(path: Path):
         if re.search(pat, text):
             errs.append(f"{path.name}: {why}")
     # index.html: רק מחרוזות תצוגה (בגרשיים) עם עברית, לא קוד
-    errs = []
     for m in re.finditer(r"""['"`]([^'"`\n]{2,600})['"`]""", text):
         if re.search(HE, m.group(1)):
             errs += check_text(m.group(1), path.name)
