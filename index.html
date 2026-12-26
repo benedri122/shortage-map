@@ -567,7 +567,7 @@ body.dark .ai-panel .small{color:#c9d8e6}
  <p class="small">נשמר במכשיר שלך בלבד.</p>
  <div class="card" id="watchlist"></div>
  <div class="card"><h3>הוסף מניה למעקב</h3>
- <input id="addTicker" placeholder="NVDA · סימול או שם חברה" aria-label="סימול או שם חברה, למשל NVDA" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="addTickerResults"></div><input id="addNote" placeholder="למה עוקבים אחריה?">
+ <input id="addTicker" placeholder="אינבידיה (NVDA) · סימול או שם חברה" aria-label="סימול או שם חברה, למשל אינבידיה NVDA" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="addTickerResults"></div><input id="addNote" placeholder="למה עוקבים אחריה?">
  <button id="addWatch">הוסף למעקב</button><p class="small" id="addWatchMsg" role="status"></p><p class="small">אפשר להוסיף כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד) לפי הרשימה הרשמית של Nasdaq Trader. חפש לפי סימול או שם. סימול שלא קיים ברשימה יידחה.</p></div>
  </section>
 <section id="portfolio" class="page">
@@ -605,9 +605,9 @@ body.dark .ai-panel .small{color:#c9d8e6}
  <h2>כל תחום: למה הוא זז?</h2>
  <div id="sectors"></div><h2>כל התחומים והמניות הרלוונטיות</h2><p class="small">11 סקטורים עיקריים ועוד תתי־תחומים. מניה מופיעה רק אם היא אחזקה מתועדת בקרן התחום בתאריך המקור. זו לא רשימה מלאה של כל חברות התחום ולא המלצה.</p><div id="domainsBox"></div>
  </section><section id="stock" class="page"><h2>בדוק מניה אחת</h2>
-<p class="small">כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. קודם “למה היא זזה?”, אחר כך חוזקות וסיכונים. דוגמאות: NVDA · MU · TSM · AMD · COPX · SPY</p><div class="card"><h3>בחינת מניה והשוואה</h3>
- <input id="examineTicker" placeholder="MU · סימול או שם חברה" aria-label="סימול לבחינה, למשל MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
- <input id="cmpA" placeholder="MU · מניה ראשונה" aria-label="מניה ראשונה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpAResults"></div><input id="cmpB" placeholder="NVDA · מניה שנייה" aria-label="מניה שנייה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpBResults"></div>
+<p class="small">כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. קודם “למה היא זזה?”, אחר כך חוזקות וסיכונים. דוגמאות: אינבידיה (NVDA) · מיקרון (MU) · Taiwan Semiconductor (TSM) · Advanced Micro Devices (AMD) · קרן כורי נחושת (COPX) · קרן השוק הרחב (SPY)</p><div class="card"><h3>בחינת מניה והשוואה</h3>
+ <input id="examineTicker" placeholder="מיקרון (MU) · סימול או שם חברה" aria-label="סימול לבחינה, למשל מיקרון MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
+ <input id="cmpA" placeholder="מיקרון (MU) · מניה ראשונה" aria-label="מניה ראשונה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpAResults"></div><input id="cmpB" placeholder="אינבידיה (NVDA) · מניה שנייה" aria-label="מניה שנייה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpBResults"></div>
  <button id="cmpBtn">השווה</button><div id="examineOut" class="small"></div></div>
 </section><section id="method" class="page"><h2>השיטה שלנו: איך מחליטים בלי לנחש</h2><p class="small">מה חסר ← מי מרוויח ← משלמים יותר? ← המחיר כבר יודע?</p><div class="card" id="methodBox"></div><h2>האם צדקנו?</h2><p class="small">קריאות ישנות לא משכתבים. בודקים מה קרה באמת.</p><div class="card" id="accuracyBox"></div>
  </section><section id="shortagesPage" class="page"><h2>מה חסר בעולם עכשיו? <span class="gloss">ציון לחץ/סיכון, לא מדידה מדויקת</span></h2>
@@ -633,6 +633,43 @@ let B=null;const $=s=>document.querySelector(s),$$=s=>[...document.querySelector
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=(n,d=0)=>n==null?'—':Number(n).toLocaleString('he-IL',{maximumFractionDigits:d,minimumFractionDigits:d});
 const store=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||'null'):localStorage.setItem(k,JSON.stringify(v));
+/* v37: full stock names everywhere — Hebrew for well-known names,
+   full English company name (official symbol list) for the rest.
+   Format: אינבידיה (NVDA) / Apple Inc. (AAPL) style, never bare initials. */
+const HE_NAME={NVDA:'אינבידיה',MU:'מיקרון',AAPL:'אפל',MSFT:'מיקרוסופט',AMZN:'אמזון',GOOGL:'גוגל / Alphabet',GOOG:'גוגל / Alphabet',META:'מטא',TSLA:'טסלה',NFLX:'נטפליקס',AVGO:'ברודקום',ASML:'ASML',TSMC:'Taiwan Semiconductor (TSMC)',INTC:'אינטל',QCOM:'קוואלקום',ORCL:'אורקל',CRM:'סיילספורס',ADBE:'אדובי',DIS:'דיסני',NKE:'נייקי',SBUX:'סטארבקס',MCD:'מקדונלד׳ס',KO:'קוקה־קולה',PEP:'פפסיקו',BA:'בואינג',F:'פורד',GM:'ג׳נרל מוטורס',PYPL:'פייפאל',UBER:'אובר',ABNB:'אייר־בי־אנד־בי',PLTR:'פלנטיר',ARM:'ארם',SMCI:'סופר מיקרו',DELL:'דל',JPM:'ג׳יי־פי מורגן',BAC:'בנק אוף אמריקה',V:'ויזה',MA:'מאסטרקארד','BRK.B':'ברקשייר האת׳ווי','BRK.A':'ברקשייר האת׳ווי',WMT:'וולמארט',COST:'קוסטקו',HD:'הום דיפו',PG:'פרוקטר אנד גמבל',JNJ:'ג׳ונסון אנד ג׳ונסון',LLY:'איליי לילי',PFE:'פייזר',MRNA:'מודרנה',XOM:'אקסון מוביל',CVX:'שברון',CAT:'קטרפילר',LMT:'לוקהיד מרטין',NOC:'נורת׳רופ גרומן',DAL:'דלתא אייר ליינס',UAL:'יונייטד איירליינס',AAL:'אמריקן איירליינס',LUV:'סאות׳ווסט איירליינס',CSCO:'סיסקו',CRWD:'קראודסטרייק',PANW:'פאלו אלטו נטוורקס',FTNT:'פורטינט',FED:'הבנק המרכזי של ארה״ב',
+SPY:'קרן השוק הרחב',VOO:'קרן השוק הרחב',SMH:'קרן שבבים',IGV:'קרן תוכנה',GRID:'קרן רשת חשמל חכמה',COPX:'קרן כורי נחושת',REMX:'קרן מתכות נדירות',URA:'קרן אורניום',SIL:'קרן כורי כסף',MOO:'קרן חקלאות ודשנים',SEA:'קרן חברות שילוח',
+XLK:'קרן טכנולוגיה',XLF:'קרן פיננסים ובנקים',XLV:'קרן בריאות ותרופות',XLY:'קרן צריכה מחזורית',XLP:'קרן צריכה בסיסית',XLE:'קרן אנרגיה',XLI:'קרן תעשייה',XLB:'קרן חומרי גלם',XLU:'קרן חשמל ומים',XLRE:'קרן נדל״ן',XLC:'קרן תקשורת ומדיה',
+CIBR:'קרן סייבר',FIW:'קרן מים',ITA:'קרן ביטחון וחלל',ITB:'קרן בנייה ודיור',JETS:'קרן תעופה',LIT:'קרן ליתיום וסוללות',MXI:'קרן חומרי גלם עולמיים',SLX:'קרן פלדה',TAN:'קרן סולארי',XBI:'קרן ביוטק'};
+function cleanSymName(n){return String(n||'').replace(/\s*-\s*(Common Stock|Class [A-Z] Common Stock|New York Registry Shares|American Depositary Shares.*|Ordinary Shares.*|When-Issued.*)$/i,'')
+ .replace(/\s+(Common Stock|Ordinary Shares|New Common Stock|Class [A-Z] Common Stock)$/i,'').replace(/\s+American Depositary Shares.*$/i,'').replace(/\s+Depositary Shares.*$/i,'').replace(/\s*\(The\)\s*/i,' ').replace(/\s+/g,' ').trim()}
+function stockName(ticker,fallback){
+ const t=String(ticker||'').trim().toUpperCase();if(!t)return'';
+ if(HE_NAME[t])return HE_NAME[t];
+ const fb=String(fallback||'').trim();
+ if(fb&&fb.toUpperCase()!==t&&fb.includes('('+t+')'))return fb.replace(/\s*\([^)]*\)\s*$/,'').trim();
+ const cands=[];
+ if(fb)cands.push(fb);
+ try{for(const x of B?.seedWatchlist||[])if(x.ticker===t&&x.nameHe)cands.push(x.nameHe);
+  if(B?.extraQuotes?.[t]?.nameHe)cands.push(B.extraQuotes[t].nameHe);
+  for(const e of B?.exposures||[])if(e.ticker===t&&e.nameHe)cands.push(e.nameHe);
+  for(const d of (typeof DOMAINS!=='undefined'?DOMAINS:[])||[])for(const x of d.tickers||[])if(x.ticker===t&&x.nameHe)cands.push(x.nameHe);
+  for(const e of (typeof BIG!=='undefined'?BIG:[])||[])if(e.ticker===t&&e.nameHe)cands.push(e.nameHe);}catch(_){}
+ const dir=(typeof symInfo==='function')?symInfo(t):null;
+ const symName=dir?cleanSymName(dir.name):'';
+ const good=cands.map(x=>String(x).trim()).filter(x=>x&&x.toUpperCase()!==t&&!/^קרן .*\(/.test(x));
+ // A short board label (TSMC, BHP, RTX) loses to the fuller official name.
+ const board=good.find(x=>x.length>6)||'';
+ if(board)return board.replace(/\s*\([^)]*\)\s*$/,'').trim();
+ if(symName&&symName.toUpperCase()!==t)return symName;
+ if(good.length)return good[0].replace(/\s*\([^)]*\)\s*$/,'').trim();
+ return''}
+function stockLabel(ticker,fallback){
+ const t=String(ticker||'').trim().toUpperCase();if(!t)return'';
+ const name=stockName(t,fallback);
+ if(!name||name.toUpperCase()===t)return t;
+ if(name.endsWith('('+t+')'))return name;
+ return name+' ('+t+')'}
+
 function ilTime(iso){try{return new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}).format(new Date(iso))}catch(e){return iso||'—'}}
 async function load(){
   let board=null;
@@ -703,7 +740,7 @@ function quickCard(t,compact){const s=t.snapshot,v=shortageVerdict(t);
  <span><b>בהמשך —</b> ${rich(forecastText(t),s.sources)}</span>
  ${compact?'':`<span><b>נקודת הבדיקה הבאה —</b> ${watch?rich(watch,s.sources):'אין נקודת בדיקה מאומתת במאגר'}</span>`}
  <span class="q-score"><b>ציון ${s.status==='future_risk'?'סיכון':'לחץ'} —</b> ${s.pressure} מתוך 100, לפי שיטת הדירוג של האתר · לא מדידה מדויקת · ${esc(v.label)}</span>
- <span><b>חשיפה בשוק —</b> ${exposure?esc(exposure):'אין חשיפה מאומתת במאגר'}${t.tickerLabelHe||t.ticker?' · '+esc(t.tickerLabelHe||t.ticker):''}</span>
+ <span><b>חשיפה בשוק —</b> ${exposure?esc(exposure):'אין חשיפה מאומתת במאגר'}${t.ticker?' · '+esc(stockLabel(t.ticker,t.tickerLabelHe)):''}</span>
  ${t.snapshot.quote?.dividendLabelHe?`<span><b>${esc(t.snapshot.quote.dividendLabelHe)} —</b> שינוי כולל דיבידנד ${fmt(t.snapshot.quote.changePercent,2)}%, לא ירידת שוק של 8.74%.</span>`:''}<span class="open-cta">פתח ניתוח ומקורות <span class="chev">‹</span></span></span>`}
 
 function srcName(s){return String(s?.source||s?.sourceName||s?.name||'מקור').replace(/^www\./,'')}
@@ -725,7 +762,7 @@ function pricedText(t){const q=t.snapshot.quote||{},hist=(q.history||[]).filter(
  const val=(B.valuation||{})[q.ticker||t.ticker];
  let base='לא אומת — אין היסטוריית מחיר מאומתת במאגר';
  if(hist.length>=2){const chg=(hist[hist.length-1].close/hist[0].close-1)*100;
-  base='מחיר '+(q.ticker||t.ticker||'')+' $'+fmt(q.price,2)+' נכון ל־'+String(q.asOf||q.priceDate||'לא ידוע').slice(0,10)+'; '+(chg>=0?'עלה ':'ירד ')+fmt(Math.abs(chg),0)+'% בתקופת הגרף (מ־'+String(hist[0].date||hist[0].label||'').slice(0,7)+')'}
+  base='מחיר '+stockLabel(q.ticker||t.ticker,t.tickerLabelHe)+' $'+fmt(q.price,2)+' נכון ל־'+String(q.asOf||q.priceDate||'לא ידוע').slice(0,10)+'; '+(chg>=0?'עלה ':'ירד ')+fmt(Math.abs(chg),0)+'% בתקופת הגרף (מ־'+String(hist[0].date||hist[0].label||'').slice(0,7)+')'}
  if(val)return base+'. '+val.secHe+'. '+val.epsHe+'. מסקנה: '+val.conclusionHe;
  return base+'; מכפיל רווח/הכנסות של קרן/חברה: לא אומת במאגר. מסקנה: עלייה כזו מרמזת שחלק מהסיפור כבר במחיר, אבל בלי מכפיל מאומת אי אפשר לקבוע כמה'}
 function buyerNote(name){return /(ציוד|מרכזי|רכב|חקלאות|חברות חשמל|מפעיל|יצואנים|יבואנים|תאים|פאנלים|קוני|צרכנ)/.test(name||'')
@@ -736,7 +773,7 @@ function topicCompanyCheck(t,sector){
  const exposure=sec?.exposureHe||'החשיפה מתועדת בכרטיס המחסור; מנגנון הרווח המדויק לא אומת במאגר';
  const offset=(t.snapshot.risks||[])[0]||(t.snapshot.counter||[])[0]||'אין גורם מקזז מאומת במאגר';
  const isMain=!sector||sector===(t.snapshot.sectors||[])[0];
- const checked=isMain?pricedText(t):'נתוני החברה/התחום הזה לא אומתו במאגר — לא משייכים לו את נתוני '+(t.ticker||'הנכס הקשור')+'; תמחור: לא אומת';
+ const checked=isMain?pricedText(t):'נתוני החברה/התחום הזה לא אומתו במאגר — לא משייכים לו את נתוני '+(t.ticker?stockLabel(t.ticker,t.tickerLabelHe):'הנכס הקשור')+'; תמחור: לא אומת';
  return `<span class="company-lines"><span><b>איך היא ${termLink('חשופה')} —</b> ${rich(exposure,t.snapshot.sources)}${esc(buyerNote(sec?.nameHe))}</span><span><b>מה יכול לקזז את ההשפעה —</b> ${rich(offset,t.snapshot.sources)}</span><span><b>מה נבדק בפועל —</b> ${esc(checked)}</span></span>`}
 function companyLinesFallback(){return `<span class="company-lines"><span><b>איך היא ${termLink('חשופה')} —</b> אין מחסור מקושר מאומת במאגר</span><span><b>מה יכול לקזז את ההשפעה —</b> אין נתון מאומת במאגר</span><span><b>מה נבדק בפועל —</b> תמחור: לא אומת במאגר</span></span>`}
 function scoreBar(score,type,topic){
@@ -791,7 +828,7 @@ function lineFigure(points,opts){
 function spark(q,domain='מחיר'){
  const hist=(q?.history||[]).map(h=>({label:String(h.date||'').slice(0,7),value:h.close}));
  const pts=hist.length>1?hist:(q?.spark||[]).map((v,i)=>({label:i===0?'התחלה':'',value:v}));
- return lineFigure(pts,{title:`גרף מחיר — ${esc(q?.labelHe||q?.ticker||'הנכס')}`,domain,
+ return lineFigure(pts,{title:`גרף מחיר — ${esc(q?.labelHe||(q?.ticker?stockLabel(q.ticker):'הנכס'))}`,domain,
   note:'מחיר חודשי, מושהה ולא זמן אמת. ירוק = עלה בתקופה, אדום = ירד.',prefix:'$'});
 }
 function list(a,src){return a?.length?'<ul>'+a.map(x=>'<li>'+rich(x,src)+'</li>').join('')+'</ul>':''}
@@ -803,7 +840,7 @@ function topicDetail(t){const s=t.snapshot,q=s.quote||{};
  <div class="why-box"><div class="why-label">למה זה זז / למה עכשיו?</div><p>${rich(s.whyNowHe||s.headlineHe||'',s.sources)}</p></div>
  <div class="meta-chips"><span class="tag">ציון לחץ/סיכון ${s.pressure}/100 <span class="gloss">לא מדידה מדויקת</span></span><span class="tag">ביטחון ${s.confidence??'—'}% <span class="gloss">חוזק הראיות</span></span>
  ${status?`<span class="tag">${esc(status)}${s.status==='bottleneck'?' <span class="gloss">אספקה תקועה</span>':''}</span>`:''}
- ${q.price?`<span class="tag" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(q.ticker||t.ticker)} $${fmt(q.price,2)}</span>${changeChip(q.changePercent)} <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}</div>
+ ${q.price?`<span class="tag">${esc(stockLabel(q.ticker||t.ticker,t.tickerLabelHe))} <span dir="ltr">$${fmt(q.price,2)}</span></span>${changeChip(q.changePercent)} <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}</div>
  ${spark(q,'מחסורים בעולם')}
  ${subDetails('ממה מורכב מדד הלחץ?',subscoreChart(s.subscores),'רכיבי הציון')}
  ${subDetails('היסטוריית לחץ — איך הלחץ השתנה לאורך זמן? (בנקודות)',lineFigure(pressureDaily(t).map(h=>({label:h.date,value:h.pressure})),{title:'גרף מדד לחץ — '+esc(t.nameHe),domain:'מחסורים בעולם',note:'למעלה = חסר יותר. אדום = נדיר מאוד, ירוק = לחץ נמוך. השינוי מוצג בנקודות, לא באחוזים.',color:topicColor(t),points:true})+'<h3>ציון סופי לכל יום (נקודות) — שורה רק ליום שבו הציון השתנה</h3><ul>'+dailyHistory(t).map(f=>`<li>${esc(f.date)}: <b>${f.score}/100</b>${f.changePoints!=null?' ('+(f.changePoints>=0?'+':'')+f.changePoints+' נקודות מול סוף יום קודם)':''}${f.sourceUrl?' · <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}${f.reasonHe?' · '+esc(f.reasonHe):''}</li>`).join('')+'</ul>','היסטוריה')}
@@ -820,9 +857,9 @@ function marketDetail(m){const s=m.snapshot,q=s.quote||{};
  const ms=(B.method?.sectors||[]).find(x=>x.ticker===m.ticker);
  return `${banksNote}${ms?`<p class="small">ציון תחום ${s.score}/100 מודד חוזק התחום (ביקוש, רווחיות, חדשות, תמחור). מגמה מודדת רק מחיר מול ממוצע 200 יום: ${ms.vsMa200Percent>=0?'+':''}${fmt(ms.vsMa200Percent,1)}%${ms.trendOk?' — מגמה חיובית':' — מגמה לא חיובית'}. לכן תחום יכול להיות חזק בסיפור אבל חלש בתזמון, או להפך.</p>`:''}<div class="why-box"><div class="why-label">למה התחום זז / למה עכשיו?</div><p>${rich(s.whyNowHe||s.headlineHe||'',s.sources)}</p></div>
  <div class="meta-chips"><span class="tag">ציון תחום ${s.score}/100 <span class="gloss">חוזק התחום</span></span><span class="tag">ביטחון ${s.confidence??'—'}% <span class="gloss">חוזק הראיות</span></span>
- ${q.price?`<span class="tag" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(q.ticker||m.ticker)} $${fmt(q.price,2)}</span>${changeChip(q.changePercent)} <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}</div>
+ ${q.price?`<span class="tag">${esc(stockLabel(q.ticker||m.ticker,m.tickerLabelHe))} <span dir="ltr">$${fmt(q.price,2)}</span></span>${changeChip(q.changePercent)} <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}</div>
  ${spark(q,'תחומי שוק')}
- <h3>חברות מובילות בתחום <span class="gloss">סימול = תחילת בדיקה, לא מסקנה</span></h3>${(s.leaders||[]).slice(0,4).map(l=>`<div class="company-check"><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(l.ticker)}</b> ${esc(l.name)}<span class="company-lines"><span><b>איך היא ${termLink('חשופה')} —</b> ${rich(l.roleHe||'אין תפקיד מאומת במאגר',s.sources)}</span><span><b>מה יכול לקזז את ההשפעה —</b> ${rich((s.risks||[])[0]||'אין גורם מקזז מאומת במאגר',s.sources)}</span><span><b>מה נבדק בפועל —</b> רווחיות התחום ${fmt(s.subscores?.profitability,1)}/5 ותמחור התחום ${fmt(s.subscores?.valuation,1)}/5 (של התחום, לא של החברה) · מכפיל/תמחור החברה: לא אומת במאגר</span></span></div>`).join('')||'<p class="small">אין חברות מובילות במאגר.</p>'}
+ <h3>חברות מובילות בתחום <span class="gloss">סימול = תחילת בדיקה, לא מסקנה</span></h3>${(s.leaders||[]).slice(0,4).map(l=>`<div class="company-check"><b>${esc(stockLabel(l.ticker,l.name))}</b><span class="company-lines"><span><b>איך היא ${termLink('חשופה')} —</b> ${rich(l.roleHe||'אין תפקיד מאומת במאגר',s.sources)}</span><span><b>מה יכול לקזז את ההשפעה —</b> ${rich((s.risks||[])[0]||'אין גורם מקזז מאומת במאגר',s.sources)}</span><span><b>מה נבדק בפועל —</b> רווחיות התחום ${fmt(s.subscores?.profitability,1)}/5 ותמחור התחום ${fmt(s.subscores?.valuation,1)}/5 (של התחום, לא של החברה) · מכפיל/תמחור החברה: לא אומת במאגר</span></span></div>`).join('')||'<p class="small">אין חברות מובילות במאגר.</p>'}
  ${subDetails('ממה מורכב ציון התחום?',subscoreChart(s.subscores),'רכיבי הציון')}
  ${subDetails('מה התחום הזה?',m.guideHe?`<p class="small">${rich(m.guideHe,s.sources)}</p>`:'')}
  ${subDetails('מה מניע את התחום?',list(s.drivers,s.sources))}
@@ -879,7 +916,7 @@ function openMarket(slug){goPage('markets');
  const d=document.getElementById('market-'+slug);
  if(d){d.open=true;d.scrollIntoView?.({behavior:'smooth',block:'start'})}}
 function openEvent(id){goPage('feed')}
-async function openStock(ticker){goPage('stock');const i=$('#examineTicker');if(i)i.value=ticker;
+async function openStock(ticker){goPage('stock');loadBriefs();const i=$('#examineTicker');if(i)i.value=ticker;
  $('#examineOut').innerHTML='<p class="small">בודק את הסימול ברשימה הרשמית…</p>';
  const dir=await ensureSymbol(ticker);
  if(!dir&&!knownTickers().has(String(ticker).toUpperCase())){
@@ -1082,19 +1119,19 @@ function loadDomains(){if(DOMAINS.length)return Promise.resolve(DOMAINS);
 function domainCard(d,i){const layout=['layout-side','','layout-strip','layout-big'][i%4];
  const sel=(prefs().domains||[]).includes(d.slug);
  return `<button class="rail-card ${layout}" data-domain="${esc(d.slug)}" aria-label="${esc(d.nameHe)}, לחץ לפירוט התחום">
- <span class="rail-art">${artSvg(d.slug,d.nameHe)}<span class="art-label">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(d.etf)}${sel?' · בחרת':''}</span></span>
+ <span class="rail-art">${artSvg(d.slug,d.nameHe)}<span class="art-label">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(stockLabel(d.etf))}${sel?' · בחרת':''}</span></span>
  <span class="rail-body"><h3>${esc(d.nameHe)}</h3>
  <p><b>מה זה?</b> ${esc(trunc(d.whatHe,130))}</p>
  <p><b>למה חשוב?</b> ${esc(trunc(d.whyHe,160))}</p>
- <p><b>מניות רלוונטיות:</b> ${d.tickers.map(x=>esc(x.ticker)).join(' · ')}</p>
+ <p><b>מניות רלוונטיות:</b> ${d.tickers.map(x=>esc(stockLabel(x.ticker,x.nameHe))).join(' · ')}</p>
  <p class="src">מקור: ${esc(d.sourceName)} · ${esc(d.sourceDateLabel)}</p>
  <span class="open-cta">לכל מניות התחום ‹</span></span></button>`}
 function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
  if(rail)rail.innerHTML=DOMAINS.map(domainCard).join('');
- if(box)box.innerHTML=DOMAINS.map(d=>`<details class="detail-card" id="domain-${esc(d.slug)}"><summary><span class="summary-title">${esc(d.nameHe)} <span class="tag">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(d.etf)}</span></span>
+ if(box)box.innerHTML=DOMAINS.map(d=>`<details class="detail-card" id="domain-${esc(d.slug)}"><summary><span class="summary-title">${esc(d.nameHe)} <span class="tag">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(stockLabel(d.etf))}</span></span>
  <span class="summary-headline"><b>מה זה?</b> ${esc(d.whatHe)}</span>${cta}</summary>
  <p><b>למה חשוב?</b> ${esc(d.whyHe)}</p><p><b>מה לעקוב?</b> ${esc(d.watchHe)}</p>
- <h3>מניות רלוונטיות מתועדות</h3>${d.tickers.map(x=>`<div class="company-check"><b><span dir="ltr">${esc(x.ticker)}</span> ${esc(x.nameHe)}</b><span class="company-lines"><span><b>תפקיד בתחום —</b> ${esc(x.roleHe)}</span></span> <button class="chip" data-domain-stock="${esc(x.ticker)}">פתח סיפור מניה ‹</button></div>`).join('')}
+ <h3>מניות רלוונטיות מתועדות</h3>${d.tickers.map(x=>`<div class="company-check"><b>${esc(stockLabel(x.ticker,x.nameHe))}</b><span class="company-lines"><span><b>תפקיד בתחום —</b> ${esc(x.roleHe)}</span></span> <button class="chip" data-domain-stock="${esc(x.ticker)}">פתח סיפור מניה ‹</button></div>`).join('')}
  <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(d.sourceUrl)}">${esc(d.sourceName)}</a> · ${esc(d.sourceDateLabel)}. אחזקות משתנות; זו לא רשימה מלאה ולא המלצת קנייה.</p></details>`).join('');
  $$('[data-domain]').forEach(b=>b.onclick=()=>{goPage('markets');setTimeout(()=>{const el=document.getElementById('domain-'+b.dataset.domain);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},60)});
  $$('[data-domain-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.domainStock))}
@@ -1113,7 +1150,7 @@ function bigOk(e){return e&&e.nameHe&&e.kindHe&&e.whyHe&&e.guidanceHe&&e.sourceU
 function bigCard(e,i){const[st,cls]=BIG_STATUS[e.dateStatus]||BIG_STATUS.estimated;const layout=['','layout-side','layout-big','layout-strip'][i%4];
  return `<article class="rail-card ${layout}" style="text-align:right;cursor:default">
  <span class="rail-art">${artSvg((e.topics||[])[0]||(e.domains||[])[0],e.ticker)}<span class="art-label">${esc(e.kindHe)} · ${esc(bigDateLabel(e))}${bigDays(e)?' · '+esc(bigDays(e)):''}</span></span>
- <span class="rail-body"><h3><span dir="ltr">${esc(e.ticker)}</span> · ${esc(e.nameHe)}</h3>
+ <span class="rail-body"><h3>${esc(stockLabel(e.ticker,e.nameHe))}</h3>
  <p><span class="verdict-chip ${cls}">${esc(st)}</span></p>
  <p><b>מתי?</b> ${esc(bigDateLabel(e))} · ${esc(e.timingHe||'')} · ${esc(e.periodHe||'')}</p>
  <p><b>למה זה גדול?</b> ${esc(trunc(e.whyHe,170))}</p>
@@ -1139,11 +1176,25 @@ function loadBigEvents(){if(BIG.length)return Promise.resolve(BIG);
  if(!BIG_P)BIG_P=fetch('big-events.json?v=36').then(r=>r.ok?r.json():null).then(d=>{BIG=d?.events||[];renderBigEvents();return BIG}).catch(()=>[]);
  return BIG_P}
 function bigForTicker(t){return sortedBig().find(e=>e.ticker===t)||null}
+/* v37 company briefs: what / why important / how different, sourced+dated */
+let BRIEFS={},BRIEFS_P=null;
+function briefFor(t){const k=String(t||'').trim().toUpperCase();return BRIEFS[k]||(k==='TSMC'?BRIEFS.TSM:null)||(k==='GOOG'?BRIEFS.GOOGL:null)}
+function briefOk(b){return b&&b.whatHe&&b.whyHe&&b.diffHe&&b.sourceName&&/^https?:/.test(b.sourceUrl||'')&&b.sourceDateLabel}
+function briefCard(ticker){const b=briefFor(ticker);if(!briefOk(b))return'';
+ return `<div class="card brief-card"><h3>בריף קצר: ${esc(stockLabel(ticker))}</h3>
+ <p><b>מה החברה עושה?</b> ${esc(b.whatHe)}</p>
+ <p><b>למה היא חשובה?</b> ${esc(b.whyHe)}</p>
+ <p><b>איך היא שונה מאחרות, הייחוד בתחום?</b> ${esc(b.diffHe)}</p>
+ <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(b.sourceUrl)}">${esc(b.sourceName)}</a> · ${esc(b.sourceDateLabel)} · שווה בדיקה, לא המלצת קנייה</p></div>`}
+function loadBriefs(){if(Object.keys(BRIEFS).length)return Promise.resolve(BRIEFS);
+ if(!BRIEFS_P)BRIEFS_P=fetch('briefs.json?v=37').then(r=>r.ok?r.json():null).then(d=>{BRIEFS=d?.briefs||{};return BRIEFS}).catch(()=>({}));
+ return BRIEFS_P}
+
 function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  const topics=[...(B.topics||[])].sort((a,b)=>b.snapshot.pressure-a.snapshot.pressure);
  const markets=[...(B.markets||[])].filter(m=>m.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
  if(p.done&&!PREF_EDIT){const names=[...topics.filter(t=>p.topics.includes(t.slug)).map(t=>t.nameHe),
-   ...markets.filter(m=>p.markets.includes(m.slug)).map(m=>m.nameHe),...(DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).map(d=>d.nameHe),...p.tickers];
+   ...markets.filter(m=>p.markets.includes(m.slug)).map(m=>m.nameHe),...(DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).map(d=>d.nameHe),...p.tickers.map(t=>stockLabel(t))];
   el.innerHTML=`<div class="pref-line"><span><b>האפיון שלך:</b> ${names.length?esc(names.join(' · ')):'הכול מעניין אותך'} — הבית והפיד מותאמים לזה.</span><button id="prefAdd">הוסף מניה</button><button id="prefChange">שנה אפיון</button></div>`;
   const b=$('#prefChange');if(b)b.onclick=()=>{PREF_EDIT=true;renderPrefs()};
   const a=$('#prefAdd');if(a)a.onclick=()=>{PREF_EDIT=true;renderPrefs();$('#prefSearch')?.focus()};return}
@@ -1152,13 +1203,13 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  el.innerHTML=`<div class="pref-card"><h2>איזה מניות מעניינות אותך?</h2>
  <p class="small">בחר מניות, נושאים ותחומים. לפי זה תקבל מידע מהעולם על התחומים הרלוונטיים, ראשונים בבית ובפיד. נשמר במכשיר שלך, ותמיד אפשר להוסיף עוד מניות ולשנות אפיון.</p>
  <div class="pref-group">חפש כל מניה קיימת והוסף</div>
- <input class="pref-search" id="prefSearch" dir="ltr" placeholder="AAPL · סימול או שם חברה" aria-label="חיפוש מניה להוספה לאפיון" autocomplete="off">
+ <input class="pref-search" id="prefSearch" dir="ltr" placeholder="אפל (AAPL) · סימול או שם חברה" aria-label="חיפוש מניה להוספה לאפיון" autocomplete="off">
  <div class="pref-hits" id="prefHits"></div>
  <div class="pref-group">מחסורים בעולם</div><div class="pref-chips">${topics.map(t=>chip('topics',t.slug,t.nameHe+' · '+t.snapshot.pressure,p.topics.includes(t.slug))).join('')}</div>
  <div class="pref-group">תחומי שוק</div><div class="pref-chips">${markets.map(m=>chip('markets',m.slug,m.nameHe+' · '+m.snapshot.score,p.markets.includes(m.slug))).join('')}</div>
- <div class="pref-group">כל התחומים: 11 סקטורים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+' · '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
- <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+' · '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
- <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,x.ticker+(x.nameHe?' · '+x.nameHe:''),p.tickers.includes(x.ticker))).join('')}</div>
+ <div class="pref-group">כל התחומים: 11 סקטורים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+' · קרן '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+' · קרן '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,stockLabel(x.ticker,x.nameHe),p.tickers.includes(x.ticker))).join('')}</div>
  <div class="pref-actions"><button class="pref-save" id="prefSave">שמור והתאם לי את האפליקציה</button><button class="pref-all" id="prefAll">הכול מעניין אותי</button></div></div>`;
  $$('#prefsBox [data-pref]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.pref.split(/:(.+)/).filter(Boolean);
   const cur=prefs(),arr=cur[kind]||[];cur[kind]=arr.includes(key)?arr.filter(x=>x!==key):[...arr,key];savePrefs(cur);renderPrefs()});
@@ -1181,13 +1232,13 @@ function renderFeed(){
   return `${i===0&&x.fallback?'<div class="card"><p>אין ידיעות מהשבוע האחרון. מוצגות 3 הידיעות האחרונות שנבדקו, עם התאריך שלהן.</p></div>':''}<button class="feed-card" data-feed-story="${esc(tk||'')}" data-feed-topic="${esc(x.topic?.slug||'')}" aria-label="${esc(x.title)}, פתח סיפור">
   <span class="feed-art" style="background:${bg}">${artSvg(x.topic?.slug,x.topic?.nameHe||x.title)}<span class="feed-badge">${x.importance>=5?'🔥 ':''}${esc(x.levelLabel)}${x.topic?' · '+esc(x.topic.nameHe):''}${prefMatchEvent({affectedTopics:x.topic?[x.topic.slug]:[],tickers:x.tickers})?' · בחרת באפיון':''}</span><span class="feed-icon">${x.topic?esc(statusLabel(x.topic)):'עדכון עולם'}</span></span>
   <span class="feed-body" style="display:block">${tk?`<p class="plain-line"><b>${esc(plainStockLine(tk,q?.changePercent))}</b></p>`:''}<h3>${esc(x.title)}</h3>${x.originalTitle?`<p class="small" dir="ltr" style="text-align:left;color:#9fb4c7">${esc(x.originalTitle)}</p>`:''}<p>${esc(trunc(plainText(x.what),220))}</p>
-  <span class="feed-chips">${tk?`<span><b dir="ltr">${esc(tk)}</b>${q?.price?'<br>'+esc(priceLine(q)):''}</span>`:''}
+  <span class="feed-chips">${tk?`<span><b>${esc(stockLabel(tk))}</b>${q?.price?'<br>'+esc(priceLine(q)):''}</span>`:''}
   ${x.points!=null?`<span>ציון<br><b>${x.points>=0?'+':''}${x.points} נקודות</b></span>`:x.topic?`<span>ציון כמה חסר<br><b>${x.topic.snapshot.pressure}/100</b></span>`:''}
   <span>מצב<br><b>${x.topic?esc(plainText(statusLabel(x.topic))):'עדכון שוק'}</b></span></span>
   <p><b>למה זה חשוב?</b> ${esc(trunc(plainText(x.why),180))}</p>
-  ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(t)).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:''}
+  ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(stockLabel(t))).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:''}
   <p class="small" style="color:#b9cbdc">${esc(x.levelLabel)} · מקור: ${esc(x.source)} · פורסם ${esc(x.date)}${x.hasTime?' (שעון ישראל)':''} · שווה בדיקה, לא המלצת קנייה</p>
-  <span class="feed-cta">פתח את כל הסיפור ${tk?'של '+esc(tk):''} ←</span></span></button>`}).join('')
+  <span class="feed-cta">פתח את כל הסיפור ${tk?'של '+esc(stockLabel(tk)):''} ←</span></span></button>`}).join('')
  :'<div class="card"><p>'+(mode==='mine'?'אין ידיעות חדשות על האפיון שלך כרגע. נסה "הכול" או שנה אפיון בבית.':'אין ידיעות עם מקור, קישור ותאריך כרגע. לא מציגים כותרת בלי תוכן.')+'</p></div>';
  $$('#feedList [data-feed-story]').forEach(b=>b.onclick=()=>{if(b.dataset.feedStory)openStory(b.dataset.feedStory);else if(b.dataset.feedTopic)openTopic(b.dataset.feedTopic)});
 }
@@ -1195,12 +1246,13 @@ function sparkSvg(q){const h=(q?.spark||[]).filter(x=>typeof x==='number');if(h.
  const mn=Math.min(...h),mx=Math.max(...h),pts=h.map((v,i)=>(i/(h.length-1)*340+10)+','+(105-(v-mn)/((mx-mn)||1)*85)).join(' ');
  return `<svg viewBox="0 0 360 120" width="100%" height="120" role="img" aria-label="גרף מחיר אחרון"><polyline points="${pts}" fill="none" stroke="#0e7c7b" stroke-width="4" stroke-linecap="round"/></svg><p class="small">מחיר אחרון במאגר: $${fmt(q.price,2)} · ${esc(q.priceDate||q.asOf||'תאריך לא אומת')} · לא זמן אמת</p>`}
 function openStory(ticker){
+ if(!Object.keys(BRIEFS).length)loadBriefs().then(()=>{if($('#storyBox').innerHTML)openStory(ticker)});
  const t=(ticker||'').toUpperCase(),q=quoteFor(t),topics=topicsForTicker(t),exps=exposuresFor(t);
  const evs=dedupedEvents().filter(e=>(e.tickers||[]).includes(t)||topics.some(x=>(e.affectedTopics||[]).includes(x.slug)));
  const [icon,bg]=feedArt(topics[0]?.slug);
- $('#storyBox').innerHTML=`<div class="story-hero" style="background:${bg};position:relative;overflow:hidden">${artSvg(topics[0]?.slug,t)}<div class="feed-icon" style="position:relative;z-index:2">${topics[0]?esc(statusLabel(topics[0])):'מניה'}</div><h2 style="color:#fff;margin:10px 0 4px">הסיפור של <span dir="ltr">${esc(t)}</span></h2><p style="color:#e7eef5">${topics.length?topics.map(x=>esc(x.nameHe)+' · '+esc(statusLabel(x))+' · ציון '+x.snapshot.pressure+'/100').join(' · '):'אין מחסור מקושר מאומת במאגר.'}</p></div>
- <div class="card"><p class="plain-line"><b>${esc(plainStockLine(t,q?.changePercent))}</b></p><p class="small">מתחת: הפירוט המקצועי, הגרף, המקורות וציר הזמן.</p></div><div class="card"><h3>איך המחיר הגיב?</h3>${sparkSvg(q)}${q?.dividendLabelHe?`<p><b>${esc(q.dividendLabelHe)}</b></p>`:''}</div>
- <div class="card"><h3>למה היא חשופה?</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(e.nameHe)}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe||'אין תפקיד מאומת במאגר')}</span><span><b>איך מושפע —</b> ${esc(e.effectHe||'אין השפעה מאומתת במאגר')}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'מקור חשיפה לא אומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת במאגר. לא ממציאים קשר.</p>'}</div>
+ $('#storyBox').innerHTML=`<div class="story-hero" style="background:${bg};position:relative;overflow:hidden">${artSvg(topics[0]?.slug,t)}<div class="feed-icon" style="position:relative;z-index:2">${topics[0]?esc(statusLabel(topics[0])):'מניה'}</div><h2 style="color:#fff;margin:10px 0 4px">הסיפור של ${esc(stockLabel(t))}</h2><p style="color:#e7eef5">${topics.length?topics.map(x=>esc(x.nameHe)+' · '+esc(statusLabel(x))+' · ציון '+x.snapshot.pressure+'/100').join(' · '):'אין מחסור מקושר מאומת במאגר.'}</p></div>
+ <div class="card"><p class="plain-line"><b>${esc(plainStockLine(t,q?.changePercent))}</b></p><p class="small">מתחת: הבריף הקצר, הפירוט המקצועי, הגרף, המקורות וציר הזמן.</p></div>${briefCard(t)}<div class="card"><h3>איך המחיר הגיב?</h3>${sparkSvg(q)}${q?.dividendLabelHe?`<p><b>${esc(q.dividendLabelHe)}</b></p>`:''}</div>
+ <div class="card"><h3>למה היא חשופה?</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(stockLabel(e.ticker,e.nameHe))}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe||'אין תפקיד מאומת במאגר')}</span><span><b>איך מושפע —</b> ${esc(e.effectHe||'אין השפעה מאומתת במאגר')}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'מקור חשיפה לא אומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת במאגר. לא ממציאים קשר.</p>'}</div>
  ${(()=>{const be=bigForTicker(t);return be?`<h2>האירוע הגדול הבא של המניה</h2><div class="rail">${bigCard(be,0)}</div>`:''})()}
  <h2>ציר זמן: מה קרה, מה נאמר ומתי</h2><div class="timeline">${evs.length?evs.map(e=>`<article><span class="tag">${esc(e.verificationLabelHe)}</span> <span class="tag">${esc(pubDateLabel(e))}</span><h3>${esc(hebrewFeedTitle(e.titleHe,(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0])))}</h3>${e.sourceTitle&&e.sourceTitle!==e.titleHe?`<p class="small" dir="ltr" style="text-align:left">${esc(e.sourceTitle)}</p>`:''}<p class="small">${esc(e.whatChangedHe||'')}</p><p class="small"><b>למה חשוב?</b> ${esc(e.whyImportantHe||'')}</p><p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl||'#')}">${esc(e.sourceName||'מקור')}</a></p></article>`).join(''):'<article><p>אין אירועים מאומתים במאגר למניה זו.</p></article>'}</div>
  <button class="chip" onclick="openStock('${esc(t)}')">לבחינת מניה מלאה ‹</button>`;
@@ -1246,7 +1298,7 @@ function plainChange(c,t){
   :(d>0?'זה חסר יותר מבעבר.':d<0?'זה חסר פחות מבעבר.':'כמה שזה חסר לא השתנה.');
  const reason=plainText(c.reasonHe||c.summaryHe||'').replace(new RegExp('^'+String(c.topicNameHe||'').replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+':\\s*'),'');
  const sector=t?.snapshot?.sectors?.[0]?.nameHe;
- const why=sector?`מי מושפע: ${sector}${t?.ticker?' ('+t.ticker+')':''}. כשחסר יותר, חברות שצריכות את זה עלולות לשלם יותר או לחכות יותר.`
+ const why=sector?`מי מושפע: ${sector}${t?.ticker?' · '+stockLabel(t.ticker,t.tickerLabelHe):''}. כשחסר יותר, חברות שצריכות את זה עלולות לשלם יותר או לחכות יותר.`
   :'כשחסר יותר, חברות שצריכות את זה עלולות לשלם יותר או לחכות יותר.';
  const score=c.oldPressure!=null?`הציון ${d===0?'נשאר '+c.newPressure:(d>0?'עלה':'ירד')+' מ־'+c.oldPressure+' ל־'+c.newPressure} מתוך 100. ככל שהציון גבוה יותר, כך חסר יותר${future?' או שהסיכון בהמשך גדול יותר':''}.`:'';
  const now=t&&c.newPressure!=null&&t.snapshot.pressure!==c.newPressure?` מאז הציון הגיע ל־${t.snapshot.pressure}.`:'';
@@ -1273,7 +1325,7 @@ function evidenceBlock(t){const ev=t.snapshot.evidenceHe||[];if(!ev.length)retur
 function analysisOrder(t){const s=t.snapshot;const exps=(B.exposures||[]).filter(e=>e.topicSlug===t.slug);
  return `<div class="change-mind"><b>סדר הניתוח:</b> מה קרה ← מי מושפע ואיך ← מה ישנה את ההערכה ← מקור.</div>
  <h3>1 · מה קרה</h3><p class="small">${rich(s.whyNowHe||s.headlineHe||'',s.sources)}</p>
- <h3>2 · מי מושפע ואיך</h3>${exps.length?exps.map(e=>`<div class="company-check"><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(e.ticker)}</b> ${esc(e.nameHe)}<span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe)}</span><span><b>איך מושפע —</b> ${esc(e.effectHe)}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'אין מקור מאומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת של חברה מסוימת במאגר.</p>'}
+ <h3>2 · מי מושפע ואיך</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(stockLabel(e.ticker,e.nameHe))}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe)}</span><span><b>איך מושפע —</b> ${esc(e.effectHe)}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'אין מקור מאומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת של חברה מסוימת במאגר.</p>'}
  <h3>3 · מה ישנה את ההערכה</h3>${changeMind(t)}
  <h3>4 · מקור</h3>${evidenceBlock(t)}${sources(s.sources)}`}
 
@@ -1318,7 +1370,7 @@ function renderHomeNews(){const all=dedupedEvents();
   <span class="home-thumb">${artSvg(t?.slug,e.titleHe)}</span>
   <span class="grow"><span class="row-title clamp2" style="display:block">${esc(e.titleHe)}${prefMatchEvent(e)?' · בחרת באפיון':''}</span>
   <span class="row-sub clamp2" style="display:block"><b>למה זה חשוב?</b> ${esc(e.whyImportantHe||'')}</span>
-  ${(e.tickers||[]).length?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${e.tickers.map(x=>esc(x)).join(' · ')}</span>`:''}
+  ${(e.tickers||[]).length?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${e.tickers.map(x=>esc(stockLabel(x))).join(' · ')}</span>`:''}
   <span class="row-sub">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · פורסם ${esc(pubDateLabel(e))}</span></span>
   <span class="row-chev">‹</span></button>`}).join('')
  :'<p class="small">אין ידיעות עם מקור, קישור ותאריך במאגר כרגע.</p>';
@@ -1339,7 +1391,7 @@ function renderShortageCards(topics){
 function topicRailCard(t,i){const s=t.snapshot,q=quoteFor(t.ticker);
  const what=plainText(s.headlineHe||''),why=plainText(s.whyNowHe||s.verdictHe||'');
  const who=(s.sectors||[]).map(x=>x.nameHe).filter(Boolean).slice(0,3).join(' · ');
- const exps=(B.exposures||[]).filter(e=>e.topicSlug===t.slug).slice(0,3).map(e=>e.ticker).join(' · ');
+ const exps=(B.exposures||[]).filter(e=>e.topicSlug===t.slug).slice(0,3).map(e=>stockLabel(e.ticker,e.nameHe)).join(' · ');
  if(!cardOk(what+why,s.sources,fmtPriceDate(q)))return'';
  const layout=['','layout-side','layout-big','layout-strip'][i%4];
  return `<button class="rail-card ${layout}" data-rail-topic="${esc(t.slug)}" aria-label="${esc(t.nameHe)}, לחץ לפירוט מלא">
@@ -1348,12 +1400,12 @@ function topicRailCard(t,i){const s=t.snapshot,q=quoteFor(t.ticker);
  <p><b>מה זה?</b> ${esc(trunc(what,130))}</p>
  <p><b>למה חשוב?</b> ${esc(trunc(why,170))}</p>
  ${who||exps?`<p><b>מי מושפע?</b> ${esc(who)}${exps?' · '+esc(exps):''}</p>`:''}
- ${q?.price?`<p><b dir="ltr">${esc(t.ticker)}</b> · ${esc(priceLine(q))}</p>`:''}
+ ${q?.price?`<p><b>${esc(stockLabel(t.ticker,t.tickerLabelHe))}</b> · ${esc(priceLine(q))}</p>`:''}
  ${sourceLine(s.sources,fmtPriceDate(q))}
  <span class="open-cta">פתח ניתוח ומקורות ‹</span></span></button>`}
 function marketRailCard(m,i){const s=m.snapshot,q=quoteFor(m.ticker);
  const what=plainText(s.headlineHe||''),why=plainText(s.whyNowHe||s.verdictHe||'');
- const who=(s.leaders||[]).slice(0,3).map(l=>l.ticker).join(' · ');
+ const who=(s.leaders||[]).slice(0,3).map(l=>stockLabel(l.ticker,l.name)).join(' · ');
  if(!cardOk(what+why,s.sources,fmtPriceDate(q)))return'';
  const layout=['layout-strip','layout-big','','layout-side'][i%4];
  return `<button class="rail-card ${layout}" data-rail-market="${esc(m.slug)}" aria-label="${esc(m.nameHe)}, לחץ לפירוט מלא">
@@ -1363,7 +1415,7 @@ function marketRailCard(m,i){const s=m.snapshot,q=quoteFor(m.ticker);
  <p><b>למה חשוב?</b> ${esc(trunc(why,170))}</p>
  ${who?`<p><b>חברות מובילות:</b> ${esc(who)}</p>`:''}
  <p>${esc(trendText(m))}</p>
- ${q?.price?`<p><b dir="ltr">${esc(m.ticker)}</b> · ${esc(priceLine(q))}</p>`:''}
+ ${q?.price?`<p><b>${esc(stockLabel(m.ticker,m.tickerLabelHe))}</b> · ${esc(priceLine(q))}</p>`:''}
  ${sourceLine(s.sources,fmtPriceDate(q))}
  <span class="open-cta">לפירוט מלא ‹</span></span></button>`}
 function stockRailCards(){const by=new Map();
@@ -1376,13 +1428,13 @@ function stockRailCards(){const by=new Map();
 function stockRailCard(c,i){const {e,topic:t,q}=c;
  const layout=['layout-side','','layout-strip','layout-big'][i%4];
  const src=e.sourceUrl?[{url:e.sourceUrl,source:e.sourceTitle||'מקור חשיפה',dateLabel:e.sourceDateLabel}]:[];
- return `<button class="rail-card ${layout}" data-rail-stock="${esc(e.ticker)}" aria-label="${esc(e.ticker)}, לחץ לסיפור המניה">
+ return `<button class="rail-card ${layout}" data-rail-stock="${esc(e.ticker)}" aria-label="${esc(stockLabel(e.ticker,e.nameHe))}, לחץ לסיפור המניה">
  <span class="rail-art">${artSvg(t.slug,t.nameHe)}<span class="art-score">${t.snapshot.pressure}<small>/100</small></span><span class="art-label">${esc(t.nameHe)}</span></span>
- <span class="rail-body"><h3><span dir="ltr">${esc(e.ticker)}</span> ${esc(e.nameHe||'')}${prefMatchTicker(e.ticker)?' · בחרת':''}</h3>
+ <span class="rail-body"><h3>${esc(stockLabel(e.ticker,e.nameHe))}${prefMatchTicker(e.ticker)?' · בחרת':''}</h3>
  <p>${esc(plainStockLine(e.ticker,q.changePercent,q))}</p>
  <p><b>מה התפקיד?</b> ${esc(trunc(e.roleHe,120))}</p>
  <p><b>למה חשוב?</b> ${esc(trunc(e.effectHe,170))}</p>
- <p><b>מי מושפע?</b> ${esc(e.nameHe||e.ticker)} · ${esc(t.nameHe)} · ${esc(statusLabel(t))}</p>
+ <p><b>מי מושפע?</b> ${esc(stockLabel(e.ticker,e.nameHe))} · ${esc(t.nameHe)} · ${esc(statusLabel(t))}</p>
  <p>${esc(priceLine(q))}</p>
  ${sourceLine(src,fmtPriceDate(q))}
  <span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`}
@@ -1393,7 +1445,7 @@ function renderHomeExtra(topics,markets){
  const fy=$('#forYouBox'),p=prefs();
  if(fy){const known=stockRailCards().filter(c=>p.tickers.includes(c.e.ticker));
   const generic=p.tickers.filter(t=>!known.some(c=>c.e.ticker===t)).map(t=>{const info=symInfo(t),q=quoteFor(t);
-   return `<button class="rail-card layout-side" data-rail-stock="${esc(t)}" aria-label="${esc(t)}, לחץ לסיפור המניה"><span class="rail-art">${artSvg(null,t)}<span class="art-label">בחרת באפיון</span></span><span class="rail-body"><h3><span dir="ltr">${esc(t)}</span>${info?' · '+esc(info.name):''}</h3><p>${esc(plainStockLine(t,q?.changePercent,q))}</p><p><b>מה תקבל?</b> עדכונים מהעולם על המניה והתחומים הקשורים אליה, כשיש מקור ותאריך.</p><p>${info?esc(info.exchange)+(info.etf?' · קרן ETF':''):'ברשימת הסימולים הרשמית'}${q?.price?' · '+esc(priceLine(q)):''}</p><span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`});
+   return `<button class="rail-card layout-side" data-rail-stock="${esc(t)}" aria-label="${esc(stockLabel(t))}, לחץ לסיפור המניה"><span class="rail-art">${artSvg(null,t)}<span class="art-label">בחרת באפיון</span></span><span class="rail-body"><h3>${esc(stockLabel(t,info?.name))}</h3><p>${esc(plainStockLine(t,q?.changePercent,q))}</p><p><b>מה תקבל?</b> עדכונים מהעולם על המניה והתחומים הקשורים אליה, כשיש מקור ותאריך.</p><p>${info?esc(info.exchange)+(info.etf?' · קרן ETF':''):'ברשימת הסימולים הרשמית'}${q?.price?' · '+esc(priceLine(q)):''}</p><span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`});
   if(p.tickers.length&&!SYM)loadSymbols().then(()=>{renderPrefs();renderHomeExtra(topics,markets)});
   const cards=[...(DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).map(domainCard),...topics.filter(t=>p.topics.includes(t.slug)).map(topicRailCard),
    ...markets.filter(m=>p.markets.includes(m.slug)).map(marketRailCard),
@@ -1442,7 +1494,7 @@ function render(){
  $$('#important [data-imp-market]').forEach(b=>b.onclick=()=>openMarket(b.dataset.impMarket));
  $$('#important [data-imp-topic]').forEach(b=>b.onclick=()=>openTopic(b.dataset.impTopic));
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
- safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
+ safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents();loadBriefs()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
  safeSection('homeNews',renderHomeNews,'homeNews');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);
@@ -1458,7 +1510,7 @@ function render(){
  safeSection('shortageCards',()=>renderShortageCards(topics));
  safeSection('sectorChart',()=>{$('#sectorChart').innerHTML=(benchmark?`<p class="small">בסיס להשוואה (לא מדורג): ${esc(benchmark.nameHe)} ${benchmark.snapshot.score}/100</p>`:'')+rankChart(markets,'market','גרף כל תחומי השוק, מהחזק לחלש','ירוק = חזק, שווה בדיקה · צהוב = בינוני · אדום = חלש. הציון הוא חוזק תחום, לא מגמת מחיר — המגמה כתובה ליד כל תחום. לחץ על שורה לפרטים.')},'sectorChart',markets.map(m=>`<p class="small"><b>${esc(m.nameHe)}</b> · ציון תחום ${m.snapshot.score}/100</p>`).join(''));
  safeSection('sectors',()=>{$('#sectors').innerHTML=(benchmark?`<p class="small">בסיס להשוואה: <b>${esc(benchmark.nameHe)}</b> ${benchmark.snapshot.score}/100 — לא חלק מדירוג התחומים.</p>`:'')+markets.map(m=>{const s=m.snapshot,v=verdictFor(s.score,'market');return `<details class="detail-card" style="--c:${v.color}" id="market-${esc(m.slug||m.ticker)}"><summary><span class="summary-top">
- <span class="summary-main"><span class="summary-title">${esc(m.nameHe)} <span class="tag">${esc(m.tickerLabelHe||m.ticker)}</span></span><span class="summary-headline"><b>למה הוא זז?</b> ${esc(s.headlineHe)}</span>
+ <span class="summary-main"><span class="summary-title">${esc(m.nameHe)} <span class="tag">${esc(stockLabel(m.ticker,m.tickerLabelHe))}</span></span><span class="summary-headline"><b>למה הוא זז?</b> ${esc(s.headlineHe)}</span>
  <span class="verdict-line"><span class="verdict-chip ${v.cls}" style="background:color-mix(in srgb,${v.color} 14%,transparent)">${v.label}</span><span class="small">ציון ${s.score} = חוזק תחום, לא מגמת מחיר · ${trendText(m)}</span>${s.quote?.price?`<span class="small" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">$${fmt(s.quote.price,2)}</span>${changeChip(s.quote.changePercent)}<span class="small">מחיר מ־${esc(fmtPriceDate(quoteFor(m.ticker))||'תאריך לא אומת')}</span>`:''}${cta}</span></span>
  <span class="score" style="color:${v.color}">${s.score}<span class="small">/100</span></span></span>
  ${scoreBar(s.score,'market')}</summary>${marketDetail(m)}</details>`}).join('')},'sectors',markets.map(m=>`<p class="small"><b>${esc(m.nameHe)}</b> · ציון תחום ${m.snapshot.score}/100 · ${esc(m.snapshot.headlineHe||'')}</p>`).join(''));
@@ -1480,10 +1532,10 @@ function render(){
  safeSection('gloss',()=>{const seenGloss=new Set();$$('.gloss').forEach(g=>{const t=g.textContent.trim();if(seenGloss.has(t))g.style.display='none';else seenGloss.add(t)})});
 }
 
-const PLAIN_COMPANY={MU:['מיקרון, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית, ומיקרון כבר מכרה מראש את כל הייצור שלה לשנה הבאה'],SKHY:['SK hynix, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית'],ASML:['ASML, חברה שמייצרת מכונות לייצור שבבים','יש ביקוש גדול למכונות שמייצרות שבבים'],NVDA:['אנבידיה, חברת שבבי בינה מלאכותית','יש ביקוש גדול לשבבי בינה מלאכותית וקשה להגדיל אספקה מהר'],TSM:['TSMC, חברה שמייצרת שבבים עבור חברות אחרות','יש עומס בייצור שבבים מתקדמים']};
+const PLAIN_COMPANY={MU:['מיקרון, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית, ומיקרון כבר מכרה מראש את כל הייצור שלה לשנה הבאה'],SKHY:['SK hynix, חברת שבבי זיכרון','כרגע קשה להשיג שבבי זיכרון מהירים לבינה מלאכותית'],ASML:['ASML, חברה שמייצרת מכונות לייצור שבבים','יש ביקוש גדול למכונות שמייצרות שבבים'],NVDA:['אינבידיה, חברת שבבי בינה מלאכותית','יש ביקוש גדול לשבבי בינה מלאכותית וקשה להגדיל אספקה מהר'],TSM:['TSMC, חברה שמייצרת שבבים עבור חברות אחרות','יש עומס בייצור שבבים מתקדמים']};
 function plainCompany(ticker){const t=(ticker||'').toUpperCase();if(PLAIN_COMPANY[t])return PLAIN_COMPANY[t];
  const seed=seedWatch().find(x=>x.ticker===t),topic=topicsForTicker(t)[0];
- const dir=symInfo(t);return [seed?.nameHe||dir?.name||t,topic?plainText(topic.snapshot.headlineHe):''];}
+ return [stockName(t,seed?.nameHe)||t,topic?plainText(topic.snapshot.headlineHe):''];}
 function plainStockLine(ticker,chg,q){const [who,bg]=plainCompany(ticker);
  const quote=q||quoteFor(ticker),c=chg??quote?.changePercent,d=fmtPriceDate(quote);
  const when=d?' ביום המסחר האחרון במאגר ('+d+')':' לפי המאגר';
@@ -1531,7 +1583,7 @@ function attachSymbolSearch(inputId,boxId,onPick){const inp=document.getElementB
   if(q.length<1){box.innerHTML='';return}
   await loadSymbols();if(my!==seq)return;
   const hits=searchSymbols(q);
-  box.innerHTML=hits.length?hits.map(h=>`<button type="button" class="sym-hit" data-sym="${esc(h.ticker)}"><span><b dir="ltr">${esc(h.ticker)}</b> <span dir="ltr">${esc(h.name)}</span></span><small>${esc(h.exchange)}${h.etf?' · קרן ETF':''}</small></button>`).join('')
+  box.innerHTML=hits.length?hits.map(h=>`<button type="button" class="sym-hit" data-sym="${esc(h.ticker)}"><span><b>${esc(stockLabel(h.ticker,h.name))}</b></span><small>${esc(h.exchange)}${h.etf?' · קרן ETF':''}</small></button>`).join('')
    :`<p class="small">לא נמצא סימול או חברה בשם הזה ברשימה הרשמית.</p>`;
   box.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.sym;box.innerHTML='';if(onPick)onPick(b.dataset.sym)})});
  inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},250))}
@@ -1569,7 +1621,7 @@ function haltLine(ticker){const h=haltInfo(ticker);
  return `<div class="halt-line halt-yes">${h.banned?'אסור לסחור במניה':'המסחר במניה נעצר'} · ${esc(h.date)}${h.reasonHe?' · סיבה: '+esc(h.reasonHe):''} · <a target="_blank" rel="noopener" href="${esc(h.sourceUrl)}">${esc(h.sourceName||'מקור מאומת')}</a></div>`}
 function renderWatch(){const w=watch();$('#watchlist').innerHTML=w.map((x,i)=>{const p=quoteFor(x.ticker)?.price;
  const seed=seedWatch().find(y=>y.ticker===x.ticker),q=quoteFor(x.ticker),chg=q?.changePercent,why=plainStockLine(x.ticker,chg,q),dirName=x.name||symInfo(x.ticker)?.name;
- return `<div class="row watch-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(x.ticker)}</b> ${seed?.nameHe?esc(seed.nameHe):dirName?esc(dirName):''} ${p?`<span dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">$${fmt(p,2)}</span>`:''} ${changeChip(chg)}${q?` <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}
+ return `<div class="row watch-row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(stockLabel(x.ticker,seed?.nameHe||dirName))}</b> ${p?`<span dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">$${fmt(p,2)}</span>`:''} ${changeChip(chg)}${q?` <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}
  ${haltLine(x.ticker)}<div class="watch-why"><div class="plain-line">${esc(why)}</div><div class="small">לחץ לפירוט מלא כדי לראות את ההסבר המקצועי, הדוחות והמקורות.</div></div></div>
  <span class="watch-actions"><button class="chip" data-detail="${esc(x.ticker)}">לפירוט מלא ‹</button><button class="chip" data-del="${i}">הסר</button></span></div>`}).join('')||'<p class="small">המעקב ריק.</p>';
  $$('#watchlist [data-del]').forEach(b=>b.onclick=()=>{const a=watch();a.splice(+b.dataset.del,1);store('watch',a);renderWatch()});
@@ -1590,14 +1642,14 @@ function portfolioCandidates(){const topics=new Map((B.topics||[]).map(t=>[t.slu
 function renderPortfolio(){const box=$('#portfolioBox'),cand=$('#portfolioCandidates');if(!box||!cand)return;
  const p=paperPortfolio();let holdingsValue=0;
  const rows=Object.entries(p.holdings).map(([ticker,h])=>{const price=priceOf(ticker)||h.avgCost,value=h.shares*price,pl=value-h.cost;holdingsValue+=value;
-  return `<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b dir="ltr">${esc(ticker)}</b> · ${fmt(h.shares,4)} מניות וירטואליות<div class="small">קנית ב־$${fmt(h.cost)} · שווה עכשיו $${fmt(value)} · ${pl>=0?'רווח':'הפסד'} וירטואלי $${fmt(Math.abs(pl))}</div>${haltLine(ticker)}</div><button class="chip" data-paper-sell="${esc(ticker)}">מכור הכול</button></div>`}).join('');
+  return `<div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0"><b>${esc(stockLabel(ticker))}</b> · ${fmt(h.shares,4)} מניות וירטואליות<div class="small">קנית ב־$${fmt(h.cost)} · שווה עכשיו $${fmt(value)} · ${pl>=0?'רווח':'הפסד'} וירטואלי $${fmt(Math.abs(pl))}</div>${haltLine(ticker)}</div><button class="chip" data-paper-sell="${esc(ticker)}">מכור הכול</button></div>`}).join('');
  const total=p.cash+holdingsValue,pl=total-30000;
  box.innerHTML=`<div class="meta-chips"><span class="tag">שווי תיק: $${fmt(total)}</span><span class="tag">מזומן וירטואלי: $${fmt(p.cash)}</span><span class="tag">${pl>=0?'רווח':'הפסד'} וירטואלי: $${fmt(Math.abs(pl))}</span></div>
  ${rows||'<p class="small">התיק ריק. בחר מניה מהמועמדות למטה וקנה בסכום וירטואלי.</p>'}
  <p class="small" id="paperMsg" role="status"></p><button class="chip" id="paperReset">אפס תיק ל־30,000 וירטואליים</button>
  <p class="small">פיזור: מניה אחת מעל 10% מהתיק תציג אזהרה ותדרוש לחיצה נוספת לאישור. כסף מדומה בלבד, לא המלצת קנייה.</p>`;
  cand.innerHTML=portfolioCandidates().map(c=>`<div class="card"><div class="row" style="align-items:flex-start"><div style="flex:1;min-width:0">
-  <b dir="ltr">${esc(c.ticker)}</b> ${esc(c.nameHe||'')} <span class="tag">שווה בדיקה</span>
+  <b>${esc(stockLabel(c.ticker,c.nameHe))}</b> <span class="tag">שווה בדיקה</span>
   <div class="plain-line">${esc(plainStockLine(c.ticker,c.quote.changePercent))}</div>
   <div class="small">מחסור קשור: <b>${esc(c.topic.nameHe)}</b> · ציון לחץ/סיכון ${c.topic.snapshot.pressure}/100 · ${esc(statusLabel(c.topic))}</div>
   <div class="small"><b>תפקיד:</b> ${esc(c.exposure.roleHe)} · <b>איך מושפעת:</b> ${esc(c.exposure.effectHe)}</div>
@@ -1617,7 +1669,7 @@ function renderPortfolio(){const box=$('#portfolioBox'),cand=$('#portfolioCandid
   if((existingValue+amount)/totalNow>0.10&&b.dataset.confirm!=='1'){b.dataset.confirm='1';b.textContent='אזהרת פיזור: מעל 10% מהתיק — לחץ שוב לאישור';if(msg)msg.textContent='המניה תהיה מעל 10% מהתיק. זו לא המלצה; לחץ שוב רק אם אתה מבין את הסיכון.';return}
   const shares=amount/q.price;
   pp.holdings[ticker]=existing?{shares:existing.shares+shares,cost:existing.cost+amount,avgCost:(existing.cost+amount)/(existing.shares+shares)}:{shares,cost:amount,avgCost:q.price};
-  pp.cash-=amount;savePaper(pp);renderPortfolio();const m=$('#paperMsg');if(m)m.textContent=ticker+' נוספה לתיק הווירטואלי ב־$'+fmt(amount)+'. כסף מדומה, לא המלצת קנייה.'})}
+  pp.cash-=amount;savePaper(pp);renderPortfolio();const m=$('#paperMsg');if(m)m.textContent=stockLabel(ticker)+' נוספה לתיק הווירטואלי ב־$'+fmt(amount)+'. כסף מדומה, לא המלצת קנייה.'})}
 function renderAccuracy(){const a=B.accuracy||{},c=a.calibration||{};
  const allChecks=(a.calls||[]).flatMap(x=>x.checks||[]);
  const isReal=k=>(k.verdict==='win'||k.verdict==='loss')&&k.returnPercent!=null&&k.returnPercent!==0;
@@ -1635,7 +1687,7 @@ function renderMethod(){const m=B.method||{},lt=m.liveTest||{};
  const trendRows=sectors.map(s=>{const v=s.vsMa200Percent||0,w=Math.abs(v)/maxAbs*50;
   const color=s.trendOk?'#0e7c7b':v>=0?'#c98f1d':'#c14b32';
   const label=s.trendOk?'מגמה חיובית':v>=0?'מעל ממוצע, מגמה לא מלאה':'מתחת לממוצע';
-  return `<div class="trend-row"><span><b>${esc(s.nameHe)}</b> <span class="tag" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(s.ticker)}</span><br><span class="small">${label}</span></span>
+  return `<div class="trend-row"><span><b>${esc(s.nameHe)}</b> <span class="tag">${esc(stockLabel(s.ticker))}</span><br><span class="small">${label}</span></span>
   <span class="trend-track" role="img" aria-label="${esc(s.nameHe)}: ${fmt(v,1)} אחוז מול ממוצע 200 יום"><span class="trend-bar" style="left:${v>=0?50:50-w}%;width:${w}%;background:${color}"></span></span>
   <span class="trend-value" style="color:${color}">${v>=0?'+':''}${fmt(v,1)}%</span></div>`}).join('');
  $('#methodBox').innerHTML=`<div class="why-box"><div class="why-label">הרעיון במשפט אחד</div><p>מחפשים מחסור אמיתי, בודקים מי מרוויח ממנו, ומחכים שהמחיר יאשר במגמה חיובית <span class="gloss">כיוון לאורך זמן</span>.</p></div>
@@ -1650,7 +1702,7 @@ function renderMethod(){const m=B.method||{},lt=m.liveTest||{};
  <p><b>לוח דיוק:</b> ${(()=>{const all=(B.accuracy?.calls||[]).flatMap(x=>x.checks||[]);const real=all.filter(k=>(k.verdict==='win'||k.verdict==='loss')&&k.returnPercent!=null&&k.returnPercent!==0);return 'נבדקו '+real.length+' · צדקנו '+real.filter(k=>k.verdict==='win').length+' · ממתינות '+(all.length-real.length)+'. שינוי 0% הוא ללא שינוי / ממתין, לא הצלחה.'})()}</p>
  <p><b>בדיקה חיה קפואה:</b> שיטה $${fmt(lt.v2Value)} (${lt.v2Pnl>=0?'+':''}$${fmt(lt.v2Pnl)}) מול מדד רחב $${fmt(lt.benchmarkValue)} (${lt.benchmarkPnl>=0?'+':''}$${fmt(lt.benchmarkPnl)}), מ־${esc(lt.startDate||'')} · בדיקת ביניים ${esc(lt.interimDate||'')}</p>
  ${subDetails('טבלת תחומים ומשקלים',`<table><tr><th>תחום</th><th>מגמה</th><th>מול ממוצע 200</th><th>משקל</th></tr>
- ${(m.sectors||[]).map(s=>`<tr><td>${esc(s.nameHe)} <span class="tag" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(s.ticker)}</span></td>
+ ${(m.sectors||[]).map(s=>`<tr><td>${esc(s.nameHe)} <span class="tag">${esc(stockLabel(s.ticker))}</span></td>
  <td class="${s.trendOk?'green':'red'}"><b>${s.trendOk?'חיובית — שווה בדיקה':'שלילית — לא נכנסים'}</b></td>
  <td dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${s.vsMa200Percent>=0?'+':''}${fmt(s.vsMa200Percent,1)}%</td><td>${fmt(s.weightPercent,1)}%</td></tr>`).join('')}</table>`)}
  ${subDetails('מה נכנס ומה נדחה אחרי בדיקה?',`<p class="small">נכנס: שתי מגמות, יציאה חלקית, פיזור, דוחות חברות, גודל לפי סיכון.</p><p class="small">נדחה: צורות גרף, TimesFM, RSI/MACD, בולינגר/פיבונאצ׳י ועוד — כולם סביב 50% ולא ניצחו בסיס פשוט. מחיר יעד של אנליסטים: משקל אפס.</p>`)}`}
@@ -1692,16 +1744,16 @@ function answer(q){
  if(named&&(/חברה|להיפגע|להרוויח|מקור|האם יש/.test(q))){const s=named.snapshot;const exps=(B.exposures||[]).filter(e=>e.topicSlug===named.slug);
   const hurt=exps.find(e=>/צרכנ|קונה|עלול|להיפגע|מגביל/.test(e.roleHe+e.effectHe))||exps[0];
   const src=(s.evidenceHe||[])[0]||(s.sources||[])[0];
-  return `${named.nameHe}\nהיום: ${todayText(named)} (סטטוס: ${statusLabel(named)}, ציון לחץ/סיכון ${s.pressure}/100, לא מדידה מדויקת)\nחברה שיכולה להיות מושפעת: ${hurt?hurt.nameHe+' ('+hurt.ticker+') — '+hurt.roleHe+'; '+hurt.effectHe:'אין חשיפה מאומתת של חברה מסוימת במאגר'}\nמקור: ${src?(src.sourceTitle||src.title||'מקור')+' · '+(src.dateLabel||'תאריך פרסום לא אומת')+' · '+(src.sourceUrl||src.url||''): 'אין מקור במאגר'}\nפתח את כרטיס ${named.nameHe} לניתוח מלא. לא המלצת קנייה.`}
+  return `${named.nameHe}\nהיום: ${todayText(named)} (סטטוס: ${statusLabel(named)}, ציון לחץ/סיכון ${s.pressure}/100, לא מדידה מדויקת)\nחברה שיכולה להיות מושפעת: ${hurt?stockLabel(hurt.ticker,hurt.nameHe)+' — '+hurt.roleHe+'; '+hurt.effectHe:'אין חשיפה מאומתת של חברה מסוימת במאגר'}\nמקור: ${src?(src.sourceTitle||src.title||'מקור')+' · '+(src.dateLabel||'תאריך פרסום לא אומת')+' · '+(src.sourceUrl||src.url||''): 'אין מקור במאגר'}\nפתח את כרטיס ${named.nameHe} לניתוח מלא. לא המלצת קנייה.`}
  if(named&&/ציון|למה|מחסור|78|72/.test(q)){const s=named.snapshot;return `${named.nameHe}: ציון ${s.pressure}/100 הוא ציון לחץ/סיכון, לא הוכחה למחסור היום.\nהיום: ${todayText(named)}\nבהמשך: ${forecastText(named)}\nסטטוס: ${statusLabel(named)}. לכן ציון גבוה יכול לשבת ליד 'לא מחסור היום' — הסיכון הוא בהמשך, לא עכשיו.`}
  if(/חברות חזקות|מובילות|חזקות עכשיו/.test(q)){const top=markets.slice(0,3);
   return 'שורה תחתונה: התחומים החזקים עכשיו הם '+top.map(m=>`${m.nameHe} (${m.snapshot.score}/100)`).join(', ')+'.\n'+
-  top.map((m,i)=>`${i+1}. ${m.nameHe}: מובילות ${(m.snapshot.leaders||[]).slice(0,3).map(l=>l.ticker).join(', ')}. ${m.snapshot.headlineHe}`).join('\n')+
+  top.map((m,i)=>`${i+1}. ${m.nameHe}: מובילות ${(m.snapshot.leaders||[]).slice(0,3).map(l=>stockLabel(l.ticker,l.name)).join(', ')}. ${m.snapshot.headlineHe}`).join('\n')+
   '\nירוק = שווה בדיקה, לא המלצת קנייה. חברה חזקה ומגמה חיובית הם שני דברים שונים.'}
  if(/מחסור.*חזק|מה חסר/.test(q)){const t=topics[0];return `המחסור החזק ביותר: ${t.nameHe}, ציון לחץ/סיכון ${t.snapshot.pressure}/100 (לא מדידה מדויקת).\nהיום: ${todayText(t)}\nתחזית: ${forecastText(t)}\nהשתנה: ${changedText(t)}\nלא המלצת קנייה.`}
  if(/תחום חזק|חזק עכשיו/.test(q))return 'התחומים החזקים: '+markets.slice(0,3).map(m=>`${m.nameHe} ${m.snapshot.score}/100`).join(', ')+'. החלשים: '+markets.slice(-2).map(m=>`${m.nameHe} ${m.snapshot.score}/100`).join(', ')+'.\nבתחומי שוק ירוק = חזק, אדום = חלש. הציון הוא חוזק תחום, לא מגמת מחיר: '+markets.slice(0,3).concat(markets.slice(-2)).map(m=>m.nameHe+' — '+trendText(m)).join('; ')+'.';
  if(/צוואר בקבוק/.test(q))return 'צוואר בקבוק = הנקודה הצרה שעוצרת את כולם. כמו מעלית אחת לבניין שלם: מי שמחזיק אותה יכול לגבות יותר, אם הלקוחות באמת משלמים.';
- if(/מעקב|מניות שלי/.test(q))return 'במעקב שלך: '+watch().map(x=>x.ticker).join(', ')+'. לא המלצת קנייה.';
+ if(/מעקב|מניות שלי/.test(q))return 'במעקב שלך: '+watch().map(x=>stockLabel(x.ticker)).join(', ')+'. לא המלצת קנייה.';
  if(/תיק/.test(q))return 'יש קטגוריית תיק וירטואלי: בוחרים מניות שווה בדיקה לפי מחסור וחשיפה, ובונים תיק בכסף מדומה. זו לא המלצת קנייה.';
  if(/שיטה|איך.*עובד/.test(q))return 'השיטה: מה חסר ← מי מרוויח ← הלקוחות משלמים יותר? ← המחיר כבר יודע? נכנסים רק במגמה חיובית, עם פיזור חובה. ההגנה הוכחה, יתרון רווח עדיין לא.';
  if(/לקנות|קנייה|להשקיע/.test(q))return 'אני לא נותן המלצת קנייה. אני מראה מה חסר, מי מרוויח, והאם המגמה חיובית. ירוק = שווה בדיקה בלבד.';
@@ -1742,10 +1794,10 @@ $('#addWatch').onclick=async()=>{const t=$('#addTicker').value.trim().toUpperCas
  msg.textContent='בודק את הסימול ברשימה הרשמית…';
  const dir=await ensureSymbol(t),known=knownTickers().has(t);
  if(!dir&&!known){msg.textContent='הסימול '+t+' לא קיים ברשימת המניות הרשמית של Nasdaq Trader (NASDAQ/NYSE/AMEX ועוד), ולכן לא נוסף. בדוק את האותיות או חפש לפי שם חברה.';return}
- const a=watch();if(a.find(x=>x.ticker===t)){msg.textContent=t+' כבר במעקב שלך.';return}
+ const a=watch();if(a.find(x=>x.ticker===t)){msg.textContent=stockLabel(t,dir?.name)+' כבר במעקב שלך.';return}
  let q=quoteFor(t);if(!q?.price)q=await fetchLiveQuote(t);
  a.push({ticker:t,name:dir?.name||'',exchange:dir?.exchange||'',note:$('#addNote').value.trim()});store('watch',a);
- msg.textContent=t+(dir?' ('+dir.name+', '+dir.exchange+')':'')+' נוספה למעקב.'+(q?.price?' מחיר: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.':' מחיר לא נטען כרגע ממקור חינמי; ננסה שוב בפתיחה הבאה.');
+ msg.textContent=stockLabel(t,dir?.name)+(dir?' · נסחרת ב־'+dir.exchange:'')+' נוספה למעקב.'+(q?.price?' מחיר: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.':' מחיר לא נטען כרגע ממקור חינמי; ננסה שוב בפתיחה הבאה.');
  renderWatch()};
 function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=seedWatch().find(x=>x.ticker===t);
  const exps=exposuresFor(t),linked=topicsForTicker(t);
@@ -1753,9 +1805,9 @@ function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=
  return{t,q,seed,exps,linked,leader,why:whyMovedDir(t,q?.changePercent)}}
 function examine(t){const d=examineData(t);if(!d.t)return'';
  const dir=symInfo(d.t);
- const dirLine=dir?`<p class="small"><b dir="ltr">${esc(dir.ticker)}</b> <span dir="ltr">${esc(dir.name)}</span> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`:'';
- return `${haltLine(d.t)}${dirLine}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן להסבר</span></summary>
- <p><b dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate">${esc(d.t)}</b>${d.q?.nameHe?' '+esc(d.q.nameHe):''}${d.q?.price?` · $${fmt(d.q.price,2)} <span class="small">נכון ל־${esc(d.q.priceDate||'לא ידוע')}${d.q.sourceName?' · '+esc(d.q.sourceName):''}</span>`:''} ${changeChip(d.q?.changePercent)}${d.q?.dividendLabelHe?' <span class="tag">'+esc(d.q.dividendLabelHe)+'</span>':''}</p>
+ const dirLine=dir?`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`:'';
+ return `${haltLine(d.t)}${dirLine}${briefCard(d.t)}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן להסבר</span></summary>
+ <p><b>${esc(stockLabel(d.t,d.q?.nameHe))}</b>${d.q?.price?` · $${fmt(d.q.price,2)} <span class="small">נכון ל־${esc(d.q.priceDate||'לא ידוע')}${d.q.sourceName?' · '+esc(d.q.sourceName):''}</span>`:''} ${changeChip(d.q?.changePercent)}${d.q?.dividendLabelHe?' <span class="tag">'+esc(d.q.dividendLabelHe)+'</span>':''}</p>
  ${d.seed?.statusHe?`<p class="small">${esc(d.seed.statusHe)}</p>`:''}
  ${d.leader.length?`<h3>איפה היא מובילה?</h3>${d.leader.map(x=>`<p class="small">${esc(x)}</p>`).join('')}`:''}
  ${d.linked.length?d.linked.map(topic=>`<p class="small">מחסור קשור: <b>${esc(topic.nameHe)}</b> · ציון לחץ/סיכון ${topic.snapshot.pressure}/100 <span class="gloss">לא מדידה מדויקת</span></p>${scoreBar(topic.snapshot.pressure,'shortage',topic)}`).join('')+
@@ -1765,7 +1817,7 @@ function examine(t){const d=examineData(t);if(!d.t)return'';
  </details><p class="small">ירוק = שווה בדיקה, לא המלצת קנייה.</p>`}
 function compareTable(a,b){const A=examineData(a),B2=examineData(b);
  const row=(label,f)=>`<tr><th>${label}</th><td>${f(A)}</td><td>${f(B2)}</td></tr>`;
- return `<div class="compare-wrap"><table class="compare-table"><tr><th>השוואה</th><th dir="ltr">${esc(A.t)}</th><th dir="ltr">${esc(B2.t)}</th></tr>
+ return `<div class="compare-wrap"><table class="compare-table"><tr><th>השוואה</th><th>${esc(stockLabel(A.t))}</th><th>${esc(stockLabel(B2.t))}</th></tr>
  ${row('מחיר',d=>d.q?.price?'$'+fmt(d.q.price,2)+' · '+esc(d.q.priceDate||'לא ידוע'):'לא אומת במאגר')}
  ${row('שינוי יומי',d=>d.q?.changePercent==null?'לא אומת':fmt(d.q.changePercent,2)+'%'+(d.q.dividendLabelHe?' · '+esc(d.q.dividendLabelHe):''))}
  ${row('למה היא זזה?',d=>esc(d.why||''))}
@@ -1788,7 +1840,7 @@ attachSymbolSearch('cmpB','cmpBResults');
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#install').hidden=false});
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=33').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=37').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 load();setInterval(load,30*60e3);
