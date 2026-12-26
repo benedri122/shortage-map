@@ -543,6 +543,8 @@ body.dark .ai-panel .small{color:#c9d8e6}
  <h2>תחומי שוק: מה חזק ומה חלש?</h2><p class="swipe-hint">החלק לצדדים. ירוק = חזק, שווה בדיקה · אדום = חלש. לא המלצת קנייה.</p>
  <div class="rail" id="marketsRail"></div>
  <button class="chip see-all" data-go="markets">לכל תחומי השוק ‹</button>
+ <h2>כל התחומים: 11 סקטורים ותתי־תחומים</h2><p class="swipe-hint">החלק לצדדים. בתוך כל תחום: מה זה, למה חשוב, מניות רלוונטיות מתועדות, מקור ותאריך. שווה בדיקה, לא המלצת קנייה.</p>
+ <div class="rail" id="domainsRail"></div>
  <h2>מניות שמושפעות מהמחסורים</h2><p class="swipe-hint">החלק לצדדים. כל מניה עם תפקיד, מחיר, תאריך ומקור.</p>
  <div class="rail" id="stocksRail"></div>
  <div id="economyHome"></div>
@@ -599,7 +601,7 @@ body.dark .ai-panel .small{color:#c9d8e6}
  <div class="domain-legend"><span class="domain-tag">תחומי שוק בלבד</span><span class="legend-chip"><i style="background:#35b8a8"></i>ירוק = חזק, שווה בדיקה</span><span class="legend-chip"><i style="background:#e3ac45"></i>צהוב = בינוני, להיזהר</span><span class="legend-chip"><i style="background:#e07a5f"></i>אדום = חלש</span></div>
  <div class="card chart-card" id="sectorChart"></div>
  <h2>כל תחום: למה הוא זז?</h2>
- <div id="sectors"></div>
+ <div id="sectors"></div><h2>כל התחומים והמניות הרלוונטיות</h2><p class="small">11 סקטורים עיקריים ועוד תתי־תחומים. מניה מופיעה רק אם היא אחזקה מתועדת בקרן התחום בתאריך המקור. זו לא רשימה מלאה של כל חברות התחום ולא המלצה.</p><div id="domainsBox"></div>
  </section><section id="stock" class="page"><h2>בדוק מניה אחת</h2>
 <p class="small">כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. קודם “למה היא זזה?”, אחר כך חוזקות וסיכונים. דוגמאות: NVDA · MU · TSM · AMD · COPX · SPY</p><div class="card"><h3>בחינת מניה והשוואה</h3>
  <input id="examineTicker" placeholder="MU · סימול או שם חברה" aria-label="סימול לבחינה, למשל MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
@@ -975,7 +977,7 @@ function artScene(kind){const s='stroke="rgba(255,255,255,.92)" stroke-width="5"
  mountain:`<polygon points="52,148 128,58 176,112 208,78 272,148" ${f}/><polygon points="112,78 128,58 146,80 132,88 120,80" fill="#fff"/>`,
  shield:`<path d="M160 26 l58 20 v44 c0 38-26 58-58 72 C128 148 102 128 102 90 V46Z" ${s}/><path d="M132 92 l20 20 38-42" ${s}/>`,
  cross:`<path d="M142 40 h36 v34 h34 v36 h-34 v34 h-36 v-34 H108 V74 h34Z" ${f}/>`,
- columns:`<path d="M76 58 L160 28 l84 30 M88 58 v70 M128 58 v70 M168 58 v70 M208 58 v70 M72 140 h176 M72 154 h176" ${s}/>`
+ technology:['#123a5c','#0e7c7b','chip'],financials:['#1d3557','#8a6d1d','columns'],'healthcare-sector':['#14532d','#0e7c7b','cross'],'consumer-discretionary':['#5b2a4a','#c47b3a','globe'],'consumer-staples':['#3f6212','#b7791f','wheat'],'energy-sector':['#4a2c14','#c14b32','bolt'],industrials:['#263645','#5b7a99','mountain'],materials:['#4a3721','#8a6d1d','mountain'],utilities:['#173a5e','#35b8a8','bolt'],'real-estate':['#3b2f4a','#7a5aa0','columns'],communication:['#123a5c','#7a5aa0','code'],plastic:['#155e63','#e07a5f','drop'],lithium:['#14532d','#35b8a8','bolt'],solar:['#7c4a03','#e3ac45','bolt'],water:['#0c4a6e','#35b8a8','drop'],cyber:['#1e1b4b','#0e7c7b','shield'],biotech:['#14532d','#7a5aa0','cross'],aviation:['#123a5c','#5b7a99','globe'],construction:['#5c3a14','#c47b3a','mountain'],steel:['#263645','#8aa0b4','mountain'],'defense-sub':['#263645','#c14b32','shield'],columns:`<path d="M76 58 L160 28 l84 30 M88 58 v70 M128 58 v70 M168 58 v70 M208 58 v70 M72 140 h176 M72 154 h176" ${s}/>`
  }[kind]||`<circle cx="160" cy="90" r="58" ${s}/><path d="M102 90 h116" ${s}/>`}
 function artSvg(key,label){const [a,b,kind]=ART[key]||['#0f3d4a','#713f12','globe'];const id='g'+(++ART_N);
  return `<svg viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(label||'')}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="320" height="180" fill="url(#${id})"/><circle cx="286" cy="8" r="86" fill="rgba(255,255,255,.13)"/><circle cx="18" cy="172" r="66" fill="rgba(0,0,0,.18)"/>${[0,1,2,3,4].map(i=>`<circle cx="${34+i*62}" cy="${26+(i%3)*18}" r="2.4" fill="rgba(255,255,255,.55)"/>`).join('')}${artScene(kind)}</svg>`}
@@ -1053,7 +1055,7 @@ function feedItems(){
 
 /* v33 onboarding: choose interests, app adapts home + feed, saved on device */
 let PREF_EDIT=false;
-function prefs(){const p=store('prefsV1');return p&&Array.isArray(p.topics)?p:{done:false,topics:[],markets:[],tickers:[]}}
+function prefs(){const p=store('prefsV1');return p&&Array.isArray(p.topics)?{domains:[],...p}:{done:false,topics:[],markets:[],domains:[],tickers:[]}}
 function savePrefs(p){store('prefsV1',p)}
 function prefTickers(){const seen=new Set(),out=[];
  for(const x of B.seedWatchlist||[])if(!seen.has(x.ticker)){seen.add(x.ticker);out.push(x)}
@@ -1062,13 +1064,41 @@ function prefTickers(){const seen=new Set(),out=[];
 function prefMatchTopic(slug){return prefs().topics.includes(slug)}
 function prefMatchMarket(slug){return prefs().markets.includes(slug)}
 function prefMatchTicker(t){return prefs().tickers.includes((t||'').toUpperCase())}
-function prefMatchEvent(e){const p=prefs();
- return (e.affectedTopics||[]).some(s=>p.topics.includes(s))||(e.tickers||[]).some(t=>p.tickers.includes(t))}
+function prefMatchEvent(e){const p=prefs();const dt=new Set((DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).flatMap(d=>d.tickers.map(x=>x.ticker)));
+ return (e.affectedTopics||[]).some(s=>p.topics.includes(s))||(e.tickers||[]).some(t=>p.tickers.includes(t)||dt.has(t))}
+let DOMAINS=[],DOMAINS_P=null;
+function loadDomains(){if(DOMAINS.length)return Promise.resolve(DOMAINS);
+ if(!DOMAINS_P)DOMAINS_P=fetch('domains.json?v=35').then(r=>r.ok?r.json():null).then(d=>{
+  DOMAINS=(d?.domains||[]).filter(x=>x.nameHe&&x.whatHe&&x.whyHe&&x.sourceUrl&&x.sourceDateLabel&&x.tickers?.length);
+  if(B){renderPrefs();renderDomains();const t=[...(B.topics||[])].sort((a,b)=>b.snapshot.pressure-a.snapshot.pressure);
+   const m=[...(B.markets||[])].filter(x=>x.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
+   renderHomeExtra(t,m);renderFeed()}
+  return DOMAINS}).catch(()=>[]);
+ return DOMAINS_P}
+function domainCard(d,i){const layout=['layout-side','','layout-strip','layout-big'][i%4];
+ const sel=(prefs().domains||[]).includes(d.slug);
+ return `<button class="rail-card ${layout}" data-domain="${esc(d.slug)}" aria-label="${esc(d.nameHe)}, לחץ לפירוט התחום">
+ <span class="rail-art">${artSvg(d.slug,d.nameHe)}<span class="art-label">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(d.etf)}${sel?' · בחרת':''}</span></span>
+ <span class="rail-body"><h3>${esc(d.nameHe)}</h3>
+ <p><b>מה זה?</b> ${esc(trunc(d.whatHe,130))}</p>
+ <p><b>למה חשוב?</b> ${esc(trunc(d.whyHe,160))}</p>
+ <p><b>מניות רלוונטיות:</b> ${d.tickers.map(x=>esc(x.ticker)).join(' · ')}</p>
+ <p class="src">מקור: ${esc(d.sourceName)} · ${esc(d.sourceDateLabel)}</p>
+ <span class="open-cta">לכל מניות התחום ‹</span></span></button>`}
+function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
+ if(rail)rail.innerHTML=DOMAINS.map(domainCard).join('');
+ if(box)box.innerHTML=DOMAINS.map(d=>`<details class="detail-card" id="domain-${esc(d.slug)}"><summary><span class="summary-title">${esc(d.nameHe)} <span class="tag">${d.kind==='sector'?'סקטור':'תת־תחום'} · ${esc(d.etf)}</span></span>
+ <span class="summary-headline"><b>מה זה?</b> ${esc(d.whatHe)}</span>${cta}</summary>
+ <p><b>למה חשוב?</b> ${esc(d.whyHe)}</p><p><b>מה לעקוב?</b> ${esc(d.watchHe)}</p>
+ <h3>מניות רלוונטיות מתועדות</h3>${d.tickers.map(x=>`<div class="company-check"><b><span dir="ltr">${esc(x.ticker)}</span> ${esc(x.nameHe)}</b><span class="company-lines"><span><b>תפקיד בתחום —</b> ${esc(x.roleHe)}</span></span> <button class="chip" data-domain-stock="${esc(x.ticker)}">פתח סיפור מניה ‹</button></div>`).join('')}
+ <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(d.sourceUrl)}">${esc(d.sourceName)}</a> · ${esc(d.sourceDateLabel)}. אחזקות משתנות; זו לא רשימה מלאה ולא המלצת קנייה.</p></details>`).join('');
+ $$('[data-domain]').forEach(b=>b.onclick=()=>{goPage('markets');setTimeout(()=>{const el=document.getElementById('domain-'+b.dataset.domain);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},60)});
+ $$('[data-domain-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.domainStock))}
 function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  const topics=[...(B.topics||[])].sort((a,b)=>b.snapshot.pressure-a.snapshot.pressure);
  const markets=[...(B.markets||[])].filter(m=>m.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
  if(p.done&&!PREF_EDIT){const names=[...topics.filter(t=>p.topics.includes(t.slug)).map(t=>t.nameHe),
-   ...markets.filter(m=>p.markets.includes(m.slug)).map(m=>m.nameHe),...p.tickers];
+   ...markets.filter(m=>p.markets.includes(m.slug)).map(m=>m.nameHe),...(DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).map(d=>d.nameHe),...p.tickers];
   el.innerHTML=`<div class="pref-line"><span><b>האפיון שלך:</b> ${names.length?esc(names.join(' · ')):'הכול מעניין אותך'} — הבית והפיד מותאמים לזה.</span><button id="prefAdd">הוסף מניה</button><button id="prefChange">שנה אפיון</button></div>`;
   const b=$('#prefChange');if(b)b.onclick=()=>{PREF_EDIT=true;renderPrefs()};
   const a=$('#prefAdd');if(a)a.onclick=()=>{PREF_EDIT=true;renderPrefs();$('#prefSearch')?.focus()};return}
@@ -1081,14 +1111,16 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  <div class="pref-hits" id="prefHits"></div>
  <div class="pref-group">מחסורים בעולם</div><div class="pref-chips">${topics.map(t=>chip('topics',t.slug,t.nameHe+' · '+t.snapshot.pressure,p.topics.includes(t.slug))).join('')}</div>
  <div class="pref-group">תחומי שוק</div><div class="pref-chips">${markets.map(m=>chip('markets',m.slug,m.nameHe+' · '+m.snapshot.score,p.markets.includes(m.slug))).join('')}</div>
+ <div class="pref-group">כל התחומים: 11 סקטורים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+' · '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+' · '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
  <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,x.ticker+(x.nameHe?' · '+x.nameHe:''),p.tickers.includes(x.ticker))).join('')}</div>
  <div class="pref-actions"><button class="pref-save" id="prefSave">שמור והתאם לי את האפליקציה</button><button class="pref-all" id="prefAll">הכול מעניין אותי</button></div></div>`;
  $$('#prefsBox [data-pref]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.pref.split(/:(.+)/).filter(Boolean);
   const cur=prefs(),arr=cur[kind]||[];cur[kind]=arr.includes(key)?arr.filter(x=>x!==key):[...arr,key];savePrefs(cur);renderPrefs()});
  attachSymbolSearch('prefSearch','prefHits',sym=>{const cur=prefs();if(!cur.tickers.includes(sym))cur.tickers=[...cur.tickers,sym];savePrefs(cur);renderPrefs()});
  const save=$('#prefSave');if(save)save.onclick=()=>{const cur=prefs();cur.done=true;savePrefs(cur);PREF_EDIT=false;
-  store('feedFilter',(cur.topics.length||cur.markets.length||cur.tickers.length)?'mine':'all');render()};
- const all=$('#prefAll');if(all)all.onclick=()=>{savePrefs({done:true,topics:[],markets:[],tickers:[]});PREF_EDIT=false;store('feedFilter','all');render()}}
+  store('feedFilter',(cur.topics.length||cur.markets.length||(cur.domains||[]).length||cur.tickers.length)?'mine':'all');render()};
+ const all=$('#prefAll');if(all)all.onclick=()=>{savePrefs({done:true,topics:[],markets:[],domains:[],tickers:[]});PREF_EDIT=false;store('feedFilter','all');render()}}
 
 function renderFeed(){
  const mode=['watch','mine'].includes(store('feedFilter'))?store('feedFilter'):'all';
@@ -1316,7 +1348,7 @@ function renderHomeExtra(topics,markets){
   const generic=p.tickers.filter(t=>!known.some(c=>c.e.ticker===t)).map(t=>{const info=symInfo(t),q=quoteFor(t);
    return `<button class="rail-card layout-side" data-rail-stock="${esc(t)}" aria-label="${esc(t)}, לחץ לסיפור המניה"><span class="rail-art">${artSvg(null,t)}<span class="art-label">בחרת באפיון</span></span><span class="rail-body"><h3><span dir="ltr">${esc(t)}</span>${info?' · '+esc(info.name):''}</h3><p>${esc(plainStockLine(t,q?.changePercent,q))}</p><p><b>מה תקבל?</b> עדכונים מהעולם על המניה והתחומים הקשורים אליה, כשיש מקור ותאריך.</p><p>${info?esc(info.exchange)+(info.etf?' · קרן ETF':''):'ברשימת הסימולים הרשמית'}${q?.price?' · '+esc(priceLine(q)):''}</p><span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`});
   if(p.tickers.length&&!SYM)loadSymbols().then(()=>{renderPrefs();renderHomeExtra(topics,markets)});
-  const cards=[...topics.filter(t=>p.topics.includes(t.slug)).map(topicRailCard),
+  const cards=[...(DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).map(domainCard),...topics.filter(t=>p.topics.includes(t.slug)).map(topicRailCard),
    ...markets.filter(m=>p.markets.includes(m.slug)).map(marketRailCard),
    ...known.map(stockRailCard),...generic].filter(Boolean);
   fy.innerHTML=cards.length?`<h2>בשבילך, לפי האפיון שבחרת</h2><p class="swipe-hint">החלק לצדדים. אלה הנושאים שבחרת, ראשונים.</p><div class="rail">${cards.join('')}</div>`:''}
@@ -1363,7 +1395,7 @@ function render(){
  $$('#important [data-imp-market]').forEach(b=>b.onclick=()=>openMarket(b.dataset.impMarket));
  $$('#important [data-imp-topic]').forEach(b=>b.onclick=()=>openTopic(b.dataset.impTopic));
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
- safeSection('prefs',renderPrefs,'prefsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
+ safeSection('prefs',renderPrefs,'prefsBox');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
  safeSection('homeNews',renderHomeNews,'homeNews');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);

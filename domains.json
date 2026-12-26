@@ -1,0 +1,665 @@
+{
+ "updatedAt": "2026-12-26",
+ "noteHe": "תחום נכנס רק עם מקור, קישור ותאריך. מניות רלוונטיות הן אחזקות מתועדות בקרן התחום בתאריך המקור, לא המלצה ולא רשימה מלאה של כל חברות התחום.",
+ "domains": [
+  {
+   "slug": "technology",
+   "nameHe": "טכנולוגיה",
+   "kind": "sector",
+   "etf": "XLK",
+   "whatHe": "תוכנה, שבבים, חומרה ושירותי מחשוב.",
+   "whyHe": "מרכזי נתונים ובינה מלאכותית מגדילים ביקוש למחשוב, אבל התמחור גבוה ורגיש לריבית.",
+   "watchHe": "הוצאות הון של ענקיות הענן ומחירי שבבים.",
+   "tickers": [
+    {
+     "ticker": "AAPL",
+     "nameHe": "Apple",
+     "roleHe": "מכשירים ושירותים"
+    },
+    {
+     "ticker": "MSFT",
+     "nameHe": "Microsoft",
+     "roleHe": "ענן ותוכנה"
+    },
+    {
+     "ticker": "NVDA",
+     "nameHe": "Nvidia",
+     "roleHe": "מאיצי AI"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "financials",
+   "nameHe": "פיננסים ובנקים",
+   "kind": "sector",
+   "etf": "XLF",
+   "whatHe": "בנקים, ביטוח, תשלומים וניהול נכסים.",
+   "whyHe": "מרוויח מריבית ועמלות; נפגע כשאשראי מתקלקל במיתון.",
+   "watchHe": "ריבית הבנק המרכזי, פיגורי הלוואות.",
+   "tickers": [
+    {
+     "ticker": "BRK.B",
+     "nameHe": "Berkshire Hathaway",
+     "roleHe": "ביטוח והשקעות"
+    },
+    {
+     "ticker": "JPM",
+     "nameHe": "JPMorgan Chase",
+     "roleHe": "בנק גדול"
+    },
+    {
+     "ticker": "V",
+     "nameHe": "Visa",
+     "roleHe": "תשלומים"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "healthcare-sector",
+   "nameHe": "בריאות ותרופות",
+   "kind": "sector",
+   "etf": "XLV",
+   "whatHe": "תרופות, מכשור רפואי, ביטוחי בריאות וביוטק.",
+   "whyHe": "ביקוש יציב גם במיתון, אבל ניסוי כושל או פקיעת פטנט פוגעים בחברה בודדת.",
+   "watchHe": "אישורי FDA ופקיעות פטנטים.",
+   "tickers": [
+    {
+     "ticker": "LLY",
+     "nameHe": "Eli Lilly",
+     "roleHe": "תרופות סוכרת והרזיה"
+    },
+    {
+     "ticker": "JNJ",
+     "nameHe": "Johnson & Johnson",
+     "roleHe": "תרופות ומכשור"
+    },
+    {
+     "ticker": "ABBV",
+     "nameHe": "AbbVie",
+     "roleHe": "תרופות"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "consumer-discretionary",
+   "nameHe": "צריכה מחזורית",
+   "kind": "sector",
+   "etf": "XLY",
+   "whatHe": "קניות לא חיוניות: מסחר מקוון, רכב, מסעדות ובידור.",
+   "whyHe": "עולה כשהצרכן חזק ויורד מהר כשהכנסה נלחצת.",
+   "watchHe": "מכירות קמעונאיות ואבטלה.",
+   "tickers": [
+    {
+     "ticker": "AMZN",
+     "nameHe": "Amazon",
+     "roleHe": "מסחר וענן"
+    },
+    {
+     "ticker": "TSLA",
+     "nameHe": "Tesla",
+     "roleHe": "רכב חשמלי"
+    },
+    {
+     "ticker": "HD",
+     "nameHe": "Home Depot",
+     "roleHe": "שיפוץ בית"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "consumer-staples",
+   "nameHe": "צריכה בסיסית",
+   "kind": "sector",
+   "etf": "XLP",
+   "whatHe": "אוכל, משקאות ומוצרי בית שקונים בכל מצב.",
+   "whyHe": "יציב יחסית במיתון; צמיחה איטית ותחרות מחירים.",
+   "watchHe": "מחירי מזון ויכולת להעלות מחיר.",
+   "tickers": [
+    {
+     "ticker": "WMT",
+     "nameHe": "Walmart",
+     "roleHe": "קמעונאות מזון"
+    },
+    {
+     "ticker": "COST",
+     "nameHe": "Costco",
+     "roleHe": "מועדוני קנייה"
+    },
+    {
+     "ticker": "PG",
+     "nameHe": "Procter & Gamble",
+     "roleHe": "מוצרי בית"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "energy-sector",
+   "nameHe": "אנרגיה",
+   "kind": "sector",
+   "etf": "XLE",
+   "whatHe": "נפט, גז, זיקוק ושירותי קידוח.",
+   "whyHe": "הרווח תלוי במחיר הסחורה ובמשמעת היצע של מדינות וחברות.",
+   "watchHe": "מחיר נפט, מלאים והחלטות OPEC.",
+   "tickers": [
+    {
+     "ticker": "XOM",
+     "nameHe": "ExxonMobil",
+     "roleHe": "נפט וגז"
+    },
+    {
+     "ticker": "CVX",
+     "nameHe": "Chevron",
+     "roleHe": "נפט וגז"
+    },
+    {
+     "ticker": "COP",
+     "nameHe": "ConocoPhillips",
+     "roleHe": "הפקת נפט וגז"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "industrials",
+   "nameHe": "תעשייה",
+   "kind": "sector",
+   "etf": "XLI",
+   "whatHe": "תעופה, ביטחון, מכונות, תחבורה ותשתיות.",
+   "whyHe": "מחובר להשקעות ממשלה ותעשייה; מחזורי אבל עם צבר הזמנות ארוך.",
+   "watchHe": "הזמנות תעשייתיות ותקציבי ביטחון.",
+   "tickers": [
+    {
+     "ticker": "GE",
+     "nameHe": "GE Aerospace",
+     "roleHe": "מנועי מטוסים"
+    },
+    {
+     "ticker": "RTX",
+     "nameHe": "RTX",
+     "roleHe": "ביטחון ותעופה"
+    },
+    {
+     "ticker": "CAT",
+     "nameHe": "Caterpillar",
+     "roleHe": "ציוד בנייה וכרייה"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "materials",
+   "nameHe": "חומרי גלם",
+   "kind": "sector",
+   "etf": "XLB",
+   "whatHe": "כימיקלים, מתכות, כרייה, אריזה וחומרי בנייה.",
+   "whyHe": "מחסור בחומר מעלה מחיר למי שמחזיק אותו ומייקר למי שקונה.",
+   "watchHe": "מחירי מתכות וכימיקלים, מלאים.",
+   "tickers": [
+    {
+     "ticker": "LIN",
+     "nameHe": "Linde",
+     "roleHe": "גזים תעשייתיים"
+    },
+    {
+     "ticker": "NEM",
+     "nameHe": "Newmont",
+     "roleHe": "זהב"
+    },
+    {
+     "ticker": "VMC",
+     "nameHe": "Vulcan Materials",
+     "roleHe": "חומרי בנייה"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "utilities",
+   "nameHe": "חשמל ומים",
+   "kind": "sector",
+   "etf": "XLU",
+   "whatHe": "חברות חשמל, גז ומים מוסדרות.",
+   "whyHe": "הכנסה יציבה ודיבידנד, אבל רגיש לריבית גבוהה ולעלות בניית רשת.",
+   "watchHe": "ביקוש חשמל ממרכזי נתונים ותעריפים מוסדרים.",
+   "tickers": [
+    {
+     "ticker": "NEE",
+     "nameHe": "NextEra Energy",
+     "roleHe": "חשמל ואנרגיה מתחדשת"
+    },
+    {
+     "ticker": "SO",
+     "nameHe": "Southern Company",
+     "roleHe": "חברת חשמל"
+    },
+    {
+     "ticker": "DUK",
+     "nameHe": "Duke Energy",
+     "roleHe": "חברת חשמל"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "real-estate",
+   "nameHe": "נדל״ן",
+   "kind": "sector",
+   "etf": "XLRE",
+   "whatHe": "קרנות נדל״ן: מחסנים, מרכזי נתונים, דיור ובריאות.",
+   "whyHe": "רגיש לריבית ולתפוסה; מרכזי נתונים הם מנוע צמיחה.",
+   "watchHe": "ריבית ארוכה, תפוסה ושכר דירה.",
+   "tickers": [
+    {
+     "ticker": "WELL",
+     "nameHe": "Welltower",
+     "roleHe": "נדל״ן בריאות"
+    },
+    {
+     "ticker": "PLD",
+     "nameHe": "Prologis",
+     "roleHe": "מחסנים ולוגיסטיקה"
+    },
+    {
+     "ticker": "EQIX",
+     "nameHe": "Equinix",
+     "roleHe": "מרכזי נתונים"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "communication",
+   "nameHe": "תקשורת ומדיה",
+   "kind": "sector",
+   "etf": "XLC",
+   "whatHe": "רשתות חברתיות, חיפוש, סטרימינג וטלקום.",
+   "whyHe": "פרסום ומנויים מממנים AI; רגולציה ותחרות על תשומת לב הם הסיכון.",
+   "watchHe": "הכנסות פרסום והוצאות AI.",
+   "tickers": [
+    {
+     "ticker": "META",
+     "nameHe": "Meta",
+     "roleHe": "רשתות חברתיות"
+    },
+    {
+     "ticker": "GOOGL",
+     "nameHe": "Alphabet",
+     "roleHe": "חיפוש וענן"
+    },
+    {
+     "ticker": "NFLX",
+     "nameHe": "Netflix",
+     "roleHe": "סטרימינג"
+    }
+   ],
+   "sourceName": "State Street Select Sector SPDR, תשקיף SEC",
+   "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1064641/000119312525124864/d899853d497.htm",
+   "sourceDateLabel": "31.01.2025"
+  },
+  {
+   "slug": "plastic",
+   "nameHe": "פלסטיק ופטרוכימיה",
+   "kind": "subtheme",
+   "etf": "MXI",
+   "whatHe": "ייצור שרפים ופלסטיק מנפט וגז, כימיקלים בסיסיים ואריזה.",
+   "whyHe": "מחיר נפט וגז הוא עלות מרכזית; עודף כושר ייצור לוחץ מחירי פלסטיק.",
+   "watchHe": "מחירי אתילן ופוליאתילן, כושר ייצור חדש.",
+   "tickers": [
+    {
+     "ticker": "LYB",
+     "nameHe": "LyondellBasell",
+     "roleHe": "שרפים ופוליאולפינים"
+    },
+    {
+     "ticker": "DOW",
+     "nameHe": "Dow",
+     "roleHe": "כימיקלים ופלסטיק"
+    },
+    {
+     "ticker": "WLK",
+     "nameHe": "Westlake",
+     "roleHe": "PVC וכימיקלים"
+    },
+    {
+     "ticker": "EMN",
+     "nameHe": "Eastman",
+     "roleHe": "כימיקלים מיוחדים"
+    }
+   ],
+   "sourceName": "iShares Global Materials ETF (MXI), אחזקות",
+   "sourceUrl": "https://www.ishares.com/us/products/239748/ishares-global-materials-etf",
+   "sourceDateLabel": "18.12.2026"
+  },
+  {
+   "slug": "lithium",
+   "nameHe": "ליתיום וסוללות",
+   "kind": "subtheme",
+   "etf": "LIT",
+   "whatHe": "כריית ליתיום, זיקוק, סוללות ורכב חשמלי.",
+   "whyHe": "ביקוש סוללות גדל, אבל מחיר הליתיום תנודתי ועודף היצע מוחק רווח כורים.",
+   "watchHe": "מחיר ליתיום, מכירות רכב חשמלי, מלאי סוללות.",
+   "tickers": [
+    {
+     "ticker": "ALB",
+     "nameHe": "Albemarle",
+     "roleHe": "כריית ליתיום"
+    },
+    {
+     "ticker": "SQM",
+     "nameHe": "SQM",
+     "roleHe": "ליתיום ודשנים"
+    },
+    {
+     "ticker": "RIO",
+     "nameHe": "Rio Tinto",
+     "roleHe": "כרייה מגוונת"
+    },
+    {
+     "ticker": "TSLA",
+     "nameHe": "Tesla",
+     "roleHe": "רכב וסוללות"
+    }
+   ],
+   "sourceName": "Global X Lithium & Battery Tech ETF (LIT), אחזקות",
+   "sourceUrl": "https://www.globalxetfs.com/funds/lit",
+   "sourceDateLabel": "24.12.2026"
+  },
+  {
+   "slug": "solar",
+   "nameHe": "סולארי",
+   "kind": "subtheme",
+   "etf": "TAN",
+   "whatHe": "פאנלים, ממירים, מתקינים ומפעילי פרויקטים סולאריים.",
+   "whyHe": "רגיש לריבית, לסובסידיות ולמחיר פאנלים מסין.",
+   "watchHe": "מדיניות תמריצים, מחיר פאנל, חיבור לרשת.",
+   "tickers": [
+    {
+     "ticker": "FSLR",
+     "nameHe": "First Solar",
+     "roleHe": "פאנלים"
+    },
+    {
+     "ticker": "ENPH",
+     "nameHe": "Enphase Energy",
+     "roleHe": "מיקרו־ממירים"
+    },
+    {
+     "ticker": "NXT",
+     "nameHe": "Nextpower",
+     "roleHe": "מערכות עקיבה לפאנלים"
+    },
+    {
+     "ticker": "RUN",
+     "nameHe": "Sunrun",
+     "roleHe": "התקנות ביתיות"
+    }
+   ],
+   "sourceName": "Invesco Solar ETF (TAN), אחזקות",
+   "sourceUrl": "https://stockanalysis.com/etf/tan/holdings/",
+   "sourceDateLabel": "21.12.2026"
+  },
+  {
+   "slug": "water",
+   "nameHe": "מים",
+   "kind": "subtheme",
+   "etf": "FIW",
+   "whatHe": "אספקת מים, טיפול, מדידה, צנרת ובדיקות איכות.",
+   "whyHe": "ביקוש חיוני ותשתיות מזדקנות; רגולציה קובעת תעריף ורווח.",
+   "watchHe": "השקעות בתשתית מים ותעריפים מוסדרים.",
+   "tickers": [
+    {
+     "ticker": "AWK",
+     "nameHe": "American Water Works",
+     "roleHe": "אספקת מים"
+    },
+    {
+     "ticker": "XYL",
+     "nameHe": "Xylem",
+     "roleHe": "ציוד מים"
+    },
+    {
+     "ticker": "ECL",
+     "nameHe": "Ecolab",
+     "roleHe": "טיפול מים תעשייתי"
+    },
+    {
+     "ticker": "VLTO",
+     "nameHe": "Veralto",
+     "roleHe": "איכות מים"
+    }
+   ],
+   "sourceName": "First Trust Water ETF (FIW), אחזקות",
+   "sourceUrl": "https://www.ftportfolios.com/Retail/Etf/EtfSummary.aspx?Ticker=FIW",
+   "sourceDateLabel": "25.12.2026"
+  },
+  {
+   "slug": "cyber",
+   "nameHe": "סייבר",
+   "kind": "subtheme",
+   "etf": "CIBR",
+   "whatHe": "הגנת רשת, זהויות, ענן ואבטחת נקודות קצה.",
+   "whyHe": "מתקפות ורגולציה מגדילות תקציבי אבטחה; תחרות ותמחור גבוה הם הסיכון.",
+   "watchHe": "תקציבי IT, אירועי פריצה גדולים.",
+   "tickers": [
+    {
+     "ticker": "PANW",
+     "nameHe": "Palo Alto Networks",
+     "roleHe": "פלטפורמת אבטחה"
+    },
+    {
+     "ticker": "CRWD",
+     "nameHe": "CrowdStrike",
+     "roleHe": "אבטחת נקודות קצה"
+    },
+    {
+     "ticker": "FTNT",
+     "nameHe": "Fortinet",
+     "roleHe": "חומות אש"
+    },
+    {
+     "ticker": "CSCO",
+     "nameHe": "Cisco",
+     "roleHe": "רשת ואבטחה"
+    }
+   ],
+   "sourceName": "First Trust Nasdaq Cybersecurity ETF (CIBR), אחזקות",
+   "sourceUrl": "https://www.ftportfolios.com/ETF/CIBR",
+   "sourceDateLabel": "26.12.2026"
+  },
+  {
+   "slug": "biotech",
+   "nameHe": "ביוטק",
+   "kind": "subtheme",
+   "etf": "XBI",
+   "whatHe": "פיתוח תרופות מבוסס ביולוגיה, לרוב לפני רווח יציב.",
+   "whyHe": "אישור תרופה יוצר ערך גדול; כישלון ניסוי יכול למחוק חברה.",
+   "watchHe": "תוצאות ניסויים, אישורי FDA, מזומן בקופה.",
+   "tickers": [
+    {
+     "ticker": "MRNA",
+     "nameHe": "Moderna",
+     "roleHe": "חיסוני mRNA"
+    },
+    {
+     "ticker": "BIIB",
+     "nameHe": "Biogen",
+     "roleHe": "תרופות נוירולוגיות"
+    },
+    {
+     "ticker": "REGN",
+     "nameHe": "Regeneron",
+     "roleHe": "נוגדנים ותרופות"
+    },
+    {
+     "ticker": "AMGN",
+     "nameHe": "Amgen",
+     "roleHe": "ביוטק גדולה"
+    }
+   ],
+   "sourceName": "State Street SPDR S&P Biotech ETF (XBI), אחזקות",
+   "sourceUrl": "https://stockanalysis.com/etf/xbi/holdings/",
+   "sourceDateLabel": "24.12.2026"
+  },
+  {
+   "slug": "aviation",
+   "nameHe": "תעופה",
+   "kind": "subtheme",
+   "etf": "JETS",
+   "whatHe": "חברות תעופה נוסעים, שדות תעופה ושירותים נלווים.",
+   "whyHe": "רגיש למחיר דלק, ביקוש נסיעות ומחסור מטוסים וצוותים.",
+   "watchHe": "מחיר דלק סילוני, תפוסת מושבים, מסירות מטוסים.",
+   "tickers": [
+    {
+     "ticker": "DAL",
+     "nameHe": "Delta Air Lines",
+     "roleHe": "חברת תעופה"
+    },
+    {
+     "ticker": "UAL",
+     "nameHe": "United Airlines",
+     "roleHe": "חברת תעופה"
+    },
+    {
+     "ticker": "AAL",
+     "nameHe": "American Airlines",
+     "roleHe": "חברת תעופה"
+    },
+    {
+     "ticker": "LUV",
+     "nameHe": "Southwest Airlines",
+     "roleHe": "חברת תעופה"
+    }
+   ],
+   "sourceName": "U.S. Global Jets ETF (JETS), אחזקות",
+   "sourceUrl": "https://stockanalysis.com/etf/jets/holdings/",
+   "sourceDateLabel": "21.12.2026"
+  },
+  {
+   "slug": "construction",
+   "nameHe": "בנייה ודיור",
+   "kind": "subtheme",
+   "etf": "ITB",
+   "whatHe": "בוני בתים, חומרי בנייה וקמעונאי שיפוץ.",
+   "whyHe": "ריבית משכנתאות ומלאי בתים קובעים ביקוש; קרקע ועבודה מייקרים.",
+   "watchHe": "ריבית משכנתאות, התחלות בנייה, מלאי בתים.",
+   "tickers": [
+    {
+     "ticker": "DHI",
+     "nameHe": "D.R. Horton",
+     "roleHe": "בניית בתים"
+    },
+    {
+     "ticker": "LEN",
+     "nameHe": "Lennar",
+     "roleHe": "בניית בתים"
+    },
+    {
+     "ticker": "PHM",
+     "nameHe": "PulteGroup",
+     "roleHe": "בניית בתים"
+    },
+    {
+     "ticker": "HD",
+     "nameHe": "Home Depot",
+     "roleHe": "שיפוץ ובנייה"
+    }
+   ],
+   "sourceName": "iShares U.S. Home Construction ETF (ITB), אחזקות",
+   "sourceUrl": "https://www.blackrock.com/us/financial-professionals/products/239512/ishares-u-s-home-construction-etf",
+   "sourceDateLabel": "18.12.2026"
+  },
+  {
+   "slug": "steel",
+   "nameHe": "פלדה",
+   "kind": "subtheme",
+   "etf": "SLX",
+   "whatHe": "יצרני פלדה וכורי עפרת ברזל בעולם.",
+   "whyHe": "מחיר פלדה תלוי בבנייה, רכב וסין; מכסים משנים תחרות.",
+   "watchHe": "מחיר פלדה חמה, ביקוש סין, מכסים.",
+   "tickers": [
+    {
+     "ticker": "NUE",
+     "nameHe": "Nucor",
+     "roleHe": "יצרנית פלדה"
+    },
+    {
+     "ticker": "STLD",
+     "nameHe": "Steel Dynamics",
+     "roleHe": "יצרנית פלדה"
+    },
+    {
+     "ticker": "MT",
+     "nameHe": "ArcelorMittal",
+     "roleHe": "פלדה עולמית"
+    },
+    {
+     "ticker": "RS",
+     "nameHe": "Reliance",
+     "roleHe": "הפצת מתכות"
+    }
+   ],
+   "sourceName": "VanEck Steel ETF (SLX), דף עובדות",
+   "sourceUrl": "https://www.vaneck.com/us/en/investments/steel-etf-slx-fact-sheet.pdf",
+   "sourceDateLabel": "30.11.2026"
+  },
+  {
+   "slug": "defense-sub",
+   "nameHe": "ביטחון וחלל",
+   "kind": "subtheme",
+   "etf": "ITA",
+   "whatHe": "מטוסי קרב, טילים, לוויינים, מנועים ומערכות נשק.",
+   "whyHe": "תקציבי מדינות וחוזים ארוכים מייצבים; עיכובי ייצור פוגעים ברווח.",
+   "watchHe": "תקציבי ביטחון, מסירות וצבר הזמנות.",
+   "tickers": [
+    {
+     "ticker": "GE",
+     "nameHe": "GE Aerospace",
+     "roleHe": "מנועי מטוסים"
+    },
+    {
+     "ticker": "RTX",
+     "nameHe": "RTX",
+     "roleHe": "טילים ומנועים"
+    },
+    {
+     "ticker": "LMT",
+     "nameHe": "Lockheed Martin",
+     "roleHe": "מטוסי קרב וטילים"
+    },
+    {
+     "ticker": "NOC",
+     "nameHe": "Northrop Grumman",
+     "roleHe": "חלל וביטחון"
+    }
+   ],
+   "sourceName": "iShares U.S. Aerospace & Defense ETF (ITA), אחזקות",
+   "sourceUrl": "https://stockanalysis.com/etf/ita/holdings/",
+   "sourceDateLabel": "24.12.2026"
+  }
+ ]
+}
