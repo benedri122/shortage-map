@@ -1897,7 +1897,7 @@ function micronHbmEvidence(){
 }
 function checkClaimPart(part){
  const parsed=parseClaim(part),text=parsed.interpreted;
- const base={part,interpreted:text,positive:parsed.positive,evidence:null,known:''};
+ const base={part,interpreted:text,positive:parsed.positive,evidence:null,evidenceLabel:'הראיה הישירה',known:''};
  if(/בטוח\s+(?:תעלה|יעלה|תירד|ירד)|המניה\s+בטוח/.test(part))
   return{...base,status:'תחזית שאי אפשר להכריע',
    why:'זה ניבוי על מחיר עתידי. מקור על מחסור או על מכירות אינו מוכיח מה יקרה למחיר המניה.'};
@@ -1906,14 +1906,14 @@ function checkClaimPart(part){
  if(isHbm&&/מכר|סגר|נמכר|סוכם|שריין|היצע/.test(part)){
   const ev=micronHbmEvidence();
   if(company&&company!=='מיקרון')
-   return{...base,status:'אין מספיק ראיה',evidence:ev,
-    why:`זיהינו ${company}, HBM${year?', שנת '+year:''}. הראיה הישירה שבידינו מתייחסת למיקרון בלבד, לא על ${company}. חסר מקור ישיר על ${company} עצמה.`};
+   return{...base,status:'אין מספיק ראיה',evidence:ev,evidenceLabel:'מקור לרקע — מתייחס למיקרון בלבד',
+    why:`זיהינו ${company}, HBM${year?', שנת '+year:''}. המקור שברקע מתייחס למיקרון בלבד, לא על ${company}. חסר מקור ישיר על ${company} עצמה.`};
   if(year&&year!=='2027')
-   return{...base,status:'אין מספיק ראיה',evidence:ev,
-    why:`זיהינו מיקרון, HBM, שנת ${year}. הראיה הישירה שבידינו מדברת על 2027 בלבד. חסר מקור ישיר על ${year}.`};
+   return{...base,status:'אין מספיק ראיה',evidence:ev,evidenceLabel:'מקור לרקע — מתייחס ל־2027 בלבד',
+    why:`זיהינו מיקרון, HBM, שנת ${year}. המקור שברקע מדבר על 2027 בלבד. חסר מקור ישיר על ${year}.`};
   if(!company||/היצע העולמי|כל ההיצע|כל העולם/.test(part))
-   return{...base,status:'אין מספיק ראיה',evidence:ev,
-    why:'הטענה מדברת על כל ההיצע העולמי. הראיה הישירה שבידינו היא על מיקרון בלבד, ולכן היא אינה מוכיחה מה קרה אצל כל הספקים.'};
+   return{...base,status:'אין מספיק ראיה',evidence:ev,evidenceLabel:'מקור לרקע — מתייחס למיקרון בלבד',
+    why:'הטענה מדברת על כל ההיצע העולמי. המקור שברקע הוא על מיקרון בלבד, ולכן הוא אינו מוכיח מה קרה אצל כל הספקים.'};
   if(ev)return{...base,evidence:ev,
    status:parsed.positive?'נתמך':'יש ראיה שסותרת',
    why:parsed.positive
@@ -1924,7 +1924,7 @@ function checkClaimPart(part){
  if(copper&&/נחושת/.test(part)&&/מחסור/.test(part)&&/כרגע|היום|עכשיו/.test(part)
     &&copper.snapshot.status==='future_risk'){
   const ev=claimEvidencePool().find(e=>e.topic===copper)||null;
-  return{...base,status:'אין מספיק ראיה',evidence:ev,known:'סיכון בהמשך',
+  return{...base,status:'אין מספיק ראיה',evidence:ev,evidenceLabel:'מקור לרקע — מתייחס לסיכון בהמשך, לא למחסור היום',known:'סיכון בהמשך',
    why:'לפי המקורות שבידינו, נחושת מסומנת כסיכון בהמשך, לא כמחסור פעיל היום. חסרה ראיה ישירה למחסור עולמי בנחושת מזוקקת כרגע.'};
  }
  const toks=claimTokens(text);
@@ -1957,7 +1957,9 @@ function checkClaim(raw){
 }
 function claimCard(r){
  const ev=r.evidence;
- const evHtml=ev?`<p class="small"><b>הראיה הישירה:</b> ${esc(ev.claimHe)}</p>
+ const direct=r.status==='נתמך'||r.status==='יש ראיה שסותרת';
+ const evLabel=direct?'הראיה הישירה':(r.evidenceLabel&&r.evidenceLabel!=='הראיה הישירה'?r.evidenceLabel:'מקור לרקע');
+ const evHtml=ev?`<p class="small"><b>${esc(evLabel)}:</b> ${esc(ev.claimHe)}</p>
   <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(ev.sourceUrl||'#')}">${esc(ev.sourceTitle||'מקור')}</a>${ev.dateLabel?' · '+esc(String(ev.dateLabel).split('-').reverse().join('.')):' · תאריך פרסום לא אומת'}</p>`:'';
  return `<div class="card claim-result"><p class="small"><b>המשפט שנבדק:</b> ${esc(r.part)}</p>
   <p class="small"><b>כך הבנו את הטענה:</b> ${esc(r.interpreted)}</p>
@@ -2057,7 +2059,7 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
 (function(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('installDismissed'))return;const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);const inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua);const b=$('#installBanner');if(!b)return;b.hidden=false;$('#installSteps').innerHTML=ios?(inApp?'הקישור נפתח בתוך אפליקציה אחרת, ושם אי אפשר להתקין. <b>1.</b> לחץ ״העתק קישור״. <b>2.</b> פתח את <b>Safari</b> והדבק את הקישור. <b>3.</b> בספארי לחץ <b>שתף</b> (הריבוע עם החץ למעלה), גלול ולחץ <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.':'<b>1.</b> לחץ <b>שתף</b> (הריבוע עם החץ למעלה) בתחתית המסך. <b>2.</b> גלול למטה ולחץ <b>הוסף למסך הבית</b>. <b>3.</b> לחץ <b>הוסף</b>. יופיע סמל ״מחסורים״, והאפליקציה תיפתח במסך מלא.'):'לחץ על תפריט הדפדפן ובחר <b>התקנת אפליקציה</b> או <b>הוסף למסך הבית</b>.';$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('#copyMsg').textContent='הקישור הועתק. עכשיו פתח את Safari והדבק אותו.'}catch(e){$('#copyMsg').textContent=location.origin+location.pathname}};$('#installDismiss').onclick=()=>{localStorage.setItem('installDismissed','1');b.hidden=true};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=44').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=45').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 load();setInterval(load,30*60e3);
