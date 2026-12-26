@@ -1355,7 +1355,7 @@ function renderHeroUpdate(topics){const el=$('#heroUpdate');if(!el)return;
  <div class="small">${esc(pc.why)}</div>
  <div class="small">מקור: ${c.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(c.sourceUrl)}">${esc(c.sourceTitle||c.sourceName||'מקור')}</a>`:esc(c.sourceTitle||'לא אומת')} · תאריך השינוי: ${esc(info?info.label:'')}</div>
  <div class="hero-actions"><button data-hero-open="${esc(t?.slug||'')}">פתח ניתוח</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
- :(()=>{const ev=dedupedEvents()[0];return ev?`<b>מה השתנה?</b> הציון לא השתנה, אבל יש ידיעה חדשה: ${esc(ev.titleHe)}<div class="small">${esc(ev.verificationLabelHe)} · מקור: ${esc(ev.sourceName)} · פורסם ${esc(pubDateLabel(ev))}</div><div class="hero-actions"><button class="chip" data-go="feed">לכל העדכונים</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
+ :(()=>{const ev=dedupedEvents()[0];return ev?`<b>מה השתנה?</b> הציון לא השתנה, אבל יש ידיעה חדשה: ${esc(ev.titleHe)}<div class="small">${esc(ev.verificationLabelHe)} · מקור: ${esc(ev.sourceName)} · ${esc(pubDateLabel(ev))}</div><div class="hero-actions"><button class="chip" data-go="feed">לכל העדכונים</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
  :'<b>מה השתנה?</b> אין במאגר שינוי ציון המתועד עם מקור, תאריך וסיבה.<div class="hero-actions"><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>'})();
  $$('#heroUpdate [data-hero-open]').forEach(b=>b.onclick=()=>openTopic(b.dataset.heroOpen));
  $$('#heroUpdate [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go))}
@@ -1380,7 +1380,7 @@ function renderHomeChanges(topics){
  const hasToday=all.some(c=>changeDateInfo(c)?.key===todayKey);
  const news=dedupedEvents().slice(0,2);
  const newsBlock=news.length?`<p class="small"><b>${hasToday?'ויש גם ידיעות חדשות:':'הציון לא השתנה היום, אבל יש ידיעות חדשות:'}</b></p>`+
-  news.map(e=>`<button class="home-row" data-home-event="${esc(e.id)}"><span class="grow"><span class="row-title" style="display:block">${esc(e.titleHe)}</span><span class="row-sub" style="display:block">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · פורסם ${esc(pubDateLabel(e))}</span></span><span class="row-chev">‹</span></button>`).join(''):'';
+  news.map(e=>`<button class="home-row" data-home-event="${esc(e.id)}"><span class="grow"><span class="row-title" style="display:block">${esc(e.titleHe)}</span><span class="row-sub" style="display:block">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · ${esc(pubDateLabel(e))}</span></span><span class="row-chev">‹</span></button>`).join(''):'';
  if(!picks.length){el.innerHTML=newsBlock||'<p class="small">אין כרגע במאגר שינוי ציון או ידיעה עם מקור ותאריך.</p>';
   $$('#homeChanges [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));return}
  const lastLine=hasToday?'':'<p class="small"><b>'+esc(lastChangeLine())+'</b></p>';
@@ -1410,7 +1410,7 @@ function renderHomeNews(){const all=dedupedEvents();
   <span class="grow"><span class="row-title clamp2" style="display:block">${esc(e.titleHe)}${prefMatchEvent(e)?' · מהבחירות שלך':''}</span>
   <span class="row-sub clamp2" style="display:block"><b>למה זה חשוב?</b> ${esc(e.whyImportantHe||'')}</span>
   ${(e.tickers||[]).length?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${e.tickers.map(x=>esc(stockLabel(x))).join(' · ')}</span>`:''}
-  <span class="row-sub">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · פורסם ${esc(pubDateLabel(e))}</span></span>
+  <span class="row-sub">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · ${esc(pubDateLabel(e))}</span></span>
   <span class="row-chev">‹</span></button>`}).join('')
  :'<p class="small">אין ידיעות עם מקור, קישור ותאריך במאגר כרגע.</p>';
  $$('#homeNews [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));
@@ -1491,7 +1491,7 @@ function shortageRow(t){
  <span class="home-thumb">${artSvg(t.slug,t.nameHe)}</span>
  <span class="grow"><span class="row-title" style="display:block">${s.status==='future_risk'?'◆ ':''}${esc(t.nameHe)}${prefMatchTopic(t.slug)?' · מהבחירות שלך':''}</span>
  <span class="row-sub" style="display:block"><b>מה חסר?</b> ${esc(trunc(what,150))}</span>
- <span class="row-sub" style="display:block"><b>כמה חסר?</b> ${s.pressure} מתוך 100 — ${esc(shortageVerdict(t).label.replace('◆ ',''))}${s.status==='future_risk'?' (סיכון בהמשך, לא היום)':' היום'}. ככל שהמספר גבוה יותר, כך חסר יותר.</span>
+ <span class="row-sub" style="display:block"><b>כמה חסר?</b> ${s.pressure} מתוך 100 — ${esc(shortageVerdict(t).label.replace('◆ ',''))}${s.status==='future_risk'?' (סיכון בהמשך, לא היום)':(shortageVerdict(t).label.endsWith('היום')?'':' היום')}. ככל שהמספר גבוה יותר, כך חסר יותר.</span>
  ${who?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${esc(who)}</span>`:''}
  ${sourceLine(s.sources,fmtPriceDate(q))}</span>
  <span class="short-score"><b style="color:${col}">${s.pressure}</b><small>כמה חסר<br>מתוך 100<br>${esc(shortageVerdict(t).label.replace('◆ ',''))}</small>
