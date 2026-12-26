@@ -489,6 +489,8 @@ body.dark .ai-bubble{color:#141f2c}
 .pref-actions button{border-radius:999px;padding:11px 20px;font-weight:900;border:0;cursor:pointer}
 .pref-save{background:#fff;color:#0b3550}.pref-all{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.7)!important}
 .pref-line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:10px 14px;margin:14px 0 4px;color:#eaf3fa;font-size:15px}
+.pref-search{width:100%;box-sizing:border-box;border-radius:14px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.96);color:#10283d;padding:12px 14px;font-size:16px;font-weight:700;margin:8px 0}
+.pref-hits{display:grid;gap:6px;margin:6px 0}
 .pref-line button{margin-inline-start:auto;border-radius:999px;border:1.5px solid rgba(255,255,255,.7);background:transparent;color:#fff;font-weight:900;padding:7px 14px;cursor:pointer}
 .feed-art svg{position:absolute;inset:0;width:100%;height:100%}
 .feed-art .feed-badge,.feed-art .feed-icon{position:relative;z-index:2}
@@ -1067,17 +1069,23 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  const markets=[...(B.markets||[])].filter(m=>m.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
  if(p.done&&!PREF_EDIT){const names=[...topics.filter(t=>p.topics.includes(t.slug)).map(t=>t.nameHe),
    ...markets.filter(m=>p.markets.includes(m.slug)).map(m=>m.nameHe),...p.tickers];
-  el.innerHTML=`<div class="pref-line"><span><b>האפיון שלך:</b> ${names.length?esc(names.join(' · ')):'הכול מעניין אותך'} — הבית והפיד מותאמים לזה.</span><button id="prefChange">שנה אפיון</button></div>`;
-  const b=$('#prefChange');if(b)b.onclick=()=>{PREF_EDIT=true;renderPrefs()};return}
+  el.innerHTML=`<div class="pref-line"><span><b>האפיון שלך:</b> ${names.length?esc(names.join(' · ')):'הכול מעניין אותך'} — הבית והפיד מותאמים לזה.</span><button id="prefAdd">הוסף מניה</button><button id="prefChange">שנה אפיון</button></div>`;
+  const b=$('#prefChange');if(b)b.onclick=()=>{PREF_EDIT=true;renderPrefs()};
+  const a=$('#prefAdd');if(a)a.onclick=()=>{PREF_EDIT=true;renderPrefs();$('#prefSearch')?.focus()};return}
  const chip=(kind,key,label,on)=>`<button class="pref-chip${on?' on':''}" data-pref="${kind}:${esc(key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(label)}</button>`;
- el.innerHTML=`<div class="pref-card"><h2>מה מעניין אותך?</h2>
- <p class="small">בחר נושאים, תחומים ומניות. האפליקציה תשים אותם ראשונים בבית ובפיד. נשמר במכשיר שלך, אפשר לשנות בכל רגע.</p>
+ const baseTickers=prefTickers(),extraTickers=p.tickers.filter(t=>!baseTickers.some(x=>x.ticker===t)).map(t=>({ticker:t,nameHe:symInfo(t)?.name||''}));
+ el.innerHTML=`<div class="pref-card"><h2>איזה מניות מעניינות אותך?</h2>
+ <p class="small">בחר מניות, נושאים ותחומים. לפי זה תקבל מידע מהעולם על התחומים הרלוונטיים, ראשונים בבית ובפיד. נשמר במכשיר שלך, ותמיד אפשר להוסיף עוד מניות ולשנות אפיון.</p>
+ <div class="pref-group">חפש כל מניה קיימת והוסף</div>
+ <input class="pref-search" id="prefSearch" dir="ltr" placeholder="AAPL · סימול או שם חברה" aria-label="חיפוש מניה להוספה לאפיון" autocomplete="off">
+ <div class="pref-hits" id="prefHits"></div>
  <div class="pref-group">מחסורים בעולם</div><div class="pref-chips">${topics.map(t=>chip('topics',t.slug,t.nameHe+' · '+t.snapshot.pressure,p.topics.includes(t.slug))).join('')}</div>
  <div class="pref-group">תחומי שוק</div><div class="pref-chips">${markets.map(m=>chip('markets',m.slug,m.nameHe+' · '+m.snapshot.score,p.markets.includes(m.slug))).join('')}</div>
- <div class="pref-group">מניות</div><div class="pref-chips">${prefTickers().map(x=>chip('tickers',x.ticker,x.ticker+(x.nameHe?' · '+x.nameHe:''),p.tickers.includes(x.ticker))).join('')}</div>
+ <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,x.ticker+(x.nameHe?' · '+x.nameHe:''),p.tickers.includes(x.ticker))).join('')}</div>
  <div class="pref-actions"><button class="pref-save" id="prefSave">שמור והתאם לי את האפליקציה</button><button class="pref-all" id="prefAll">הכול מעניין אותי</button></div></div>`;
  $$('#prefsBox [data-pref]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.pref.split(/:(.+)/).filter(Boolean);
   const cur=prefs(),arr=cur[kind]||[];cur[kind]=arr.includes(key)?arr.filter(x=>x!==key):[...arr,key];savePrefs(cur);renderPrefs()});
+ attachSymbolSearch('prefSearch','prefHits',sym=>{const cur=prefs();if(!cur.tickers.includes(sym))cur.tickers=[...cur.tickers,sym];savePrefs(cur);renderPrefs()});
  const save=$('#prefSave');if(save)save.onclick=()=>{const cur=prefs();cur.done=true;savePrefs(cur);PREF_EDIT=false;
   store('feedFilter',(cur.topics.length||cur.markets.length||cur.tickers.length)?'mine':'all');render()};
  const all=$('#prefAll');if(all)all.onclick=()=>{savePrefs({done:true,topics:[],markets:[],tickers:[]});PREF_EDIT=false;store('feedFilter','all');render()}}
@@ -1304,9 +1312,13 @@ function renderHomeExtra(topics,markets){
  const mr=$('#marketsRail');if(mr)mr.innerHTML=markets.map(marketRailCard).join('');
  const sr=$('#stocksRail');if(sr)sr.innerHTML=stockRailCards().map(stockRailCard).join('');
  const fy=$('#forYouBox'),p=prefs();
- if(fy){const cards=[...topics.filter(t=>p.topics.includes(t.slug)).map(topicRailCard),
+ if(fy){const known=stockRailCards().filter(c=>p.tickers.includes(c.e.ticker));
+  const generic=p.tickers.filter(t=>!known.some(c=>c.e.ticker===t)).map(t=>{const info=symInfo(t),q=quoteFor(t);
+   return `<button class="rail-card layout-side" data-rail-stock="${esc(t)}" aria-label="${esc(t)}, לחץ לסיפור המניה"><span class="rail-art">${artSvg(null,t)}<span class="art-label">בחרת באפיון</span></span><span class="rail-body"><h3><span dir="ltr">${esc(t)}</span>${info?' · '+esc(info.name):''}</h3><p>${esc(plainStockLine(t,q?.changePercent,q))}</p><p><b>מה תקבל?</b> עדכונים מהעולם על המניה והתחומים הקשורים אליה, כשיש מקור ותאריך.</p><p>${info?esc(info.exchange)+(info.etf?' · קרן ETF':''):'ברשימת הסימולים הרשמית'}${q?.price?' · '+esc(priceLine(q)):''}</p><span class="open-cta">פתח את כל הסיפור ‹</span></span></button>`});
+  if(p.tickers.length&&!SYM)loadSymbols().then(()=>{renderPrefs();renderHomeExtra(topics,markets)});
+  const cards=[...topics.filter(t=>p.topics.includes(t.slug)).map(topicRailCard),
    ...markets.filter(m=>p.markets.includes(m.slug)).map(marketRailCard),
-   ...stockRailCards().filter(c=>p.tickers.includes(c.e.ticker)).map(stockRailCard)].filter(Boolean);
+   ...known.map(stockRailCard),...generic].filter(Boolean);
   fy.innerHTML=cards.length?`<h2>בשבילך, לפי האפיון שבחרת</h2><p class="swipe-hint">החלק לצדדים. אלה הנושאים שבחרת, ראשונים.</p><div class="rail">${cards.join('')}</div>`:''}
  const ec=$('#economyHome'),inds=B.economy?.indicators||[];
  if(ec){if(inds.length){const cards=inds.filter(x=>(x.nameHe||x.name)&&(x.value!=null)&&(x.sourceUrl||x.url||x.sourceName||x.source)&&(x.date||x.observationDate||x.dateLabel)).map(x=>{
