@@ -45,21 +45,12 @@ def parse_nasdaq_day(payload, day_iso):
 
 
 def merge_events(data, calendar, fetched_label):
-    """Apply calendar estimates; confirmed company dates always win."""
+    """מקורות רשמיים בלבד: תאריך שלא החברה הודיעה עליו נמחק."""
     changed = 0
     for ev in data.get("events", []):
-        if ev.get("dateStatus") == "confirmed":
-            continue
-        hit = calendar.get(str(ev.get("ticker") or "").upper())
-        if not hit:
-            continue
-        if ev.get("dateIso") != hit["dateIso"] or ev.get("dateStatus") != "estimated":
-            ev["dateIso"] = hit["dateIso"]
-            ev["dateStatus"] = "estimated"
-            ev["timingHe"] = hit["timingHe"]
-            ev["sourceName"] = "Nasdaq, לוח דיווחים רשמי (תאריך משוער, החברה טרם הכריזה)"
-            ev["sourceUrl"] = "https://www.nasdaq.com/market-activity/earnings"
-            ev["sourceDateLabel"] = fetched_label
+        if ev.get("dateStatus") != "confirmed" and ev.get("dateIso"):
+            ev.update(dateIso=None, dateStatus="not_announced",
+                      timingHe="החברה עוד לא הודיעה מתי")
             changed += 1
     return changed
 

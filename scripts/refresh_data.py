@@ -169,6 +169,7 @@ def rss_events(board, now, fetch_fn=fetch):
     Gate: source + link + full publication date (time optional) + content
     beyond the headline. Labelled "דווח, טרם נבדק", never affects score.
     Deduped by URL/title/cluster; at most one new headline per topic/run."""
+    return 0, []  # מקורות רשמיים בלבד: אין חדשות RSS
     events = board.setdefault("events", [])
     seen_url = {(e.get("sourceUrl") or "") for e in events}
     seen_title = {str(e.get("sourceTitle") or e.get("titleHe") or "").strip().lower() for e in events}
@@ -352,7 +353,7 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
             if push(ev): stats["price"] += 1; st["lastPriceAlertDate"] = pdate
     # 2) New relevant RSS headline per company (fresh only, title must name it)
     rss_fail = []
-    for c in companies:
+    for c in []:  # מקורות רשמיים בלבד: אין RSS חברות
         if stats["rss"] >= 12: break  # feed, not noise: cap new headlines per run
         tk, en = c["ticker"], COMPANY_EN.get(c["ticker"], c["nameHe"])
         q = f'"{en}" stock' if " " in en else f"{en} {tk} stock"
@@ -628,6 +629,7 @@ def _move_metrics(rows, bench_d5):
             "relative5dVsVooPercent": round(d5 - bench_d5, 2)}
 
 def _radar_reason(query, keywords, now, fetch_fn):
+    return None  # מקורות רשמיים בלבד
     """Fresh sourced headline near the move, or None. A headline is reported
     as reported at the time, never claimed as the proven cause."""
     url = "https://news.google.com/rss/search?q=" + urllib.parse.quote(query) + "&hl=en-US&gl=US&ceid=US:en"
