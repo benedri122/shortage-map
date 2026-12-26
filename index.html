@@ -553,8 +553,10 @@ body.dark .ai-panel .small{color:#c9d8e6}
  <h2>3 · מה קרה בעולם?</h2><p class="small">החדשות כאן ובפיד. אין מסך חדשות נפרד.</p>
  <div class="card home-list" id="homeNews"></div>
  <button class="chip see-all" data-go="feed">כל העדכונים בפיד ‹</button>
- <h2>אירועים קרובים</h2><p class="small">דוחות ומועדים מהמאגר, עם מקור ותאריך.</p>
- <div class="card home-list" id="upcomingHome"></div>
+ <h2>אירועים גדולים לעקוב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים גדולים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>תאריך משוער</b> = לוח דיווחים, החברה טרם הכריזה והוא יכול לזוז. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בזה לפי הנתונים, ומה יאשר או יפריך. לא דעה ולא תחזית מחיר.</p>
+ <div class="feed-filters"><button id="bigMine">לפי האפיון שלי</button><button id="bigAll">כל האירועים הגדולים</button></div>
+ <div class="rail" id="bigEventsRail"></div>
+ <div class="card home-list" id="upcomingHome" hidden></div>
  <h2>השיטה והדיוק</h2>
  <div class="card" id="methodStrip"></div>
 </section>
@@ -612,9 +614,11 @@ body.dark .ai-panel .small{color:#c9d8e6}
 <div class="domain-legend"><span class="domain-tag">מחסורים בעולם</span><span class="legend-chip"><i style="background:#e07a5f"></i>אדום = נדיר מאוד</span><span class="legend-chip"><i style="background:#e3ac45"></i>צהוב = מתהדק</span><span class="legend-chip"><i style="background:#35b8a8"></i>ירוק = לחץ נמוך</span></div>
 <div class="card chart-card" id="shortageChart"></div>
 <h2>כל מחסור: למה הוא זז?</h2>
-<input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות בבית ובפיד.</p><div class="moregrid">
+<input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>אירועים גדולים: דיווחים, מועדים ותרחישים מהנתונים</h2>
+<p class="small">לפי האפיון שבחרת ראשונים, ואחר כך כולם. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. תאריך משוער = לוח דיווחים לפי מועד קודם, החברה טרם הכריזה. טרם הוכרז = אין יום אחד מאומת, לא ממציאים. התרחישים הם אם־אז לפי מספרים שפורסמו מהשטח, לא דעה ולא המלצה.</p>
+<div id="bigEventsBox"></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות בבית ובפיד.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
-<button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button></div><div class="card small" id="aboutBox2"></div></section></main>
+<button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button></div><div class="card small" id="aboutBox2"></div></section></main>
 <button class="ai-bubble" id="aiBubble" aria-label="פתח עוזר AI">עוזר AI</button>
 <div class="ai-panel" id="aiPanel" hidden><h2>עוזר AI</h2><p class="small">שאל בשפה פשוטה. התשובות רק מהנתונים באפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div><button class="chip" id="aiClose">סגור</button></div>
 <nav>
@@ -1072,7 +1076,7 @@ function loadDomains(){if(DOMAINS.length)return Promise.resolve(DOMAINS);
   DOMAINS=(d?.domains||[]).filter(x=>x.nameHe&&x.whatHe&&x.whyHe&&x.sourceUrl&&x.sourceDateLabel&&x.tickers?.length);
   if(B){renderPrefs();renderDomains();const t=[...(B.topics||[])].sort((a,b)=>b.snapshot.pressure-a.snapshot.pressure);
    const m=[...(B.markets||[])].filter(x=>x.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
-   renderHomeExtra(t,m);renderFeed()}
+   renderHomeExtra(t,m);renderFeed();renderBigEvents()}
   return DOMAINS}).catch(()=>[]);
  return DOMAINS_P}
 function domainCard(d,i){const layout=['layout-side','','layout-strip','layout-big'][i%4];
@@ -1094,6 +1098,47 @@ function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
  <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(d.sourceUrl)}">${esc(d.sourceName)}</a> · ${esc(d.sourceDateLabel)}. אחזקות משתנות; זו לא רשימה מלאה ולא המלצת קנייה.</p></details>`).join('');
  $$('[data-domain]').forEach(b=>b.onclick=()=>{goPage('markets');setTimeout(()=>{const el=document.getElementById('domain-'+b.dataset.domain);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'})}},60)});
  $$('[data-domain-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.domainStock))}
+
+/* v36 big events: official reports, verified/estimated dates, data scenarios */
+let BIG=[],BIG_P=null,BIG_MODE='mine';
+const BIG_STATUS={confirmed:['תאריך מאושר על ידי החברה','green'],estimated:['תאריך משוער, החברה טרם הכריזה','yellow'],not_announced:['טרם הוכרז תאריך','yellow']};
+function bigDateLabel(e){if(!e.dateIso)return 'אין יום מאומת עדיין';const[y,m,d]=e.dateIso.split('-');return d+'.'+m+'.'+y}
+function bigDays(e){if(!e.dateIso)return '';const n=Math.round((new Date(e.dateIso+'T12:00:00')-new Date(new Date().toDateString()))/864e5);
+ return n<0?'עבר לפני '+Math.abs(n)+' ימים':n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים'}
+function bigMatch(e){const p=prefs();if(!p.done)return true;
+ const dt=new Set((DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).flatMap(d=>d.tickers.map(x=>x.ticker)));
+ return p.tickers.includes(e.ticker)||dt.has(e.ticker)||(e.domains||[]).some(s=>(p.domains||[]).includes(s))
+  ||(e.topics||[]).some(s=>p.topics.includes(s))||e.ticker==='FED'}
+function bigOk(e){return e&&e.nameHe&&e.kindHe&&e.whyHe&&e.guidanceHe&&e.sourceUrl&&e.sourceDateLabel&&e.confirmHe?.length&&e.refuteHe?.length}
+function bigCard(e,i){const[st,cls]=BIG_STATUS[e.dateStatus]||BIG_STATUS.estimated;const layout=['','layout-side','layout-big','layout-strip'][i%4];
+ return `<article class="rail-card ${layout}" style="text-align:right;cursor:default">
+ <span class="rail-art">${artSvg((e.topics||[])[0]||(e.domains||[])[0],e.ticker)}<span class="art-label">${esc(e.kindHe)} · ${esc(bigDateLabel(e))}${bigDays(e)?' · '+esc(bigDays(e)):''}</span></span>
+ <span class="rail-body"><h3><span dir="ltr">${esc(e.ticker)}</span> · ${esc(e.nameHe)}</h3>
+ <p><span class="verdict-chip ${cls}">${esc(st)}</span></p>
+ <p><b>מתי?</b> ${esc(bigDateLabel(e))} · ${esc(e.timingHe||'')} · ${esc(e.periodHe||'')}</p>
+ <p><b>למה זה גדול?</b> ${esc(trunc(e.whyHe,170))}</p>
+ <p><b>מה החברה אמרה?</b> ${esc(trunc(e.guidanceHe,190))}</p>
+ <details><summary><b>מה יקרה אם תעמוד במה שאמרה?</b> לחץ לפירוט</summary>
+ <p><b>אם תעמוד:</b> ${esc(e.ifMeetsHe)}</p><p><b>אם לא תעמוד:</b> ${esc(e.ifMissesHe)}</p>
+ <p><b>מה יאשר, מהנתונים:</b></p><ul>${e.confirmHe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p><b>מה יפריך, מהנתונים:</b></p><ul>${e.refuteHe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <p class="small">תחזית החברה: <a target="_blank" rel="noopener" href="${esc(e.guidanceSourceUrl)}">${esc(e.guidanceSourceName)}</a> · ${esc(e.guidanceDateLabel)}</p></details>
+ <p class="src">מקור התאריך: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceName)}</a> · ${esc(e.sourceDateLabel)}</p>
+ ${e.ticker!=='FED'?`<button class="chip" data-big-stock="${esc(e.ticker)}">פתח סיפור מניה ‹</button>`:''}</span></article>`}
+function sortedBig(){return [...BIG].filter(bigOk).sort((a,b)=>(a.dateIso||'9999').localeCompare(b.dateIso||'9999'))}
+function renderBigEvents(){const rail=$('#bigEventsRail'),box=$('#bigEventsBox');const all=sortedBig();
+ const mine=all.filter(bigMatch);const show=BIG_MODE==='mine'&&mine.length?mine:all;
+ if(rail)rail.innerHTML=show.map(bigCard).join('')||'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>';
+ if(box)box.innerHTML=(mine.length?`<h3>לפי האפיון שלך (${mine.length})</h3><div class="rail">${mine.map(bigCard).join('')}</div>`:'')
+  +`<h3>כל האירועים הגדולים (${all.length})</h3><div class="rail">${all.map(bigCard).join('')}</div>`;
+ const bm=$('#bigMine'),ba=$('#bigAll');
+ if(bm){bm.classList.toggle('on',BIG_MODE==='mine');bm.onclick=()=>{BIG_MODE='mine';renderBigEvents()}}
+ if(ba){ba.classList.toggle('on',BIG_MODE==='all');ba.onclick=()=>{BIG_MODE='all';renderBigEvents()}}
+ $$('[data-big-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.bigStock))}
+function loadBigEvents(){if(BIG.length)return Promise.resolve(BIG);
+ if(!BIG_P)BIG_P=fetch('big-events.json?v=36').then(r=>r.ok?r.json():null).then(d=>{BIG=d?.events||[];renderBigEvents();return BIG}).catch(()=>[]);
+ return BIG_P}
+function bigForTicker(t){return sortedBig().find(e=>e.ticker===t)||null}
 function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  const topics=[...(B.topics||[])].sort((a,b)=>b.snapshot.pressure-a.snapshot.pressure);
  const markets=[...(B.markets||[])].filter(m=>m.slug!=='broad-market').sort((a,b)=>b.snapshot.score-a.snapshot.score);
@@ -1156,8 +1201,10 @@ function openStory(ticker){
  $('#storyBox').innerHTML=`<div class="story-hero" style="background:${bg};position:relative;overflow:hidden">${artSvg(topics[0]?.slug,t)}<div class="feed-icon" style="position:relative;z-index:2">${topics[0]?esc(statusLabel(topics[0])):'מניה'}</div><h2 style="color:#fff;margin:10px 0 4px">הסיפור של <span dir="ltr">${esc(t)}</span></h2><p style="color:#e7eef5">${topics.length?topics.map(x=>esc(x.nameHe)+' · '+esc(statusLabel(x))+' · ציון '+x.snapshot.pressure+'/100').join(' · '):'אין מחסור מקושר מאומת במאגר.'}</p></div>
  <div class="card"><p class="plain-line"><b>${esc(plainStockLine(t,q?.changePercent))}</b></p><p class="small">מתחת: הפירוט המקצועי, הגרף, המקורות וציר הזמן.</p></div><div class="card"><h3>איך המחיר הגיב?</h3>${sparkSvg(q)}${q?.dividendLabelHe?`<p><b>${esc(q.dividendLabelHe)}</b></p>`:''}</div>
  <div class="card"><h3>למה היא חשופה?</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(e.nameHe)}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe||'אין תפקיד מאומת במאגר')}</span><span><b>איך מושפע —</b> ${esc(e.effectHe||'אין השפעה מאומתת במאגר')}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'מקור חשיפה לא אומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת במאגר. לא ממציאים קשר.</p>'}</div>
+ ${(()=>{const be=bigForTicker(t);return be?`<h2>האירוע הגדול הבא של המניה</h2><div class="rail">${bigCard(be,0)}</div>`:''})()}
  <h2>ציר זמן: מה קרה, מה נאמר ומתי</h2><div class="timeline">${evs.length?evs.map(e=>`<article><span class="tag">${esc(e.verificationLabelHe)}</span> <span class="tag">${esc(pubDateLabel(e))}</span><h3>${esc(hebrewFeedTitle(e.titleHe,(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0])))}</h3>${e.sourceTitle&&e.sourceTitle!==e.titleHe?`<p class="small" dir="ltr" style="text-align:left">${esc(e.sourceTitle)}</p>`:''}<p class="small">${esc(e.whatChangedHe||'')}</p><p class="small"><b>למה חשוב?</b> ${esc(e.whyImportantHe||'')}</p><p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl||'#')}">${esc(e.sourceName||'מקור')}</a></p></article>`).join(''):'<article><p>אין אירועים מאומתים במאגר למניה זו.</p></article>'}</div>
  <button class="chip" onclick="openStock('${esc(t)}')">לבחינת מניה מלאה ‹</button>`;
+ $$('#storyBox [data-big-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.bigStock));
  goPage('story');
 }
 function renderNews(){
@@ -1395,7 +1442,7 @@ function render(){
  $$('#important [data-imp-market]').forEach(b=>b.onclick=()=>openMarket(b.dataset.impMarket));
  $$('#important [data-imp-topic]').forEach(b=>b.onclick=()=>openTopic(b.dataset.impTopic));
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
- safeSection('prefs',renderPrefs,'prefsBox');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
+ safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
  safeSection('homeNews',renderHomeNews,'homeNews');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);
@@ -1626,7 +1673,7 @@ function renderGuide(){const steps=[['השוק הרחב','קודם משווים 
 ['בדיקה לאורך זמן','קובעים מראש מה ייחשב הצלחה, בודקים מול מה שקרה באמת, ולא משכתבים היסטוריה.']];
  $('#guideBox').innerHTML=steps.map((s,i)=>`<details><summary>${i+1}. ${s[0]}</summary><p class="small">${s[1]}</p></details>`).join('')+
  '<h3>לפני החלטה — צ׳ק־ליסט</h3>'+['השוויתי למדד רחב','אני יודע איך החברה מרוויחה','יש ראיה ממקור, לא רק כותרת','בדקתי אם זה כבר במחיר','חיפשתי ראיות נגדיות','המגמה חיובית','הגודל מפוזר ולא מסכן הכול'].map(x=>`<label class="small" style="display:block"><input type="checkbox" style="width:auto"> ${x}</label>`).join('')}
-const TERMS=[['HBM','זיכרון מחשב מהיר במיוחד, צמוד לשבב בינה מלאכותית.'],['צוואר בקבוק','הנקודה הצרה שעוצרת את כולם, כמו מעלית אחת לבניין שלם.'],['מחסור פעיל','חסר עכשיו, לא רק בעתיד.'],['סיכון עתידי','היום יש מספיק, אבל בהמשך עלול לחסור.'],['מדד לחץ','ציון מ־0 עד 100 לכמה חסר או כמה גדול הסיכון. זו הערכה, לא מדידה מדויקת.'],['ציון לחץ','ציון מ־0 עד 100 לכמה חסר או כמה גדול הסיכון. זו הערכה, לא מדידה מדויקת.'],['חשופה','עד כמה חברה מושפעת מדבר מסוים, לטוב או לרע.'],['חשיפה','עד כמה חברה מושפעת מדבר מסוים, לטוב או לרע.'],['תמחור','כמה המחיר כבר כולל את הסיפור הטוב או הרע.'],['כבר במחיר','המשקיעים כבר שילמו על החדשה הטובה, אז היא פחות מפתיעה.'],['מכפיל רווח','כמה משלמים על כל שקל רווח שנתי של החברה. גבוה = יקר יותר ביחס לרווח.'],['מכפיל רווח עתידי','כמה משלמים על כל שקל רווח שהחברה צפויה להרוויח בעתיד.'],['EPS','רווח למניה אחת.'],['SEC','הרשות בארה״ב שמפקחת על חברות ציבוריות ומקבלת את הדוחות שלהן.'],['10-Q','דוח רבעוני של חברה בארה״ב.'],['20-F','דוח שנתי של חברה זרה שנסחרת בארה״ב.'],['6-K','דיווח שוטף של חברה זרה שנסחרת בארה״ב.'],['FY2027','שנת הכספים 2027 של החברה.'],['מגמה','כיוון המחיר לאורך זמן, לא קפיצה של יום אחד.'],['ממוצע 200 יום','המחיר הממוצע ב־200 ימי המסחר האחרונים.'],['פיזור','לא לשים את כל הכסף במקום אחד.'],['עצירת מסחר','הבורסה עוצרת קנייה ומכירה במניה לזמן מסוים. מציגים רק לפי מקור מאומת.'],['איסור מסחר','אסור לקנות או למכור את המניה. מציגים רק לפי מקור מאומת.'],['דיבידנד','כסף שהחברה או הקרן מחלקת למחזיקים.'],['קרן','סל של הרבה מניות שקונים ביחד.'],['מדד רחב','סל של הרבה חברות גדולות, להשוואה.'],['שווה בדיקה','כדאי להסתכל מקרוב. זו לא המלצת קנייה.'],['גירעון','צורכים יותר ממה שמייצרים.'],['עודף','מייצרים יותר ממה שצורכים.'],['זמן אספקה','כמה זמן מחכים מהזמנה עד שהמוצר מגיע.'],['רווחיות','כמה החברה באמת מרוויחה.'],['שולי רווח','כמה נשאר כרווח מכל שקל מכירות.'],['היצע','כמה יש למכירה.'],['ביקוש','כמה רוצים לקנות.']];
+const TERMS=[['HBM','זיכרון מחשב מהיר במיוחד, צמוד לשבב בינה מלאכותית.'],['צוואר בקבוק','הנקודה הצרה שעוצרת את כולם, כמו מעלית אחת לבניין שלם.'],['מחסור פעיל','חסר עכשיו, לא רק בעתיד.'],['סיכון עתידי','היום יש מספיק, אבל בהמשך עלול לחסור.'],['מדד לחץ','ציון מ־0 עד 100 לכמה חסר או כמה גדול הסיכון. זו הערכה, לא מדידה מדויקת.'],['ציון לחץ','ציון מ־0 עד 100 לכמה חסר או כמה גדול הסיכון. זו הערכה, לא מדידה מדויקת.'],['חשופה','עד כמה חברה מושפעת מדבר מסוים, לטוב או לרע.'],['חשיפה','עד כמה חברה מושפעת מדבר מסוים, לטוב או לרע.'],['תמחור','כמה המחיר כבר כולל את הסיפור הטוב או הרע.'],['כבר במחיר','המשקיעים כבר שילמו על החדשה הטובה, אז היא פחות מפתיעה.'],['מכפיל רווח','כמה משלמים על כל שקל רווח שנתי של החברה. גבוה = יקר יותר ביחס לרווח.'],['מכפיל רווח עתידי','כמה משלמים על כל שקל רווח שהחברה צפויה להרוויח בעתיד.'],['EPS','רווח למניה אחת.'],['SEC','הרשות בארה״ב שמפקחת על חברות ציבוריות ומקבלת את הדוחות שלהן.'],['10-Q','דוח רבעוני של חברה בארה״ב.'],['20-F','דוח שנתי של חברה זרה שנסחרת בארה״ב.'],['6-K','דיווח שוטף של חברה זרה שנסחרת בארה״ב.'],['FY2027','שנת הכספים 2027 של החברה.'],['מגמה','כיוון המחיר לאורך זמן, לא קפיצה של יום אחד.'],['ממוצע 200 יום','המחיר הממוצע ב־200 ימי המסחר האחרונים.'],['פיזור','לא לשים את כל הכסף במקום אחד.'],['עצירת מסחר','הבורסה עוצרת קנייה ומכירה במניה לזמן מסוים. מציגים רק לפי מקור מאומת.'],['איסור מסחר','אסור לקנות או למכור את המניה. מציגים רק לפי מקור מאומת.'],['דיבידנד','כסף שהחברה או הקרן מחלקת למחזיקים.'],['קרן','סל של הרבה מניות שקונים ביחד.'],['מדד רחב','סל של הרבה חברות גדולות, להשוואה.'],['שווה בדיקה','כדאי להסתכל מקרוב. זו לא המלצת קנייה.'],['גירעון','צורכים יותר ממה שמייצרים.'],['עודף','מייצרים יותר ממה שצורכים.'],['זמן אספקה','כמה זמן מחכים מהזמנה עד שהמוצר מגיע.'],['רווחיות','כמה החברה באמת מרוויחה.'],['שולי רווח','כמה נשאר כרווח מכל שקל מכירות.'],['היצע','כמה יש למכירה.'],['ביקוש','כמה רוצים לקנות.'],['תחזית החברה','מה החברה עצמה אמרה שהיא מצפה למכור או להרוויח. זה המבחן בדוח הבא.'],['תאריך מאושר','החברה עצמה פרסמה את יום הדיווח.'],['תאריך משוער','לוח דיווחים מעריך לפי מועד קודם; החברה טרם הכריזה והיום יכול לזוז.'],['תרחיש','אם יקרה כך, הנתון יאשר; אם יקרה אחרת, הנתון יפריך. לא תחזית מחיר.']];
 function allTerms(){const seen=new Map();const norm=x=>x.replace(/\s*\([^)]*\)/g,'').trim().toLowerCase();
  for(const [t,e] of TERMS)if(!seen.has(norm(t)))seen.set(norm(t),[t,e]);
  const ok=c=>/מכפיל|רווח|תזרים|היצע|ביקוש|מלאי|מחיר|תמחור|שולי|הכנסות|אשראי|תשואה|מדד|ריכוזיות|הוצאות הון/.test(c.termHe);(B?.markets||[]).forEach(m=>(m.snapshot.concepts||[]).forEach(c=>{if(ok(c)&&!seen.has(norm(c.termHe)))seen.set(norm(c.termHe),[c.termHe,c.explainHe])}));
