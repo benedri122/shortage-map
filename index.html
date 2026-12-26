@@ -591,7 +591,7 @@ details.more-home .legend{border-color:var(--border);background:transparent}
   <div class="rail" id="stocksRail"></div>
  </details>
 
- <h2>אירועים גדולים למעקב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים חשובים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>תאריך משוער</b> = לוח דיווחים, החברה טרם הכריזה והוא יכול לזוז. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בכך, לפי הנתונים, ומה יאשר זאת או יפריך זאת. לא דעה ולא תחזית מחיר.</p>
+ <h2>אירועים גדולים למעקב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים חשובים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>החברה עוד לא הודיעה מתי</b> = אין תאריך רשמי. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בכך, לפי הנתונים, ומה יאשר זאת או יפריך זאת. לא דעה ולא תחזית מחיר.</p>
  <div class="feed-filters"><button id="bigMine">לפי ההעדפות שלי</button><button id="bigAll">כל האירועים הגדולים</button></div>
  <div class="rail" id="bigEventsRail"></div>
  <div class="card home-list" id="upcomingHome" hidden></div>
@@ -655,17 +655,16 @@ details.more-home .legend{border-color:var(--border);background:transparent}
 <div class="card chart-card" id="shortageChart"></div>
 <h2>כל מחסור: למה חומרתו משתנה?</h2>
 <input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>אירועים גדולים: דיווחים, מועדים ותרחישים מהנתונים</h2>
-<p class="small">האירועים התואמים את ההעדפות שבחרת מוצגים ראשונים, ולאחריהם כל האירועים. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. תאריך משוער = התאריך מוערך לפי לוח הדיווחים ולפי המועד הקודם; החברה טרם הכריזה עליו. טרם הוכרז = אין תאריך מאומת, ולא ממציאים תאריך. התרחישים מנוסחים כ"אם... אז..." לפי מספרים שפורסמו בפועל, לא כדעה ולא כהמלצה.</p>
+<p class="small">האירועים התואמים את ההעדפות שבחרת מוצגים ראשונים, ולאחריהם כל האירועים. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. החברה עוד לא הודיעה מתי = אין תאריך רשמי, ולא ממציאים תאריך. התרחישים מנוסחים כ"אם... אז..." לפי מספרים שפורסמו בפועל, לא כדעה ולא כהמלצה.</p>
 <div id="bigEventsBox"></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
-<button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
+<button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button><button id="aiBubble">עוזר AI</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
 <h2>בדיקת טענה</h2>
 <p class="small">כתוב משפט אחד. נבדוק אותו רק מול מקורות שכבר נמצאים באפליקציה, עם קישור ותאריך. אם חסרה ראיה ישירה, נכתוב בדיוק מה חסר ולא ננחש.</p>
 <div class="card"><label for="claimInput"><b>הטענה לבדיקה</b></label>
 <textarea id="claimInput" rows="3" placeholder="למשל: מיקרון סגרה מראש את כל נפח ה־HBM שלה ל־2027"></textarea>
 <p><button id="claimCheckBtn" type="button">בדוק טענה</button></p>
 <div id="claimOut" role="status"></div></div></section></main>
-<button class="ai-bubble" id="aiBubble" aria-label="פתח עוזר AI">עוזר AI</button>
 <div class="ai-panel" id="aiPanel" hidden><h2>עוזר AI</h2><p class="small">שאל בשפה פשוטה. התשובות מבוססות רק על הנתונים שבאפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div><button class="chip" id="aiClose">סגור</button></div>
 <nav>
 <button data-p="home" class="on" style="--tab:#c47b3a"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>בית</button>
@@ -751,8 +750,8 @@ function todayText(t){const s=t.snapshot;
 function statusLabel(t){const s=t.snapshot;
  if(s.status==='small_gap')return 'פער קטן';
  if(isActive(t)&&s.pressure<45)return (s.status==='bottleneck'?'צוואר בקבוק פעיל היום':'מחסור פעיל היום')+', הלחץ נחלש';
- return{active_shortage:'מחסור פעיל היום',bottleneck:'צוואר בקבוק פעיל היום',future_risk:'סיכון למחסור בהמשך',small_gap:'פער קטן'}[s.status]||'מצב לא ידוע'}
-function isActive(t){return ['active_shortage','bottleneck','small_gap'].includes(t.snapshot.status)}
+ return{active_shortage:'מחסור פעיל היום',bottleneck:'צוואר בקבוק פעיל היום',future_risk:'סיכון למחסור בהמשך',small_gap:'פער קטן',limited_supply:'אספקה מוגבלת'}[s.status]||'מצב לא ידוע'}
+function isActive(t){return ['active_shortage','bottleneck','small_gap','limited_supply'].includes(t.snapshot.status)}
 function forecastText(t){const s=t.snapshot;
  // Specific time/condition from the recorded sources, not a generic horizon phrase.
  const pick=arr=>arr.flatMap(x=>String(x).split(/(?<=[.!?])\s+/)).map(x=>x.trim())
@@ -1186,7 +1185,8 @@ function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
 
 /* v36 big events: official reports, verified/estimated dates, data scenarios */
 let BIG=[],BIG_P=null,BIG_MODE='mine';
-const BIG_STATUS={confirmed:['תאריך שאישרה החברה','green'],estimated:['תאריך משוער, החברה טרם הכריזה','yellow'],not_announced:['טרם הוכרז תאריך','yellow']};
+const BIG_STATUS={confirmed:['תאריך שאישרה החברה','green'],not_announced:['החברה עוד לא הודיעה מתי','yellow']};
+function bigStatus(e){return e.ticker==='FED'?['תאריך רשמי','green']:(BIG_STATUS[e.dateStatus]||BIG_STATUS.not_announced)}
 function bigDateLabel(e){if(!e.dateIso)return 'אין עדיין תאריך מאומת';const[y,m,d]=e.dateIso.split('-');return d+'.'+m+'.'+y}
 function bigDays(e){if(!e.dateIso)return '';const n=Math.round((new Date(e.dateIso+'T12:00:00')-new Date(new Date().toDateString()))/864e5);
  return n<0?'עבר לפני '+Math.abs(n)+' ימים':n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים'}
@@ -1194,8 +1194,8 @@ function bigMatch(e){const p=prefs();if(!p.done)return true;
  const dt=new Set((DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).flatMap(d=>d.tickers.map(x=>x.ticker)));
  return p.tickers.includes(e.ticker)||dt.has(e.ticker)||(e.domains||[]).some(s=>(p.domains||[]).includes(s))
   ||(e.topics||[]).some(s=>p.topics.includes(s))||e.ticker==='FED'}
-function bigOk(e){return e&&e.nameHe&&e.kindHe&&e.whyHe&&e.guidanceHe&&e.sourceUrl&&e.sourceDateLabel&&e.confirmHe?.length&&e.refuteHe?.length}
-function bigCard(e,i){const[st,cls]=BIG_STATUS[e.dateStatus]||BIG_STATUS.estimated;const layout=['','layout-side','layout-big','layout-strip'][i%4];
+function bigOk(e){return e&&e.nameHe&&e.kindHe&&e.whyHe&&e.guidanceHe&&e.confirmHe?.length&&e.refuteHe?.length}
+function bigCard(e,i){const[st,cls]=bigStatus(e);const layout=['','layout-side','layout-big','layout-strip'][i%4];
  return `<article class="rail-card ${layout}" style="text-align:right;cursor:default">
  <span class="rail-art">${artSvg((e.topics||[])[0]||(e.domains||[])[0],e.ticker)}<span class="art-label">${esc(e.kindHe)} · ${esc(bigDateLabel(e))}${bigDays(e)?' · '+esc(bigDays(e)):''}</span></span>
  <span class="rail-body"><h3>${esc(stockLabel(e.ticker,e.nameHe))}</h3>
@@ -1276,7 +1276,7 @@ function renderFeed(){
  if(mode==='mine')items=items.filter(x=>prefMatchEvent({affectedTopics:x.topic?[x.topic.slug]:[],tickers:x.tickers}));
  items=items.slice(0,15);
  const el=$('#feedList');if(!el)return;el.classList.toggle('swipe',swipe);
- el.innerHTML=items.length?items.map((x,i)=>{const [icon,bg]=feedArt(x.topic?.slug);const tk=(mode==='watch'?x.tickers.find(t=>watched.has(t)):null)||x.tickers[0];const q=tk?quoteFor(tk):null;
+ const _d=new Date();_d.setHours(0,0,0,0);const _hasToday=items.some(x=>x.dateValue>=_d.getTime());el.innerHTML=(_hasToday?'':'<div class="card"><p>אין היום עדכון רשמי.</p></div>')+(items.length?items.map((x,i)=>{const [icon,bg]=feedArt(x.topic?.slug);const tk=(mode==='watch'?x.tickers.find(t=>watched.has(t)):null)||x.tickers[0];const q=tk?quoteFor(tk):null;
   return `${i===0&&x.fallback?'<div class="card"><p>אין ידיעות מהשבוע האחרון. מוצגות 3 הידיעות האחרונות שנבדקו, עם תאריכיהן.</p></div>':''}<button class="feed-card" data-feed-story="${esc(tk||'')}" data-feed-topic="${esc(x.topic?.slug||'')}" aria-label="${esc(x.title)}, פתח סיפור">
   <span class="feed-art" style="background:${bg}">${artSvg(x.topic?.slug,x.topic?.nameHe||x.title)}<span class="feed-badge">${x.importance>=5?'🔥 ':''}${esc(x.levelLabel)}${x.topic?' · '+esc(x.topic.nameHe):''}${prefMatchEvent({affectedTopics:x.topic?[x.topic.slug]:[],tickers:x.tickers})?' · מהבחירות שלך':''}</span><span class="feed-icon">${x.topic?esc(statusLabel(x.topic)):'עדכון עולם'}</span></span>
   <span class="feed-body" style="display:block">${tk?`<p class="plain-line"><b>${esc(plainStockLine(tk,q?.changePercent))}</b></p>`:''}<h3>${esc(x.title)}</h3>${x.originalTitle?`<p class="small" dir="ltr" style="text-align:left;color:#9fb4c7">${esc(x.originalTitle)}</p>`:''}<p>${esc(trunc(plainText(x.what),220))}</p>
@@ -1287,7 +1287,7 @@ function renderFeed(){
   ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(stockLabel(t))).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:''}
   <p class="small" style="color:#b9cbdc">${esc(x.levelLabel)} · מקור: ${esc(x.source)} · פורסם ${esc(x.date)}${x.hasTime?' (שעון ישראל)':''} · שווה בדיקה, לא המלצת קנייה</p>
   <span class="feed-cta">פתח את כל הסיפור ${tk?'של '+esc(stockLabel(tk)):''} ←</span></span></button>`}).join('')
- :'<div class="card"><p>'+(mode==='mine'?'אין כרגע ידיעות חדשות התואמות את ההעדפות שלך. נסה לבחור "הכול" או לשנות את ההעדפות בעמוד הבית.':'אין ידיעות עם מקור, קישור ותאריך כרגע. לא מציגים כותרת בלי תוכן.')+'</p></div>';
+ :'<div class="card"><p>'+(mode==='mine'?'אין כרגע ידיעות חדשות התואמות את ההעדפות שלך. נסה לבחור "הכול" או לשנות את ההעדפות בעמוד הבית.':'אין ידיעות עם מקור, קישור ותאריך כרגע. לא מציגים כותרת בלי תוכן.')+'</p></div>');
  $$('#feedList [data-feed-story]').forEach(b=>b.onclick=()=>{if(b.dataset.feedStory)openStory(b.dataset.feedStory);else if(b.dataset.feedTopic)openTopic(b.dataset.feedTopic)});
 }
 function sparkSvg(q){const h=(q?.spark||[]).filter(x=>typeof x==='number');if(h.length<2)return '<p class="small">אין במאגר גרף מחיר מאומת.</p>';
@@ -1822,7 +1822,7 @@ function renderGuide(){const steps=[['השוק הרחב','תחילה משווי�
 ['בדיקה לאורך זמן','קובעים מראש מה ייחשב הצלחה, בודקים זאת מול מה שקרה בפועל, ולא משנים את הרישום בדיעבד.']];
  $('#guideBox').innerHTML=steps.map((s,i)=>`<details><summary>${i+1}. ${s[0]}</summary><p class="small">${s[1]}</p></details>`).join('')+
  '<h3>לפני קבלת החלטה — רשימת בדיקה</h3>'+['השוויתי למדד הרחב','אני יודע איך החברה מרוויחה','יש ראיה ממקור, לא כותרת בלבד','בדקתי אם הדבר כבר מגולם במחיר','חיפשתי ראיות נגדיות','המגמה חיובית','ההשקעה מפוזרת ואינה מסכנת את כל הכסף'].map(x=>`<label class="small" style="display:block"><input type="checkbox" style="width:auto"> ${x}</label>`).join('')}
-const TERMS=[['HBM','זיכרון מחשב מהיר במיוחד, צמוד לשבב בינה מלאכותית.'],['צוואר בקבוק','הנקודה הצרה שמעכבת את כולם, כמו מעלית אחת לבניין שלם.'],['מחסור פעיל','חסר עכשיו, לא רק בעתיד.'],['סיכון עתידי','היום יש מספיק, אבל בהמשך עלול לחסור.'],['מדד לחץ','ציון מ־0 עד 100 המבטא את חומרת המחסור או את גודל הסיכון. זו הערכה, לא מדידה מדויקת.'],['ציון לחץ','ציון מ־0 עד 100 המבטא את חומרת המחסור או את גודל הסיכון. זו הערכה, לא מדידה מדויקת.'],['חשופה','מידת ההשפעה של דבר מסוים על חברה, לטוב או לרע.'],['חשיפה','מידת ההשפעה של דבר מסוים על חברה, לטוב או לרע.'],['תמחור','המידה שבה המחיר כבר מגלם את החדשות הטובות או הרעות.'],['כבר במחיר','המשקיעים כבר שילמו על החדשות הטובות, ולכן הן מפתיעות פחות.'],['מכפיל רווח','כמה משלמים תמורת כל שקל של רווח שנתי בחברה. מכפיל גבוה פירושו מחיר יקר יותר ביחס לרווח.'],['מכפיל רווח עתידי','כמה משלמים תמורת כל שקל של רווח שהחברה צפויה להרוויח בעתיד.'],['EPS','רווח למניה אחת.'],['SEC','הרשות בארה״ב המפקחת על חברות ציבוריות ומקבלת את דוחותיהן.'],['10-Q','דוח רבעוני של חברה בארה״ב.'],['20-F','דוח שנתי של חברה זרה שנסחרת בארה״ב.'],['6-K','דיווח שוטף של חברה זרה שנסחרת בארה״ב.'],['FY2027','שנת הכספים 2027 של החברה.'],['מגמה','כיוון המחיר לאורך זמן, לא קפיצה של יום אחד.'],['ממוצע 200 יום','המחיר הממוצע ב־200 ימי המסחר האחרונים.'],['פיזור','לא לשים את כל הכסף במקום אחד.'],['עצירת מסחר','הבורסה מפסיקה לזמן מסוים את הקנייה והמכירה במניה. מציגים זאת רק לפי מקור מאומת.'],['איסור מסחר','אסור לקנות או למכור את המניה. מציגים זאת רק לפי מקור מאומת.'],['דיבידנד','כסף שהחברה או הקרן מחלקת למחזיקים.'],['קרן','סל של מניות רבות שקונים יחד.'],['מדד רחב','סל של חברות גדולות רבות, המשמש להשוואה.'],['שווה בדיקה','כדאי לבחון מקרוב. אין זו המלצת קנייה.'],['גירעון','צורכים יותר ממה שמייצרים.'],['עודף','מייצרים יותר ממה שצורכים.'],['זמן אספקה','משך הזמן מההזמנה עד להגעת המוצר.'],['רווחיות','כמה החברה באמת מרוויחה.'],['שולי רווח','כמה נשאר כרווח מכל שקל של מכירות.'],['היצע','כמה יש למכירה.'],['ביקוש','כמה רוצים לקנות.'],['תחזית החברה','מה שהחברה עצמה אמרה שהיא מצפה למכור או להרוויח. זהו המבחן בדוח הבא.'],['תאריך מאושר','החברה עצמה פרסמה את יום הדיווח.'],['תאריך משוער','התאריך מוערך לפי לוח הדיווחים ולפי המועד הקודם; החברה טרם הכריזה עליו, והוא עשוי להשתנות.'],['תרחיש','אם יקרה כך, הנתונים יאשרו; אם יקרה אחרת, הנתונים יפריכו. אין זו תחזית מחיר.']];
+const TERMS=[['HBM','זיכרון מחשב מהיר במיוחד, צמוד לשבב בינה מלאכותית.'],['צוואר בקבוק','הנקודה הצרה שמעכבת את כולם, כמו מעלית אחת לבניין שלם.'],['מחסור פעיל','חסר עכשיו, לא רק בעתיד.'],['סיכון עתידי','היום יש מספיק, אבל בהמשך עלול לחסור.'],['מדד לחץ','ציון מ־0 עד 100 המבטא את חומרת המחסור או את גודל הסיכון. זו הערכה, לא מדידה מדויקת.'],['ציון לחץ','ציון מ־0 עד 100 המבטא את חומרת המחסור או את גודל הסיכון. זו הערכה, לא מדידה מדויקת.'],['חשופה','מידת ההשפעה של דבר מסוים על חברה, לטוב או לרע.'],['חשיפה','מידת ההשפעה של דבר מסוים על חברה, לטוב או לרע.'],['תמחור','המידה שבה המחיר כבר מגלם את החדשות הטובות או הרעות.'],['כבר במחיר','המשקיעים כבר שילמו על החדשות הטובות, ולכן הן מפתיעות פחות.'],['מכפיל רווח','כמה משלמים תמורת כל שקל של רווח שנתי בחברה. מכפיל גבוה פירושו מחיר יקר יותר ביחס לרווח.'],['מכפיל רווח עתידי','כמה משלמים תמורת כל שקל של רווח שהחברה צפויה להרוויח בעתיד.'],['EPS','רווח למניה אחת.'],['SEC','הרשות בארה״ב המפקחת על חברות ציבוריות ומקבלת את דוחותיהן.'],['10-Q','דוח רבעוני של חברה בארה״ב.'],['20-F','דוח שנתי של חברה זרה שנסחרת בארה״ב.'],['6-K','דיווח שוטף של חברה זרה שנסחרת בארה״ב.'],['FY2027','שנת הכספים 2027 של החברה.'],['מגמה','כיוון המחיר לאורך זמן, לא קפיצה של יום אחד.'],['ממוצע 200 יום','המחיר הממוצע ב־200 ימי המסחר האחרונים.'],['פיזור','לא לשים את כל הכסף במקום אחד.'],['עצירת מסחר','הבורסה מפסיקה לזמן מסוים את הקנייה והמכירה במניה. מציגים זאת רק לפי מקור מאומת.'],['איסור מסחר','אסור לקנות או למכור את המניה. מציגים זאת רק לפי מקור מאומת.'],['דיבידנד','כסף שהחברה או הקרן מחלקת למחזיקים.'],['קרן','סל של מניות רבות שקונים יחד.'],['מדד רחב','סל של חברות גדולות רבות, המשמש להשוואה.'],['שווה בדיקה','כדאי לבחון מקרוב. אין זו המלצת קנייה.'],['גירעון','צורכים יותר ממה שמייצרים.'],['עודף','מייצרים יותר ממה שצורכים.'],['זמן אספקה','משך הזמן מההזמנה עד להגעת המוצר.'],['רווחיות','כמה החברה באמת מרוויחה.'],['שולי רווח','כמה נשאר כרווח מכל שקל של מכירות.'],['היצע','כמה יש למכירה.'],['ביקוש','כמה רוצים לקנות.'],['תחזית החברה','מה שהחברה עצמה אמרה שהיא מצפה למכור או להרוויח. זהו המבחן בדוח הבא.'],['תאריך מאושר','החברה עצמה פרסמה את יום הדיווח.'],['החברה עוד לא הודיעה מתי','אין תאריך רשמי לדיווח.'],['תרחיש','אם יקרה כך, הנתונים יאשרו; אם יקרה אחרת, הנתונים יפריכו. אין זו תחזית מחיר.']];
 function allTerms(){const seen=new Map();const norm=x=>x.replace(/\s*\([^)]*\)/g,'').trim().toLowerCase();
  for(const [t,e] of TERMS)if(!seen.has(norm(t)))seen.set(norm(t),[t,e]);
  const ok=c=>/מכפיל|רווח|תזרים|היצע|ביקוש|מלאי|מחיר|תמחור|שולי|הכנסות|אשראי|תשואה|מדד|ריכוזיות|הוצאות הון/.test(c.termHe);(B?.markets||[]).forEach(m=>(m.snapshot.concepts||[]).forEach(c=>{if(ok(c)&&!seen.has(norm(c.termHe)))seen.set(norm(c.termHe),[c.termHe,c.explainHe])}));
