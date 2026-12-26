@@ -249,8 +249,7 @@ def normalize(board: dict) -> dict:
             if _reported_boilerplate(e.get("whatChangedHe")) or not _txt_ok(e.get("whatChangedHe")):
                 e["whatChangedHe"] = f"דווח במקור: {e.get('titleHe') or ''}. הטענה טרם נבדקה מול תוכן המקור."
             if not _txt_ok(e.get("whyImportantHe")) or _reported_boilerplate(e.get("whyImportantHe")):
-                topics = ", ".join(e.get("affectedTopics") or []) or "הנושא במעקב"
-                e["whyImportantHe"] = f"קשור ל{topics}. מוצג כדיווח בלבד ולא משפיע על הציון עד בדיקה."
+                e["whyImportantHe"] = "הידיעה קשורה לנושא שבמעקב. היא מוצגת כדיווח בלבד ואינה משפיעה על הציון עד שתיבדק."
             elif "לא משפיע על הציון" not in str(e.get("whyImportantHe")):
                 e["whyImportantHe"] = str(e["whyImportantHe"]).rstrip() + " לא משפיע על הציון עד בדיקה."
     # דירוג חשיבות נגזר מרמת הבדיקה, לא מומצא: נבדק+משפיע על ציון=5,

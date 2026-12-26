@@ -47,7 +47,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))  # עותק זהה ל־market-engine/board_validation.py
 from board_validation import enforce, BoardValidationError, fmt_il_datetime, parse_any_datetime  # שער אכיפה יומי
-from build_symbols import update_symbols  # רשימת כל הסימולים הרשמית (Nasdaq Trader)
+from build_symbols import update_symbols
+from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -892,8 +893,9 @@ def main():
     board["refreshFailures"] = failures
     try:
         board = enforce(board, previous)  # נכשל בקול: לא כותב board מפר
-    except BoardValidationError as ex:
-        print("BOARD VALIDATION FAILED - board.json untouched:\n" + "\n".join(ex.errors), file=sys.stderr)
+        hebrew_enforce_new(board, previous)  # שער עברית: שום עברית חדשה שבורה/מומצאת
+    except (BoardValidationError, HebrewValidationError) as ex:
+        print("VALIDATION FAILED - board.json untouched:\n" + "\n".join(ex.errors), file=sys.stderr)
         return 2
     BOARD.write_text(json.dumps(board, ensure_ascii=False), encoding="utf-8")
     # Full listed-symbol directory (official Nasdaq Trader, free). Failure
