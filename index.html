@@ -658,7 +658,13 @@ details.more-home .legend{border-color:var(--border);background:transparent}
 <p class="small">האירועים התואמים את ההעדפות שבחרת מוצגים ראשונים, ולאחריהם כל האירועים. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. תאריך משוער = התאריך מוערך לפי לוח הדיווחים ולפי המועד הקודם; החברה טרם הכריזה עליו. טרם הוכרז = אין תאריך מאומת, ולא ממציאים תאריך. התרחישים מנוסחים כ"אם... אז..." לפי מספרים שפורסמו בפועל, לא כדעה ולא כהמלצה.</p>
 <div id="bigEventsBox"></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
-<button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button></div><div class="card small" id="aboutBox2"></div></section></main>
+<button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
+<h2>בדיקת טענה</h2>
+<p class="small">כתוב משפט אחד. נבדוק אותו רק מול מקורות שכבר נמצאים באפליקציה, עם קישור ותאריך. אם חסרה ראיה ישירה, נכתוב בדיוק מה חסר ולא ננחש.</p>
+<div class="card"><label for="claimInput"><b>הטענה לבדיקה</b></label>
+<textarea id="claimInput" rows="3" placeholder="למשל: מיקרון סגרה מראש את כל נפח ה־HBM שלה ל־2027"></textarea>
+<p><button id="claimCheckBtn" type="button">בדוק טענה</button></p>
+<div id="claimOut" role="status"></div></div></section></main>
 <button class="ai-bubble" id="aiBubble" aria-label="פתח עוזר AI">עוזר AI</button>
 <div class="ai-panel" id="aiPanel" hidden><h2>עוזר AI</h2><p class="small">שאל בשפה פשוטה. התשובות מבוססות רק על הנתונים שבאפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div><button class="chip" id="aiClose">סגור</button></div>
 <nav>
@@ -1853,11 +1859,128 @@ function answer(q){
  if(hit)return (hit.snapshot.headlineHe||'')+'\n'+(hit.snapshot.whyNowHe||'');
  return 'אני עונה על סמך הנתונים שבאפליקציה. נסה לשאול: "אילו חברות חזקות ומובילות?" או "מה המחסור החזק ביותר?"';
 }
+
+/* בדיקת טענה: ההכרעה תמיד לפי הפירוש שמוצג למשתמש.
+   שלילה חיצונית ("לא נכון ש...") ושלילה פנימית ("מיקרון לא סגרה")
+   מתבטלות זו עם זו, ולכן שלילה כפולה נקראת כטענה חיובית. */
+function parseClaim(raw){
+ let text=String(raw||'').trim().replace(/\s+/g,' ').replace(/[.\s]+$/,'');
+ let outer=false;
+ const om=text.match(/^(?:לא נכון|אין זה נכון|זה לא נכון)\s+ש(.+)$/);
+ if(om){outer=true;text=om[1].trim()}
+ let inner=false,positiveText=text;
+ const im=text.match(/^(.*?)(\s)לא\s+(?!(?:רק|בהכרח)\s)(.+)$/);
+ if(im){inner=true;positiveText=(im[1]+im[2]+im[3]).trim()}
+ const positive=outer===inner;
+ const interpreted=positive?positiveText:(inner?text:String(raw||'').trim().replace(/[.\s]+$/,''));
+ return{raw:String(raw||'').trim(),interpreted,positive,outer,inner};
+}
+const CLAIM_STOP=new Set(['את','של','על','אל','עם','כי','גם','כבר','היא','הוא','זה','זו','יש','אין','לא','כל','מראש','שלה','שלו','לשנת','שנת','בשנת','כרגע','היום','עולמי','העולמי','בטוח']);
+const CLAIM_SYN={סגרה:'מכר',מכרה:'מכר',נמכרה:'מכר',נמכר:'מכר',סוכמו:'מכר',סוכם:'מכר',שריינה:'מכר',שוריינה:'מכר',נפח:'',תפוקת:'',תפוקה:'',הזיכרון:'זיכרון',המהיר:'מהיר',ההיצע:'היצע',הביקוש:'ביקוש'};
+function claimTokens(s){
+ return [...new Set(String(s||'').toLowerCase().replace(/[־\-–—]/g,' ').replace(/[^a-z0-9\u0590-\u05ff% ]/g,' ')
+  .split(/\s+/).map(w=>CLAIM_SYN[w]!==undefined?CLAIM_SYN[w]:w)
+  .filter(w=>w&&!CLAIM_STOP.has(w)))];
+}
+function claimEvidencePool(){
+ const pool=[];
+ for(const t of B?.topics||[]){const s=t.snapshot||{};
+  for(const e of s.evidenceHe||[])pool.push({claimHe:e.claimHe,sourceTitle:e.sourceTitle,sourceUrl:e.sourceUrl,dateLabel:e.dateLabel,topic:t});
+  for(const e of s.sources||[])if(e.claimHe)pool.push({claimHe:e.claimHe,sourceTitle:e.title,sourceUrl:e.url,dateLabel:e.dateLabel,topic:t});}
+ for(const e of B?.exposures||[])if(e.effectHe&&e.sourceUrl)
+  pool.push({claimHe:e.effectHe,sourceTitle:e.sourceTitle,sourceUrl:e.sourceUrl,dateLabel:e.sourceDateLabel,topic:null});
+ const seen=new Set();return pool.filter(e=>{const k=(e.sourceUrl||'')+'|'+e.claimHe;if(seen.has(k))return false;seen.add(k);return true});
+}
+function micronHbmEvidence(){
+ return claimEvidencePool().find(e=>/מיקרון/.test(e.claimHe)&&/HBM/.test(e.claimHe)&&/2027/.test(e.claimHe)
+  &&/מצגת מיקרון/.test(e.sourceTitle||''))||null;
+}
+function checkClaimPart(part){
+ const parsed=parseClaim(part),text=parsed.interpreted;
+ const base={part,interpreted:text,positive:parsed.positive,evidence:null,known:''};
+ if(/בטוח\s+(?:תעלה|יעלה|תירד|ירד)|המניה\s+בטוח/.test(part))
+  return{...base,status:'תחזית שאי אפשר להכריע',
+   why:'זה ניבוי על מחיר עתידי. מקור על מחסור או על מכירות אינו מוכיח מה יקרה למחיר המניה.'};
+ const isHbm=/HBM/i.test(part),year=(part.match(/20\d{2}/)||[])[0]||'';
+ const company=/סמסונג|Samsung/i.test(part)?'סמסונג':/SK\s*hynix|הייניקס/i.test(part)?'SK hynix':/מיקרון|Micron/i.test(part)?'מיקרון':'';
+ if(isHbm&&/מכר|סגר|נמכר|סוכם|שריין|היצע/.test(part)){
+  const ev=micronHbmEvidence();
+  if(company&&company!=='מיקרון')
+   return{...base,status:'אין מספיק ראיה',evidence:ev,
+    why:`זיהינו ${company}, HBM${year?', שנת '+year:''}. הראיה הישירה שבידינו מתייחסת למיקרון בלבד, לא על ${company}. חסר מקור ישיר על ${company} עצמה.`};
+  if(year&&year!=='2027')
+   return{...base,status:'אין מספיק ראיה',evidence:ev,
+    why:`זיהינו מיקרון, HBM, שנת ${year}. הראיה הישירה שבידינו מדברת על 2027 בלבד. חסר מקור ישיר על ${year}.`};
+  if(!company||/היצע העולמי|כל ההיצע|כל העולם/.test(part))
+   return{...base,status:'אין מספיק ראיה',evidence:ev,
+    why:'הטענה מדברת על כל ההיצע העולמי. הראיה הישירה שבידינו היא על מיקרון בלבד, ולכן היא אינה מוכיחה מה קרה אצל כל הספקים.'};
+  if(ev)return{...base,evidence:ev,
+   status:parsed.positive?'נתמך':'יש ראיה שסותרת',
+   why:parsed.positive
+    ?'המקור של מיקרון אומר שהיא כבר מכרה את כל הזיכרון המהיר (HBM) שלה ל־2027.'
+    :'הטענה אומרת שמיקרון לא סגרה מראש את כל נפח ה־HBM שלה ל־2027, אבל המקור של מיקרון אומר שהיא כבר מכרה את כולו ל־2027.'};
+ }
+ const copper=(B?.topics||[]).find(t=>t.slug==='copper');
+ if(copper&&/נחושת/.test(part)&&/מחסור/.test(part)&&/כרגע|היום|עכשיו/.test(part)
+    &&copper.snapshot.status==='future_risk'){
+  const ev=claimEvidencePool().find(e=>e.topic===copper)||null;
+  return{...base,status:'אין מספיק ראיה',evidence:ev,known:'סיכון בהמשך',
+   why:'לפי המקורות שבידינו, נחושת מסומנת כסיכון בהמשך, לא כמחסור פעיל היום. חסרה ראיה ישירה למחסור עולמי בנחושת מזוקקת כרגע.'};
+ }
+ const toks=claimTokens(text);
+ let best=null;
+ for(const ev of claimEvidencePool()){
+  const et=new Set(claimTokens(ev.claimHe));
+  if(year&&!ev.claimHe.includes(year))continue;
+  const hit=toks.filter(w=>et.has(w)).length;
+  const score=toks.length?hit/toks.length:0;
+  if(!best||score>best.score)best={ev,score,hit};
+ }
+ if(best&&best.score>=0.6&&best.hit>=3){
+  const evNeg=/\sלא\s+(?:מכר|סגר|נמכר|יש|היה)/.test(' '+best.ev.claimHe+' ');
+  const agrees=parsed.positive!==evNeg;
+  return{...base,evidence:best.ev,status:agrees?'נתמך':'יש ראיה שסותרת',
+   why:agrees?'הראיה הישירה במקור תואמת את הטענה כפי שהבנו אותה.'
+             :'הראיה הישירה במקור אומרת את ההפך מהטענה כפי שהבנו אותה.'};
+ }
+ const covered=(B?.topics||[]).some(t=>text.includes(t.nameHe.split(' ')[0]))
+  ||Object.values(HE_NAME).some(n=>n.length>2&&text.includes(n));
+ return{...base,status:covered?'אין מספיק ראיה':'מחוץ למה שאנחנו עוקבים אחריו',
+  why:covered?'לא מצאנו מקור ישיר שאומר את זה. חסרה ראיה על החברה או על הנושא עצמם, עם מקור ותאריך.'
+             :'לא מצאנו מקור ישיר שאומר את זה, והנושא אינו בין הדברים שאנחנו עוקבים אחריהם. חסרה ראיה ישירה עם מקור ותאריך.'};
+}
+function checkClaim(raw){
+ const text=String(raw||'').trim();if(!text)return[];
+ const parts=text.split(/\s+ולכן\s+/);
+ if(parts.length>1)return parts.map(p=>checkClaimPart(p.trim()));
+ return[checkClaimPart(text)];
+}
+function claimCard(r){
+ const ev=r.evidence;
+ const evHtml=ev?`<p class="small"><b>הראיה הישירה:</b> ${esc(ev.claimHe)}</p>
+  <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(ev.sourceUrl||'#')}">${esc(ev.sourceTitle||'מקור')}</a>${ev.dateLabel?' · '+esc(String(ev.dateLabel).split('-').reverse().join('.')):' · תאריך פרסום לא אומת'}</p>`:'';
+ return `<div class="card claim-result"><p class="small"><b>המשפט שנבדק:</b> ${esc(r.part)}</p>
+  <p class="small"><b>כך הבנו את הטענה:</b> ${esc(r.interpreted)}</p>
+  <p class="claim-status">${esc(r.status)}</p><p>${esc(r.why)}</p>${evHtml}</div>`;
+}
+function runClaimCheck(){
+ const out=$('#claimOut'),text=($('#claimInput')?.value||'').trim();
+ if(!text){out.innerHTML='<p class="small">כתוב תחילה משפט אחד לבדיקה.</p>';return}
+ out.innerHTML=checkClaim(text).map(claimCard).join('');
+}
+function openClaims(text){
+ const panel=$('#aiPanel');if(panel)panel.hidden=true;
+ goPage('claimsPage');
+ const input=$('#claimInput');
+ if(input&&String(text||'').trim()){input.value=String(text).trim();runClaimCheck()}
+ else if(input)input.focus();
+}
 function buildChat(box,compact){
  box.innerHTML=`<div><button class="chip">אילו חברות חזקות עכשיו ומובילות בשוק?</button>
  <button class="chip">מה המחסור החזק ביותר?</button><button class="chip">איזה תחום חזק עכשיו?</button>
  <button class="chip">מה זה צוואר בקבוק?</button></div><div class="msgs"></div>
  <form><input placeholder="כתוב שאלה קצרה…" autocomplete="off"><p><button type="submit">שאל</button>
+ <button type="button" class="chip claim-open">בדוק טענה</button>
  ${compact?'':'<button type="button" class="chip clear">שיחה חדשה</button>'}</p></form>`;
  const msgs=box.querySelector('.msgs');
  const add=(cls,text)=>{const d=document.createElement('div');d.className='msg '+cls;d.textContent=text;msgs.appendChild(d)};
@@ -1866,7 +1989,8 @@ function buildChat(box,compact){
  const ask=q=>{if(!q)return;add('me',q);const a=answer(q);add('bot',a);
   if(!compact){const h=store('chat')||[];h.push(['me',q],['bot',a]);store('chat',h.slice(-40))}};
  box.querySelector('form').onsubmit=e=>{e.preventDefault();const i=box.querySelector('input');ask(i.value.trim());i.value=''};
- box.querySelectorAll('.chip:not(.clear)').forEach(c=>c.onclick=()=>ask(c.textContent));
+ box.querySelectorAll('.chip:not(.clear):not(.claim-open)').forEach(c=>c.onclick=()=>ask(c.textContent));
+ const co=box.querySelector('.claim-open');if(co)co.onclick=()=>openClaims(box.querySelector('input')?.value||'');
  const clr=box.querySelector('.clear');if(clr)clr.onclick=()=>{store('chat',[]);msgs.innerHTML='';add('bot','שיחה חדשה. מה תרצה לדעת?')};
 }
 function goPage(id){$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.classList.add('on');
@@ -1879,6 +2003,7 @@ $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store('theme'
 if(store('theme')==='dark')document.body.classList.add('dark');
 function openAI(){$('#aiPanel').hidden=false;$('#chatBox input')?.focus()}
 $('#aiBubble').onclick=openAI;$('#aiClose').onclick=()=>{$('#aiPanel').hidden=true};
+const ccb=$('#claimCheckBtn');if(ccb)ccb.onclick=runClaimCheck;
 $$('[data-ask]').forEach(b=>b.onclick=()=>{openAI();const i=$('#chatBox input');if(i){i.value=b.dataset.ask;$('#chatBox form').requestSubmit()}});
 $('#addWatch').onclick=async()=>{const t=$('#addTicker').value.trim().toUpperCase(),msg=$('#addWatchMsg');
  if(!t){msg.textContent='כתוב סימול או שם חברה.';return}
@@ -1932,7 +2057,7 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
 (function(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('installDismissed'))return;const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);const inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua);const b=$('#installBanner');if(!b)return;b.hidden=false;$('#installSteps').innerHTML=ios?(inApp?'הקישור נפתח בתוך אפליקציה אחרת, ושם אי אפשר להתקין. <b>1.</b> לחץ ״העתק קישור״. <b>2.</b> פתח את <b>Safari</b> והדבק את הקישור. <b>3.</b> בספארי לחץ <b>שתף</b> (הריבוע עם החץ למעלה), גלול ולחץ <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.':'<b>1.</b> לחץ <b>שתף</b> (הריבוע עם החץ למעלה) בתחתית המסך. <b>2.</b> גלול למטה ולחץ <b>הוסף למסך הבית</b>. <b>3.</b> לחץ <b>הוסף</b>. יופיע סמל ״מחסורים״, והאפליקציה תיפתח במסך מלא.'):'לחץ על תפריט הדפדפן ובחר <b>התקנת אפליקציה</b> או <b>הוסף למסך הבית</b>.';$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('#copyMsg').textContent='הקישור הועתק. עכשיו פתח את Safari והדבק אותו.'}catch(e){$('#copyMsg').textContent=location.origin+location.pathname}};$('#installDismiss').onclick=()=>{localStorage.setItem('installDismissed','1');b.hidden=true};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=42').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=44').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 load();setInterval(load,30*60e3);
