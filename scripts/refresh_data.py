@@ -50,7 +50,7 @@ from board_validation import enforce, BoardValidationError, fmt_il_datetime, par
 from build_symbols import update_symbols
 from build_tase_symbols import update_tase_symbols
 from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
-from bot_team import run_bot_team  # קבוצת בוטים: איסוף רשמי, אימות, רלוונטיות, כפילויות, חוויית אתר
+from bot_team import run_bot_team  # קבוצת בוטים: איסוף רשמי, אימות, רלוונטיות, כפילויות, כותרות, חוויית אתר
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -280,7 +280,7 @@ OFFICIAL_FALLBACK = ("פורסמה הודעה רשמית חדשה על אנרג�
 
 def official_updates(board, now, fetch_fn=fetch):
     """קבוצת הבוטים: אוסף מהעולם -> מאמת מקור רשמי -> מסנן רלוונטיות ->
-    מונע כפילויות -> מפרסם -> בודק חוויית אתר. רק מקורות רשמיים רשומים,
+    מונע כפילויות -> מתקן כותרות -> מפרסם -> בודק חוויית אתר. רק מקורות רשמיים רשומים,
     תאריך מדויק מהמקור, "דווח, טרם נבדק", בלי השפעה על ציון."""
     # בבדיקות מוזרק fetch_fn; בייצור fetch_fn הוא fetch הרגיל, ואז הבוטים
     # משתמשים בשליפה המאובטחת שלהם (בדיקת הפניות לדומיין לא רשמי).

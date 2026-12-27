@@ -9,8 +9,12 @@
    עם כותרת בעברית שאומרת מה קרה ולמה זה חשוב. בלי ניחושים.
 4. DedupBot           — מונע כפילויות: קישור קנוני, מזהה מקור, כותרת
    מנורמלת ודמיון תוכן. אותו מידע לא נכנס פעמיים, גם ממקורות שונים.
-5. UxAuditBot         — בודק חוויית אתר ונתונים: פיד דל/ישן, כפילויות,
-   מקור חסר, תאריך חסר, טקסט אסור, גרסת מטמון. מדווח, לא משנה אתר.
+5. HeadlineBot        — מתקן כותרות חוזרות/גנריות: כותרת עברית ספציפית
+   ומגוונת, בנויה רק ממה שכתוב בכותרת המקורית (נושא, מקום, תקופה,
+   כיוון, אחוז). יצירתי בניסוח, לא בעובדות: לא ממציא דבר.
+6. UxAuditBot         — בודק חוויית אתר ונתונים: פיד דל/ישן, כפילויות,
+   כותרות חוזרות, מקור חסר, תאריך חסר, טקסט אסור, גרסת מטמון.
+   מדווח, לא משנה אתר.
 
 אין כאן AI ואין מפתחות: רץ ב־GitHub Actions החינמי כל שעה.
 פריט אוטומטי הוא תמיד "דווח, טרם נבדק" ואינו משפיע על ציון.
@@ -545,7 +549,300 @@ def dedupe_events(events):
 
 
 # ---------------------------------------------------------------------------
-# בוט 5: חוויית אתר — בודק ומדווח, לא משנה אתר ולא חוסם עדכון נתונים.
+# בוט 5: כותרות — מתקן כותרות חוזרות/גנריות. יצירתי בניסוח, לא בעובדות:
+# כל פרט בכותרת החדשה (נושא, מקום, תקופה, כיוון, אחוז) נלקח מהכותרת
+# המקורית של המקור הרשמי או מהמטא־נתונים (מקור, תאריך). אין פרט במקור =
+# אין פרט בכותרת. כותרת ידנית/נבדקת לא נוגעים בה.
+# ---------------------------------------------------------------------------
+_HEADLINE_SUBJECTS = [
+    ("natural gas storage", "מלאי הגז הטבעי במאגרים"),
+    ("working gas in storage", "מלאי הגז הטבעי במאגרים"),
+    ("liquefied natural gas exports", "יצוא הגז הנוזלי"),
+    ("lng exports", "יצוא הגז הנוזלי"),
+    ("crude oil inventories", "מלאי הנפט הגולמי"),
+    ("petroleum status report", "דוח מצב הנפט"),
+    ("crude oil prices", "מחירי הנפט הגולמי"),
+    ("natural gas prices", "מחירי הגז הטבעי"),
+    ("gasoline prices", "מחירי הבנזין"),
+    ("diesel prices", "מחירי הסולר"),
+    ("electricity prices", "מחירי החשמל"),
+    ("electricity generation", "ייצור החשמל"),
+    ("consumer spending by state", "הוצאות הצרכנים לפי מדינה"),
+    ("personal income and outlays", "ההכנסה האישית וההוצאות"),
+    ("personal consumption expenditures", "הוצאות הצרכנים"),
+    ("consumer spending", "הוצאות הצרכנים"),
+    ("personal income", "ההכנסה האישית"),
+    ("retail sales", "המכירות הקמעונאיות"),
+    ("gross domestic product by state", "התוצר לפי מדינה"),
+    ("gross domestic product by county", "התוצר לפי מחוז"),
+    ("gross domestic product", "התוצר המקומי הגולמי"),
+    ("consumer price index", "מדד המחירים לצרכן"),
+    ("federal funds rate", "הריבית בארה״ב"),
+    ("fomc statement", "החלטת ריבית בארה״ב"),
+    ("monetary policy decision", "החלטת ריבית"),
+    ("interest rate decision", "החלטת ריבית"),
+    ("economic projections", "תחזיות הבנק המרכזי"),
+    ("fomc minutes", "פרוטוקולי הבנק המרכזי"),
+    ("employment situation", "מצב התעסוקה"),
+    ("unemployment rate", "שיעור האבטלה"),
+    ("semiconductor export controls", "בקרת יצוא השבבים"),
+    ("export controls", "בקרת היצוא"),
+    ("semiconductors", "השבבים"),
+    ("semiconductor", "השבבים"),
+    ("artificial intelligence", "הבינה המלאכותית"),
+    ("data centers", "מרכזי הנתונים"),
+    ("data center", "מרכזי הנתונים"),
+    ("critical minerals", "המינרלים החיוניים"),
+    ("rare earths", "המתכות הנדירות"),
+    ("rare earth", "המתכות הנדירות"),
+    ("grid interconnection", "חיבור לרשת החשמל"),
+    ("transmission lines", "קווי ההולכה"),
+    ("transmission line", "קווי ההולכה"),
+    ("power grid", "רשת החשמל"),
+    ("transformers", "השנאים"),
+    ("transformer", "השנאים"),
+    ("battery storage", "אגירת האנרגיה בסוללות"),
+    ("wind turbines", "טורבינות הרוח"),
+    ("wind turbine", "טורבינות הרוח"),
+    ("solar power", "האנרגיה הסולארית"),
+    ("nuclear power", "החשמל הגרעיני"),
+    ("nuclear reactors", "הכורים הגרעיניים"),
+    ("housing starts", "בניית הבתים"),
+    ("building permits", "היתרי הבנייה"),
+    ("industrial production", "הייצור התעשייתי"),
+    ("manufacturing output", "תפוקת הייצור"),
+    ("factory orders", "הזמנות המפעלים"),
+    ("trade deficit", "הגירעון המסחרי"),
+    ("bank stress test", "מבחני הלחץ לבנקים"),
+    ("financial stability", "היציבות הפיננסית"),
+    ("defense contracts", "החוזים הביטחוניים"),
+    ("defense contract", "החוזים הביטחוניים"),
+    ("drug approval", "אישורי התרופות"),
+    ("port congestion", "העומס בנמלים"),
+    ("refineries", "בתי הזיקוק"),
+    ("refinery", "בתי הזיקוק"),
+    ("inflation", "האינפלציה"),
+    ("unemployment", "האבטלה"),
+    ("copper", "הנחושת"),
+    ("lithium", "הליתיום"),
+    ("cobalt", "הקובלט"),
+    ("graphite", "הגרפיט"),
+    ("uranium", "האורניום"),
+    ("fertilizers", "הדשנים"),
+    ("fertilizer", "הדשנים"),
+    ("potash", "האשלג"),
+    ("ammonia", "האמוניה"),
+    ("wheat", "החיטה"),
+    ("corn crop", "התירס"),
+    ("shipping", "השילוח הימי"),
+    ("maritime", "השילוח הימי"),
+    ("tariffs", "המכסים"),
+    ("tariff", "המכסים"),
+    ("missiles", "הטילים"),
+    ("missile", "הטילים"),
+    ("ammunition", "התחמושת"),
+    ("hurricane", "ההוריקן"),
+    ("wildfires", "שרפות היער"),
+    ("wildfire", "שרפות היער"),
+    ("flooding", "השיטפונות"),
+    ("flood", "השיטפונות"),
+    ("solar", "האנרגיה הסולארית"),
+    ("renewable energy", "האנרגיה המתחדשת"),
+    ("coal", "הפחם"),
+    ("silver", "הכסף"),
+    ("gold", "הזהב"),
+    ("natural gas", "הגז הטבעי"),
+    ("crude oil", "הנפט הגולמי"),
+    ("petroleum", "הנפט"),
+    ("oil", "הנפט"),
+    ("gdp", "התוצר המקומי הגולמי"),
+    ("cpi", "מדד המחירים לצרכן"),
+]
+# מקום -> צורת "במקום" תקינה בעברית
+_HEADLINE_PLACES = [
+    ("pacific northwest", "בצפון־מערב ארה״ב"),
+    ("gulf coast", "בחוף המפרץ"),
+    ("euro area", "בגוש האירו"),
+    ("united kingdom", "בבריטניה"),
+    ("south korea", "בדרום קוריאה"),
+    ("saudi arabia", "בערב הסעודית"),
+    ("red sea", "בים האדום"),
+    ("suez canal", "בתעלת סואץ"),
+    ("strait of hormuz", "במצר הורמוז"),
+    ("hormuz", "במצר הורמוז"),
+    ("alaska", "באלסקה"), ("arizona", "באריזונה"),
+    ("california", "בקליפורניה"), ("texas", "בטקסס"),
+    ("florida", "בפלורידה"), ("new york", "בניו יורק"),
+    ("midwest", "במערב התיכון של ארה״ב"),
+    ("europe", "באירופה"), ("china", "בסין"), ("japan", "ביפן"),
+    ("india", "בהודו"), ("russia", "ברוסיה"), ("ukraine", "באוקראינה"),
+    ("israel", "בישראל"), ("taiwan", "בטאיוואן"), ("canada", "בקנדה"),
+    ("mexico", "במקסיקו"), ("australia", "באוסטרליה"),
+    ("chile", "בצ׳ילה"), ("peru", "בפרו"), ("indonesia", "באינדונזיה"),
+    ("iran", "באיראן"), ("germany", "בגרמניה"), ("france", "בצרפת"),
+]
+_HEADLINE_MONTHS = {
+    "january": "ינואר", "february": "פברואר", "march": "מרץ",
+    "april": "אפריל", "may": "מאי", "june": "יוני", "july": "יולי",
+    "august": "אוגוסט", "september": "ספטמבר", "october": "אוקטובר",
+    "november": "נובמבר", "december": "דצמבר",
+}
+_HEADLINE_QUARTERS = {"1": "הראשון", "2": "השני", "3": "השלישי", "4": "הרביעי",
+                      "first": "הראשון", "second": "השני",
+                      "third": "השלישי", "fourth": "הרביעי"}
+_RISE_WORDS = ("rise", "rises", "rose", "rising", "increase", "increases",
+               "increased", "increasing", "climb", "climbs", "climbed",
+               "jump", "jumps", "jumped", "surge", "surges", "surged",
+               "grow", "grows", "grew", "growth accelerates")
+_FALL_WORDS = ("fall", "falls", "fell", "falling", "decrease", "decreases",
+               "decreased", "decreasing", "drop", "drops", "dropped",
+               "decline", "declines", "declined", "slump", "slumps",
+               "slumped", "shrink", "shrinks", "shrank")
+_GENERIC_TITLES = {rule[1] for rule in RELEVANCE_RULES} | {
+    "פורסמה הודעה רשמית חדשה על אנרגיה וכלכלה"}
+_GENERIC_PREFIXES = ("פורסם נתון רשמי על", "פורסם עדכון רשמי על",
+                     "פורסמה הודעה רשמית", "פורסמה החלטת ריבית רשמית",
+                     "פורסם נתון רשמי", "פורסם עדכון רשמי")
+
+
+def _headline_subject(source_title, old_title):
+    low = " " + source_title.lower() + " "
+    best = None
+    for key, he in _HEADLINE_SUBJECTS:
+        m = re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", low)
+        if m and (best is None or len(key) > best[0]
+                  or (len(key) == best[0] and m.start() < best[1])):
+            best = (len(key), m.start(), he)
+    if best:
+        return best[2]
+    # נפילה חזרה: הנושא מתוך הכותרת הגנרית הישנה עצמה, בלי להמציא.
+    m = re.match(r"פורסם (?:נתון|עדכון) רשמי על (.+?)(?: \([^)]+\))?$",
+                 old_title or "")
+    return m.group(1).strip() if m else ""
+
+
+def _headline_detail(source_title):
+    """מקום/תקופה/כיוון/אחוז — רק אם כתובים בכותרת המקורית."""
+    low = " " + source_title.lower() + " "
+    place = next((he for key, he in _HEADLINE_PLACES
+                  if re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", low)), "")
+    period = ""
+    m = re.search(r"\bq([1-4])\s*(20\d\d)\b", low) or \
+        re.search(r"\b(first|second|third|fourth) quarter(?: of)?\s*(20\d\d)?", low)
+    if m:
+        period = f"הרבעון {_HEADLINE_QUARTERS[m.group(1)]}"
+        if m.group(2):
+            period += f" של {m.group(2)}"
+    else:
+        m = re.search(r"\b(" + "|".join(_HEADLINE_MONTHS) + r")\s+(20\d\d)\b", low)
+        if m:
+            period = f"{_HEADLINE_MONTHS[m.group(1)]} {m.group(2)}"
+    direction = ""
+    if any(re.search(r"(?<![a-z])" + w + r"(?![a-z])", low) for w in _RISE_WORDS):
+        direction = "בעלייה"
+    elif any(re.search(r"(?<![a-z])" + w + r"(?![a-z])", low) for w in _FALL_WORDS):
+        direction = "בירידה"
+    m = re.search(r"(\d+(?:\.\d+)?)\s*(?:%|percent\b)", low)
+    percent = f"{m.group(1)}%" if m else ""
+    return place, period, direction, percent
+
+
+class HeadlineBot:
+    name = "בוט כותרות"
+
+    @staticmethod
+    def is_bad(title, title_counts):
+        base = re.sub(r"\s*\([^)]+\)\s*$", "", title or "").strip()
+        return (base in _GENERIC_TITLES
+                or base.startswith(_GENERIC_PREFIXES)
+                or title_counts.get(title, 0) > 1)
+
+    @staticmethod
+    def compose(event):
+        """כותרת חדשה מהכותרת המקורית בלבד, או '' אם אין ממה לבנות."""
+        source_title = str(event.get("sourceTitle") or "")
+        old = str(event.get("headlineOriginalHe") or event.get("titleHe") or "")
+        subject = _headline_subject(source_title, old)
+        if not subject:
+            return ""
+        place, period, direction, percent = _headline_detail(source_title)
+        core = subject
+        if place:
+            core = f"{subject} {place}"
+        if direction:
+            core = f"{core} {direction}"
+        if percent:
+            core = f"{core} ({percent})"
+        if period:
+            core = f"{core}, {period}"
+        # ניסוחים מגוונים שלא מוסיפים טענה: שאלה, מבט, מרכז.
+        templates = [
+            "{core}: מה אומר העדכון הרשמי?",
+            "מבט רשמי על {core}",
+            "{core} במרכז העדכון הרשמי",
+            "מה קורה עם {core}? נתון רשמי חדש",
+            "{core}: עדכון רשמי שכדאי להכיר",
+            "עדכון רשמי על {core}",
+        ]
+        seed = str(event.get("clusterKey") or event.get("sourceUrl")
+                   or source_title)
+        pick = int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(templates)
+        return templates[pick].format(core=core)
+
+    @staticmethod
+    def fix(events):
+        """מתקן כותרות רעות ומבטיח ייחודיות. מחזיר (שונו, דוגמאות)."""
+        counts = {}
+        for e in events:
+            counts[e.get("titleHe")] = counts.get(e.get("titleHe"), 0) + 1
+        fixable, taken = [], set()
+        for e in events:
+            title = str(e.get("titleHe") or "")
+            manual = (e.get("verificationLevel") == "checked"
+                      or not e.get("sourceTitle")
+                      or str(e.get("sourceTitle")) == title)
+            if not manual and (e.get("headlineByBot")
+                               or HeadlineBot.is_bad(title, counts)):
+                fixable.append(e)
+            elif title:
+                taken.add(title)
+        changed, examples = 0, []
+        for e in fixable:
+            old = str(e.get("titleHe") or "")
+            new = HeadlineBot.compose(e) or old
+            if new in taken:  # ייחודיות: תאריך, אחר כך מקור, אחר כך מונה
+                day = str(e.get("sourceDateIso") or "")[:10]
+                suffix = ""
+                if len(day) == 10:
+                    suffix = f" · {day[8:10]}.{day[5:7]}"
+                if new + suffix in taken or not suffix:
+                    src = official_source_for_url(e.get("sourceUrl") or "")
+                    short = (src or {}).get("short") or e.get("sourceName") or ""
+                    suffix = f"{suffix} ({short})" if short else suffix
+                candidate, n = new + suffix, 2
+                while candidate in taken:
+                    candidate = f"{new}{suffix} · עדכון נוסף {n}"
+                    n += 1
+                new = candidate
+            taken.add(new)
+            if new != old:
+                e.setdefault("headlineOriginalHe", old)
+                e["titleHe"] = new
+                e["headlineByBot"] = True
+                body = str(e.get("whatChangedHe") or "")
+                base = re.sub(r"\s*\([^)]+\)\s*$", "", old).strip()
+                for prefix in (old, base):
+                    if prefix and body.startswith(prefix + "."):
+                        e["whatChangedHe"] = new + body[len(prefix):]
+                        break
+                changed += 1
+                if len(examples) < 5:
+                    examples.append(dict(beforeHe=old, afterHe=new))
+        return changed, examples
+
+
+# ---------------------------------------------------------------------------
+# בוט 6: חוויית אתר — בודק ומדווח, לא משנה אתר ולא חוסם עדכון נתונים.
 # ---------------------------------------------------------------------------
 class UxAuditBot:
     name = "בודק חוויית אתר"
@@ -574,6 +871,18 @@ class UxAuditBot:
             findings.append(dict(severity="גבוה", check="duplicates",
                 titleHe=f"נמצאו {dup_removed} כפילויות בעדכונים",
                 evidenceHe="בוט הכפילויות מנקה אותן בכל ריצה."))
+        title_counts = {}
+        for e in events:
+            t = str(e.get("titleHe") or "")
+            if t:
+                title_counts[t] = title_counts.get(t, 0) + 1
+        repeated = {t: n for t, n in title_counts.items() if n > 1}
+        if repeated:
+            findings.append(dict(severity="גבוה", check="repeated-headlines",
+                titleHe=f"כותרות חוזרות בעדכונים: {len(repeated)} כותרות",
+                evidenceHe="; ".join(f"«{t}» ×{n}" for t, n in
+                                     list(repeated.items())[:3])
+                + ". בוט הכותרות מתקן אותן בכל ריצה."))
         try:
             html = (root / "index.html").read_text(encoding="utf-8")
             sw = (root / "sw.js").read_text(encoding="utf-8")
@@ -692,11 +1001,17 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
         cleaned = [e for e in cleaned if id(e) not in drop]
     board["events"] = cleaned
 
+    # בוט כותרות: מתקן כותרות חוזרות/גנריות, גם של עדכונים קיימים.
+    headlines_fixed, headline_examples = HeadlineBot.fix(cleaned)
+
     ux = UxAuditBot.audit(board, now)
     stats = dict(
         updatedAt=now.isoformat().replace("+00:00", "Z"),
         roles=[WorldCollectorBot.name, SourceVerifierBot.name,
-               RelevanceBot.name, DedupBot.name, UxAuditBot.name],
+               RelevanceBot.name, DedupBot.name, HeadlineBot.name,
+               UxAuditBot.name],
+        headlinesFixed=headlines_fixed,
+        headlineExamples=headline_examples,
         sourcesRegistered=len(SOURCES),
         feedsRegistered=sum(len(s["feeds"]) for s in SOURCES),
         candidates=len(candidates), added=added,
