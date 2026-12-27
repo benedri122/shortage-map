@@ -294,10 +294,16 @@ OFFICIAL={
  'fertilizer':dict(head='לא מצאנו מקור רשמי.',status=None,src=[]),
 }
 def official_url(u):
- if not u: return False
- h=urlparse(u).netloc.lower()
- doms=['sec.gov','federalreserve.gov','energy.gov','iea.org','icsg.org','ukmto.org','silverinstitute.org','micron.com','tsmc.com','skhynix.com','cameco.com','bankofamerica.com','jpmorganchase.com','asml.com','nvidia.com','broadcom.com','amd.com','fred.stlouisfed.org','bls.gov','eia.gov','nasdaqtrader.com']
- return any(h==d or h.endswith('.'+d) for d in doms)
+ # מקור אמת אחד: רישום המקורות הסגור של קבוצת הבוטים. דומיין שלא רשום
+ # שם אינו רשמי, גם אם נראה אמין. HTTPS בלבד.
+ try:
+  from bot_team import is_official_url
+  return is_official_url(u)
+ except Exception:
+  if not u: return False
+  h=urlparse(u).netloc.lower()
+  doms=['sec.gov','federalreserve.gov','energy.gov','iea.org','icsg.org','ukmto.org','silverinstitute.org','micron.com','tsmc.com','skhynix.com','cameco.com','bankofamerica.com','jpmorganchase.com','asml.com','nvidia.com','broadcom.com','amd.com','fred.stlouisfed.org','bls.gov','eia.gov','nasdaqtrader.com']
+  return str(u).startswith('https://') and any(h==d or h.endswith('.'+d) for d in doms)
 
 def apply_official_sources(b):
  for t in b.get('topics',[]):
@@ -591,6 +597,10 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
             e.append(f"אירוע {ev.get('id')}: משפיע על ציון בלי רמת נבדק")
         if not (_txt_ok(ev.get("whatChangedHe")) or _txt_ok(ev.get("whyImportantHe"))):
             e.append(f"אירוע {ev.get('id')}: כותרת בלי תוכן")
+        if ev.get("sourceUrl") and not official_url(ev.get("sourceUrl")):
+            e.append(f"אירוע {ev.get('id')}: קישור לא ממקור רשמי רשום")
+        if ev.get("officialVerified") and ev.get("sourceDomain") not in str(ev.get("sourceUrl") or ""):
+            e.append(f"אירוע {ev.get('id')}: דומיין מקור לא תואם לקישור")
         dt = parse_any_datetime(ev.get("sourceDateIso"))
         if ev.get("sourceTimeVerified"):
             if not dt or ev.get("sourceDateLabel") != fmt_il_datetime(dt):

@@ -50,6 +50,7 @@ from board_validation import enforce, BoardValidationError, fmt_il_datetime, par
 from build_symbols import update_symbols
 from build_tase_symbols import update_tase_symbols
 from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
+from bot_team import run_bot_team  # קבוצת בוטים: איסוף רשמי, אימות, רלוונטיות, כפילויות, חוויית אתר
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -278,67 +279,21 @@ OFFICIAL_FALLBACK = ("פורסמה הודעה רשמית חדשה על אנרג�
                      "הודעה רשמית מהגוף שמפרסם את הנתונים עצמו. הכותרת המקורית מוצגת מתחת.")
 
 def official_updates(board, now, fetch_fn=fetch):
-    """Fill the updates feed from official announcements only.
-
-    Backfills the last 21 days (so the feed is not empty after the
-    official-only switch), then keeps adding new announcements.
-    Deduped by link/cluster; at most 8 per feed per run."""
-    events = board.setdefault("events", [])
-    seen_url = {(e.get("sourceUrl") or "") for e in events}
-    seen_cluster = {e.get("clusterKey") for e in events if e.get("clusterKey")}
-    valid_topics = {t.get("slug") for t in board.get("topics", [])}
-    next_id = max([int(e.get("id") or 0) for e in events] + [5000]) + 1
-    added, failures = 0, []
-    for url, source_name in OFFICIAL_FEEDS:
-        try:
-            root = ET.fromstring(fetch_fn(url, timeout=20))
-        except Exception as e:
-            failures.append(f"official {source_name}: {e}")
-            continue
-        per_feed = 0
-        for item in root.iter("item"):
-            if per_feed >= 8:
-                break
-            title = (item.findtext("title") or "").strip()
-            link = (item.findtext("link") or "").strip()
-            pub = rss_pub(item)
-            if not title or not link or not pub:
-                continue  # no source/link/date -> not displayed
-            if pub > now + timedelta(hours=6) or now - pub > timedelta(days=21):
-                continue
-            cluster = "official-rss-" + link.rstrip("/")[-60:]
-            if link in seen_url or cluster in seen_cluster:
-                continue
-            low = title.lower()
-            title_he, topics, tickers, why = OFFICIAL_FALLBACK
-            for keys, he, tp, tk, why_he in OFFICIAL_KEYWORDS:
-                if any(k in low for k in keys):
-                    title_he, topics, tickers, why = he, tp, tk, why_he
-                    break
-            ev = {"id": next_id, "titleHe": title_he, "categoryHe": "הודעה רשמית",
-                  "whatChangedHe": f"{title_he}. ההודעה פורסמה באתר הרשמי, והכותרת המקורית מוצגת מתחת. התוכן טרם נבדק לעומק.",
-                  "whyImportantHe": why + " מוצג כדיווח רשמי ואינו משפיע על הציון.",
-                  "affectedTopics": [t for t in topics if t in valid_topics],
-                  "tickers": tickers, "importance": 4 if "החלטת ריבית" in title_he else 3,
-                  "clusterKey": cluster, "sourceName": source_name,
-                  "sourceUrl": link, "sourceTitle": title,
-                  "fetchedAt": now.isoformat().replace("+00:00", "Z")}
-            next_id += 1
-            try:
-                stamp_source_date(ev, pub, "תאריך ושעת פרסום מההודעה הרשמית")
-            except Exception:
-                continue
-            mark_reported(ev)
-            events.insert(0, ev)
-            seen_url.add(link); seen_cluster.add(cluster)
-            added += 1; per_feed += 1
-    board["officialUpdatesAdded"] = added
+    """קבוצת הבוטים: אוסף מהעולם -> מאמת מקור רשמי -> מסנן רלוונטיות ->
+    מונע כפילויות -> מפרסם -> בודק חוויית אתר. רק מקורות רשמיים רשומים,
+    תאריך מדויק מהמקור, "דווח, טרם נבדק", בלי השפעה על ציון."""
+    # בבדיקות מוזרק fetch_fn; בייצור fetch_fn הוא fetch הרגיל, ואז הבוטים
+    # משתמשים בשליפה המאובטחת שלהם (בדיקת הפניות לדומיין לא רשמי).
+    injected = fetch_fn if fetch_fn is not fetch else None
+    added, failures, _stats = run_bot_team(
+        board, now, stamp_source_date, mark_reported, fetch_fn=injected)
     return added, failures
 
 # --- Hourly company tracking (exposures + leaders + watchlist) ---
 PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
 RSS_MAX_AGE_HOURS = 48         # only fresh headlines become updates
-SEC_FORMS = ("8-K", "10-Q", "10-K", "20-F", "6-K")
+SEC_FORMS = ("8-K", "10-Q", "10-K", "20-F", "6-K",
+             "8-K/A", "10-Q/A", "10-K/A", "20-F/A", "6-K/A")  # כולל תיקונים
 SEC_FIRST_SEEN_DAYS = 7        # first run: alert only if filing is this fresh
 TICKER_ALIASES = {"TSMC": "TSM"}  # board label -> traded ticker
 COMPANY_EN = {"MU": "Micron", "NVDA": "Nvidia", "TSM": "TSMC", "AMD": "AMD",
@@ -509,38 +464,55 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
     except Exception as e:
         cik_map = {}; failures.append(f"SEC ticker map: {e}")
     sec_fail = []
+    import time as _time
     for c in companies:
         tk, cik = c["ticker"], cik_map.get(c["ticker"])
         if not cik: continue  # foreign/ETF without SEC CIK: no filing invented
+        _time.sleep(0.2)  # SEC fair access: לכל היותר 5 בקשות/שנייה מצידנו
         try:
             d = json.loads(fetch_fn(f"https://data.sec.gov/submissions/CIK{cik}.json", ua=SEC_UA, timeout=15))
         except Exception as e:
-            sec_fail.append(f"{tk}: {e}"); continue
+            sec_fail.append(f"{tk}: {e}")
+            if "403" in str(e) or "429" in str(e):
+                sec_fail.append("SEC עצר אותנו (403/429): מפסיקים את ריצת ה־SEC, לא מנסים שוב")
+                break
+            continue
         r = d.get("filings", {}).get("recent", {})
         st = state.setdefault(tk, {"nameHe": c["nameHe"]})
+        seen_acc = list(st.get("seenSecAccessions") or
+                        ([st["lastSecAccession"]] if st.get("lastSecAccession") else []))
+        first_run = not seen_acc
+        new_acc = []
         for form, fdate, acc, doc, accepted in zip(r.get("form", []), r.get("filingDate", []),
                                          r.get("accessionNumber", []), r.get("primaryDocument", []),
                                          r.get("acceptanceDateTime", []) + [None] * len(r.get("form", []))):
             if form not in SEC_FORMS: continue
-            if st.get("lastSecAccession") == acc: break  # already known, nothing new
+            if acc in seen_acc: break  # הגענו לדיווח מוכר: כל מה שמתחתיו ישן יותר
+            new_acc.append(acc)
+            if len(new_acc) > 5: break  # תקרה לריצה: לא מציפים את הפיד
             fresh = False
             try: fresh = (now.date() - date.fromisoformat(fdate)).days <= SEC_FIRST_SEEN_DAYS
             except Exception: pass
-            is_new = bool(st.get("lastSecAccession")) or fresh
-            st.update({"lastSecAccession": acc, "lastSecForm": form, "lastSecDate": fdate})
-            if is_new:
-                ev = base(c, "sec")
-                ev.update({"titleHe": f"דוח חדש של {c['nameHe']} ({tk}): טופס {form}",
-                           "whatChangedHe": f"החברה הגישה דוח {form} ל־SEC בתאריך {fdate}.",
-                           "importance": 4 if form in ("10-Q", "10-K", "20-F") else 3,
-                           "clusterKey": f"sec-{tk}-{acc}",
-                           "sourceName": "SEC EDGAR",
-                           "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{doc}",
-                           "sourceTitle": f"{tk} {form} filed {fdate}"})
-                try: stamp_source_date(ev, accepted or fdate, "תאריך ושעת קבלה ב־SEC EDGAR" if accepted else "תאריך הגשה ל־SEC EDGAR")
-                except Exception: continue
-                if push(ev): stats["sec"] += 1
-            break  # only the latest relevant filing per company
+            if first_run and not fresh:
+                continue  # ריצה ראשונה: רק דיווח טרי, לא היסטוריה
+            ev = base(c, "sec")
+            ev.update({"titleHe": f"דוח חדש של {c['nameHe']} ({tk}): טופס {form}",
+                       "whatChangedHe": f"החברה הגישה דוח {form} ל־SEC בתאריך {fdate}.",
+                       "importance": 4 if form.split("/")[0] in ("10-Q", "10-K", "20-F") else 3,
+                       "clusterKey": f"sec-{tk}-{acc}",
+                       "sourceName": "SEC EDGAR (רשות ניירות הערך של ארה״ב)",
+                       "sourceGuid": acc, "officialVerified": True,
+                       "sourceDomain": "www.sec.gov", "sourceKind": "regulator",
+                       "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
+                       # עמוד אינדקס הדיווח קריא תמיד; המסמך הראשי לפעמים XML גולמי.
+                       "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}-index.htm",
+                       "sourceTitle": f"{tk} {form} filed {fdate}"})
+            try: stamp_source_date(ev, accepted or fdate, "תאריך ושעת קבלה ב־SEC EDGAR" if accepted else "תאריך הגשה ל־SEC EDGAR")
+            except Exception: continue
+            if push(ev): stats["sec"] += 1
+        if new_acc:
+            st.update({"lastSecAccession": new_acc[0],
+                       "seenSecAccessions": (new_acc + seen_acc)[:20]})
     if sec_fail:
         failures.append(f"company SEC failed for {len(sec_fail)}: " + "; ".join(sec_fail[:3]))
     board["companyTracking"]["updatedAt"] = now.isoformat().replace("+00:00", "Z")
@@ -1048,7 +1020,7 @@ def main():
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "tase_symbols": tase_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added,
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "tase_symbols": tase_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added, "bot_team": {k: (board.get("botTeam") or {}).get(k) for k in ("candidates","added","rejected","duplicatesRemoved","eventsTotal")}, "ux_findings": len((board.get("botTeam") or {}).get("uxFindings") or []),
                       "failures": failures}, ensure_ascii=False))
     return 0
 

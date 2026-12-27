@@ -1,0 +1,711 @@
+#!/usr/bin/env python3
+"""קבוצת בוטים חינמית, בלי AI, לעדכון עצמאי של מפת המחסורים.
+
+חלוקת תפקידים (כל בוט עושה דבר אחד, ובודק את הקודם):
+1. WorldCollectorBot  — אוסף הודעות רק מפידים רשמיים רשומים מראש.
+2. SourceVerifierBot  — מאמת 100% מקור רשמי: רשימת דומיינים סגורה,
+   HTTPS בלבד, קישור באותו גוף רשמי, תאריך מדויק מהמקור. כל ספק = דחייה.
+3. RelevanceBot       — משאיר רק מה שקשור למחסור/תחום/מניה במעקב,
+   עם כותרת בעברית שאומרת מה קרה ולמה זה חשוב. בלי ניחושים.
+4. DedupBot           — מונע כפילויות: קישור קנוני, מזהה מקור, כותרת
+   מנורמלת ודמיון תוכן. אותו מידע לא נכנס פעמיים, גם ממקורות שונים.
+5. UxAuditBot         — בודק חוויית אתר ונתונים: פיד דל/ישן, כפילויות,
+   מקור חסר, תאריך חסר, טקסט אסור, גרסת מטמון. מדווח, לא משנה אתר.
+
+אין כאן AI ואין מפתחות: רץ ב־GitHub Actions החינמי כל שעה.
+פריט אוטומטי הוא תמיד "דווח, טרם נבדק" ואינו משפיע על ציון.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import datetime, timedelta, timezone
+from email.utils import parsedate_to_datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+UA = "ShortagesMapBotTeam/1.0 (+personal research prototype; official feeds only)"
+
+# ---------------------------------------------------------------------------
+# רישום מקורות רשמיים — רשימה סגורה. מקור שלא כאן לא נכנס, נקודה.
+# kind: government / central-bank / regulator / professional-org / company
+# feeds: פידים רשמיים לאיסוף אוטומטי (נבדקו חיים לפני הוספה).
+# domains: דומיינים שמותר לקישור להצביע אליהם עבור אותו גוף.
+# ---------------------------------------------------------------------------
+SOURCES = [
+    # --- בנקים מרכזיים וכלכלה ---
+    dict(id="fed", short="Federal Reserve", nameHe="הבנק המרכזי של ארה״ב (Federal Reserve)",
+         kind="central-bank", domains=["federalreserve.gov"],
+         feeds=["https://www.federalreserve.gov/feeds/press_monetary.xml",
+                "https://www.federalreserve.gov/feeds/press_all.xml",
+                "https://www.federalreserve.gov/feeds/g17.xml"]),
+    dict(id="ecb", short="ECB", nameHe="הבנק המרכזי האירופי (ECB)", kind="central-bank",
+         domains=["ecb.europa.eu"],
+         feeds=["https://www.ecb.europa.eu/rss/press.html",
+                "https://www.ecb.europa.eu/rss/statpress.html"]),
+    dict(id="boi", nameHe="בנק ישראל", kind="central-bank",
+         domains=["boi.org.il"], feeds=[]),
+    dict(id="bls", short="BLS", nameHe="הלשכה האמריקאית לסטטיסטיקה של עבודה (BLS)",
+         kind="government", domains=["bls.gov"], feeds=[]),  # פיד BLS לא אומת חי מהמחשב הזה
+    dict(id="bea", short="BEA", nameHe="הלשכה האמריקאית לניתוח כלכלי (BEA)",
+         kind="government", domains=["bea.gov"],
+         feeds=["https://apps.bea.gov/rss/rss.xml"]),
+    dict(id="treasury", nameHe="משרד האוצר של ארה״ב", kind="government",
+         domains=["treasury.gov"], feeds=[]),
+    dict(id="fred", nameHe="FRED / הבנק המרכזי של סנט לואיס",
+         kind="central-bank", domains=["fred.stlouisfed.org", "stlouisfed.org"],
+         feeds=[]),
+    # --- אנרגיה וסחורות ---
+    dict(id="eia", short="EIA", nameHe="מנהל המידע האנרגטי של ארה״ב (EIA)",
+         kind="government", domains=["eia.gov"],
+         feeds=["https://www.eia.gov/rss/todayinenergy.xml"]),
+    dict(id="doe", short="משרד האנרגיה", nameHe="משרד האנרגיה של ארה״ב", kind="government",
+         domains=["energy.gov"],
+         feeds=["https://www.energy.gov/rss/hgeo/2282977"]),
+    dict(id="iea", nameHe="סוכנות האנרגיה הבין־לאומית (IEA)",
+         kind="professional-org", domains=["iea.org"], feeds=[]),
+    dict(id="usda", short="USDA", nameHe="משרד החקלאות של ארה״ב (USDA)",
+         kind="government", domains=["usda.gov"], feeds=[]),  # פיד USDA חסום מהמחשב הזה, לא עוקפים
+    dict(id="ferc", nameHe="הוועדה הפדרלית לרגולציית אנרגיה (FERC)",
+         kind="regulator", domains=["ferc.gov"], feeds=[]),
+    dict(id="nrc", nameHe="הוועדה האמריקאית לרגולציה גרעינית (NRC)",
+         kind="regulator", domains=["nrc.gov"], feeds=[]),
+    # --- סחר, שבבים וביטחון ---
+    dict(id="bis-export", nameHe="הלשכה האמריקאית לתעשייה וביטחון (BIS)",
+         kind="government", domains=["bis.gov", "bis.doc.gov"], feeds=[]),
+    dict(id="commerce", nameHe="משרד המסחר של ארה״ב", kind="government",
+         domains=["commerce.gov"], feeds=[]),
+    dict(id="ustr", nameHe="נציג הסחר של ארה״ב (USTR)", kind="government",
+         domains=["ustr.gov"], feeds=[]),
+    dict(id="defense", nameHe="משרד ההגנה של ארה״ב", kind="government",
+         domains=["defense.gov", "war.gov"], feeds=[]),
+    dict(id="fda", short="FDA", nameHe="מנהל המזון והתרופות של ארה״ב (FDA)",
+         kind="regulator", domains=["fda.gov"], feeds=[]),  # פיד FDA לא אומת חי
+    dict(id="noaa", nameHe="מנהל האוקיינוסים והאטמוספרה של ארה״ב (NOAA)",
+         kind="government", domains=["noaa.gov", "weather.gov"], feeds=[]),
+    # --- שוק ההון ודיווחי חברות ---
+    dict(id="sec", nameHe="רשות ניירות הערך של ארה״ב (SEC EDGAR)",
+         kind="regulator", domains=["sec.gov"],
+         feeds=["https://www.sec.gov/news/pressreleases.rss"]),
+    dict(id="cftc", nameHe="הוועדה האמריקאית למסחר בחוזים עתידיים (CFTC)",
+         kind="regulator", domains=["cftc.gov"],
+         feeds=["https://www.cftc.gov/rss.xml"]),
+    dict(id="bis-org", nameHe="בנק הסליקה הבין־לאומי (BIS)",
+         kind="central-bank", domains=["bis.org"],
+         feeds=["https://www.bis.org/doclist/all_pressrels.rss"]),
+    dict(id="boe", nameHe="הבנק המרכזי של אנגליה (Bank of England)",
+         kind="central-bank", domains=["bankofengland.co.uk"],
+         feeds=["https://www.bankofengland.co.uk/rss/news",
+                "https://www.bankofengland.co.uk/rss/statistics"]),
+    dict(id="nasdaqtrader", nameHe="Nasdaq Trader (רשימת מניות רשמית)",
+         kind="professional-org", domains=["nasdaqtrader.com"], feeds=[]),
+    dict(id="tase", nameHe="הבורסה לניירות ערך בתל אביב",
+         kind="professional-org", domains=["tase.co.il"], feeds=[]),
+    # --- ארגונים מקצועיים מוכרים בתחומי המחסורים ---
+    dict(id="icsg", nameHe="קבוצת המחקר הבין־לאומית לנחושת (ICSG)",
+         kind="professional-org", domains=["icsg.org"], feeds=[]),
+    dict(id="silverinstitute", nameHe="מכון הכסף (Silver Institute)",
+         kind="professional-org", domains=["silverinstitute.org"], feeds=[]),
+    dict(id="ukmto", nameHe="UKMTO (דיווחי שילוח רשמיים)",
+         kind="professional-org", domains=["ukmto.org"], feeds=[]),
+    # --- חברות במעקב: אתר החברה / משקיעים בלבד ---
+    dict(id="micron", nameHe="מיקרון", kind="company",
+         domains=["micron.com"], feeds=[]),
+    dict(id="tsmc", nameHe="TSMC", kind="company",
+         domains=["tsmc.com"], feeds=[]),
+    dict(id="skhynix", nameHe="SK hynix", kind="company",
+         domains=["skhynix.com"], feeds=[]),
+    dict(id="asml", nameHe="ASML", kind="company",
+         domains=["asml.com"], feeds=[]),
+    dict(id="nvidia", nameHe="אינבידיה", kind="company",
+         domains=["nvidia.com"], feeds=[]),
+    dict(id="broadcom", nameHe="ברודקום", kind="company",
+         domains=["broadcom.com"], feeds=[]),
+    dict(id="amd", nameHe="AMD", kind="company", domains=["amd.com"], feeds=[]),
+    dict(id="cameco", nameHe="Cameco", kind="company",
+         domains=["cameco.com"], feeds=[]),
+    dict(id="bankofamerica", nameHe="Bank of America", kind="company",
+         domains=["bankofamerica.com"], feeds=[]),
+    dict(id="jpmorgan", nameHe="JPMorgan", kind="company",
+         domains=["jpmorganchase.com", "jpmorgan.com"], feeds=[]),
+]
+
+OFFICIAL_DOMAINS = sorted({d for s in SOURCES for d in s["domains"]})
+_SOURCE_BY_DOMAIN = {}
+for _s in SOURCES:
+    for _d in _s["domains"]:
+        _SOURCE_BY_DOMAIN[_d] = _s
+
+
+def host_of(url):
+    try:
+        return (urllib.parse.urlparse(str(url or "")).hostname or "").lower()
+    except Exception:
+        return ""
+
+
+def domain_match(host, domain):
+    return host == domain or host.endswith("." + domain)
+
+
+def official_source_for_url(url):
+    """הגוף הרשמי של הקישור, או None. HTTPS בלבד, בלי פרטי כניסה בכתובת."""
+    p = urllib.parse.urlparse(str(url or ""))
+    if p.scheme != "https" or p.username or p.password:
+        return None
+    host = (p.hostname or "").lower()
+    if not host or re.fullmatch(r"[0-9.]+", host):  # כתובת IP אינה מקור רשמי
+        return None
+    for domain, source in _SOURCE_BY_DOMAIN.items():
+        if domain_match(host, domain):
+            return source
+    return None
+
+
+def is_official_url(url):
+    return official_source_for_url(url) is not None
+
+
+# ---------------------------------------------------------------------------
+# בוט 2: אימות מקור — כל ספק נדחה. אין "כנראה רשמי".
+# ---------------------------------------------------------------------------
+class SourceVerifierBot:
+    name = "מאמת מקור רשמי"
+
+    @staticmethod
+    def verify_feed_url(url):
+        """פיד חייב להיות רשום מראש, מילה במילה, ברישום המקורות."""
+        for s in SOURCES:
+            if url in s["feeds"]:
+                return s
+        return None
+
+    @staticmethod
+    def verify_item(source, title, link, pub, now):
+        """מחזיר (תקין, סיבת דחייה)."""
+        if not title or len(title.strip()) < 8:
+            return False, "כותרת חסרה"
+        if not link:
+            return False, "קישור חסר"
+        owner = official_source_for_url(link)
+        if owner is None:
+            return False, "קישור לא רשמי"
+        if owner["id"] != source["id"]:
+            return False, "קישור לגוף אחר מהפיד"
+        if pub is None:
+            return False, "אין תאריך מדויק מהמקור"
+        if pub > now + timedelta(hours=6):
+            return False, "תאריך עתידי"
+        if now - pub > timedelta(days=35):
+            return False, "ישן מדי לפיד"
+        return True, ""
+
+
+def fetch_official(url, timeout=20):
+    """שליפה עם בדיקת כל הפניה: הפניה לדומיין לא רשמי עוצרת הכול."""
+    if official_source_for_url(url) is None:
+        raise ValueError(f"refusing non-official URL: {host_of(url)}")
+
+    class Guard(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            if official_source_for_url(newurl) is None:
+                raise ValueError(f"redirect to non-official host: {host_of(newurl)}")
+            return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+    opener = urllib.request.build_opener(Guard)
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+    with opener.open(req, timeout=timeout) as r:
+        if official_source_for_url(r.geturl()) is None:
+            raise ValueError(f"final URL not official: {host_of(r.geturl())}")
+        return r.read()
+
+
+# ---------------------------------------------------------------------------
+# בוט 1: איסוף מהעולם — רק פידים רשומים, בלי חיפוש חופשי באינטרנט.
+# ---------------------------------------------------------------------------
+def _item_date(item):
+    for tag in ("pubDate", "published", "updated",
+                "{http://purl.org/dc/elements/1.1/}date", "date"):
+        raw = (item.findtext(tag) or "").strip()
+        if not raw:
+            continue
+        try:
+            d = parsedate_to_datetime(raw)
+            if d:
+                return d.astimezone(timezone.utc) if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+        try:
+            d = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+            return d.astimezone(timezone.utc) if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        except Exception:
+            continue
+    return None
+
+
+def _item_link(item):
+    link = (item.findtext("link") or "").strip()
+    if link:
+        return link
+    for el in item.findall("{http://www.w3.org/2005/Atom}link"):
+        href = (el.get("href") or "").strip()
+        if href and el.get("rel") in (None, "alternate"):
+            return href
+    return ""
+
+
+class WorldCollectorBot:
+    name = "אוסף הודעות מהעולם"
+
+    def __init__(self, fetch_fn=None):
+        # fetch_fn מוזרק בבדיקות; בייצור תמיד fetch_official עם מגן הפניות.
+        self.fetch_fn = fetch_fn or (lambda url, timeout=20: fetch_official(url, timeout))
+
+    def collect(self):
+        """מחזיר (מועמדים, כשלונות). מועמד = הודעה גולמית מהפיד הרשמי."""
+        candidates, failures = [], []
+        for source in SOURCES:
+            for feed_url in source["feeds"]:
+                if SourceVerifierBot.verify_feed_url(feed_url) is None:
+                    failures.append(f"{source['id']}: פיד לא רשום נדחה")
+                    continue
+                try:
+                    root = ET.fromstring(self.fetch_fn(feed_url, timeout=20))
+                except Exception as e:
+                    failures.append(f"{source['nameHe']}: {e}")
+                    continue
+                items = list(root.iter("item")) or \
+                    list(root.iter("{http://www.w3.org/2005/Atom}entry"))
+                for item in items[:40]:
+                    title = re.sub(r"\s+", " ", (item.findtext("title") or
+                        item.findtext("{http://www.w3.org/2005/Atom}title") or "")).strip()
+                    guid = (item.findtext("guid") or
+                            item.findtext("{http://www.w3.org/2005/Atom}id") or "").strip()
+                    candidates.append(dict(source=source, feedUrl=feed_url,
+                                           title=title, link=_item_link(item),
+                                           guid=guid, pub=_item_date(item)))
+        return candidates, failures
+
+
+# ---------------------------------------------------------------------------
+# בוט 3: רלוונטיות — כלל מדויק לכל תחום. אין התאמה = לא נכנס.
+# (מילות מפתח, כותרת עברית, נושאי מחסור, מניות, למה חשוב, חשיבות)
+# ---------------------------------------------------------------------------
+RELEVANCE_RULES = [
+    (("fomc statement", "federal funds rate"),
+     "הבנק המרכזי בארה״ב פרסם החלטת ריבית",
+     ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+     "הריבית קובעת כמה יקר לממן מפעלים ורשת חשמל. ריבית גבוהה יכולה לדחות הרחבת אספקה.", 4),
+    (("monetary policy decision", "monetary policy decisions", "interest rate decision"),
+     "פורסמה החלטת ריבית רשמית של בנק מרכזי",
+     ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+     "הריבית קובעת כמה יקר לממן מפעלים ורשת חשמל. ריבית גבוהה יכולה לדחות הרחבת אספקה.", 4),
+    (("economic projections", "summary of economic projections"),
+     "הבנק המרכזי בארה״ב פרסם תחזיות כלכליות חדשות",
+     ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+     "התחזיות מראות לאן הבנק המרכזי חושב שהריבית והכלכלה הולכות, וזה משפיע על מחיר הכסף לחברות.", 4),
+    (("minutes of the federal open market", "fomc minutes"),
+     "פורסמו פרוטוקולי הדיונים של הבנק המרכזי בארה״ב",
+     ["grid-equipment"], ["GRID"],
+     "הפרוטוקולים מראים איך מקבלי ההחלטות רואים את הכלכלה, ולכן לאן הריבית עשויה לזוז.", 3),
+    (("consumer price index", "cpi for", "inflation"),
+     "פורסם נתון רשמי על אינפלציה",
+     ["copper", "fertilizer", "shipping"], ["COPX", "MOO", "SEA"],
+     "אינפלציה גבוהה לוחצת להשאיר ריבית גבוהה ומייקרת חומרי גלם ושילוח לחברות.", 3),
+    (("employment situation", "unemployment rate", "nonfarm payroll", "jobs report"),
+     "פורסם נתון רשמי על שוק העבודה בארה״ב",
+     ["ai-memory", "copper"], ["MU", "COPX"],
+     "שוק עבודה חזק אומר ביקוש חזק ועובדים קשים לגיוס במפעלים; היחלשות מסמנת האטה בביקוש.", 3),
+    (("gross domestic product", "gdp"),
+     "פורסם נתון רשמי על צמיחת הכלכלה בארה״ב",
+     ["copper", "grid-equipment"], ["COPX", "GRID"],
+     "צמיחה מהירה מגדילה ביקוש לחשמל, מתכות וציוד; האטה מורידה את הלחץ על האספקה.", 3),
+    (("retail sales", "consumer spending", "personal income"),
+     "פורסם נתון רשמי על הוצאות הצרכנים בארה״ב",
+     ["ai-memory", "shipping"], ["MU", "SEA"],
+     "הוצאות צרכנים חזקות מגדילות ביקוש למוצרים, לשילוח ולשבבים.", 3),
+    (("housing starts", "building permits", "new residential construction"),
+     "פורסם נתון רשמי על בניית בתים בארה״ב",
+     ["copper", "grid-equipment"], ["COPX", "GRID"],
+     "יותר בנייה אומרת יותר ביקוש לנחושת, כבלים וציוד חשמל.", 3),
+    (("industrial production", "manufacturing output", "factory orders"),
+     "פורסם נתון רשמי על הייצור התעשייתי בארה״ב",
+     ["copper", "rare-earths", "grid-equipment"], ["COPX", "REMX", "GRID"],
+     "כשמפעלים מייצרים יותר, הם צורכים יותר נחושת, מתכות וציוד חשמל.", 3),
+    (("semiconductor", "chip export", "export controls", "advanced computing"),
+     "פורסם עדכון רשמי על שבבים ובקרת יצוא",
+     ["ai-memory", "rare-earths"], ["MU", "NVDA", "ASML"],
+     "מגבלות יצוא ושבבים קובעות מי יכול לקנות כוח מחשוב, ומחמירות מחסור קיים.", 4),
+    (("artificial intelligence", "data center", "datacenter"),
+     "פורסם עדכון רשמי על בינה מלאכותית ומרכזי נתונים",
+     ["ai-memory", "grid-equipment"], ["MU", "NVDA", "GRID"],
+     "מרכזי נתונים צורכים זיכרון מהיר וחשמל בכמויות גדולות, וזה לב המחסור.", 4),
+    (("critical mineral", "rare earth", "lithium", "cobalt", "graphite"),
+     "פורסם עדכון רשמי על מינרלים חיוניים",
+     ["rare-earths", "copper"], ["REMX", "COPX"],
+     "מינרלים חיוניים הם חומרי הגלם של מגנטים, סוללות ורשת חשמל. האספקה שלהם היא צוואר בקבוק.", 4),
+    (("copper",),
+     "פורסם עדכון רשמי על נחושת",
+     ["copper", "grid-equipment"], ["COPX", "FCX"],
+     "נחושת היא חומר מרכזי בכבלים וברשת החשמל; אספקה הדוקה מעלה מחיר לכורים ועלות ליצרנים.", 3),
+    (("transformer", "grid interconnection", "transmission line", "power grid"),
+     "פורסם עדכון רשמי על רשת החשמל וציוד חשמל",
+     ["grid-equipment", "copper"], ["GRID", "COPX"],
+     "שנאים וקווי הולכה הם צוואר בקבוק: בלעדיהם אי אפשר לחבר מפעלים ומרכזי נתונים לחשמל.", 4),
+    (("electricity generation", "electric power", "power plant", "electricity prices"),
+     "פורסם נתון רשמי על חשמל וייצור חשמל",
+     ["grid-equipment", "copper"], ["GRID", "COPX"],
+     "ביקוש לחשמל הוא ביקוש לשנאים, כבלים ונחושת. כשהוא גדל מהר, המחסור בציוד מחמיר.", 3),
+    (("natural gas storage", "gas inventories", "working gas"),
+     "פורסם נתון רשמי על מלאי הגז הטבעי",
+     ["fertilizer", "grid-equipment"], ["MOO", "NEE"],
+     "מלאי גז נמוך אומר כרית ביטחון קטנה: מחיר הגז, הדשנים והחשמל יכול לקפוץ מהר.", 3),
+    (("liquefied natural gas", "lng export", "natural gas prices"),
+     "פורסם עדכון רשמי על גז טבעי",
+     ["fertilizer", "grid-equipment"], ["MOO", "NEE"],
+     "גז הוא חומר גלם לדשנים ודלק לתחנות כוח. המחיר שלו קובע עלות ייצור.", 3),
+    (("crude oil inventories", "petroleum status", "oil inventories",
+      "crude oil prices", "gasoline prices", "diesel prices"),
+     "פורסם נתון רשמי על נפט ודלקים",
+     ["shipping", "fertilizer"], ["SEA", "XOM", "CVX"],
+     "נפט ודלקים יקרים מייקרים שילוח ודשנים, ומעלים הכנסות לחברות אנרגיה.", 3),
+    (("nuclear reactor", "nuclear power", "uranium"),
+     "פורסם עדכון רשמי על חשמל גרעיני ואורניום",
+     ["uranium", "grid-equipment"], ["URA", "GRID"],
+     "יותר חשמל גרעיני אומר יותר ביקוש לאורניום, ופחות לחץ על שאר מקורות החשמל.", 3),
+    (("solar", "wind turbine", "battery storage", "renewable"),
+     "פורסם עדכון רשמי על אנרגיה מתחדשת ואגירה",
+     ["grid-equipment", "copper", "silver"], ["GRID", "COPX", "SIL"],
+     "אנרגיה מתחדשת ואגירה צורכות כבלים, שנאים, כסף ונחושת, ומגדילות את הלחץ על האספקה.", 3),
+    (("fertilizer", "potash", "ammonia", "crop production", "wheat", "corn crop"),
+     "פורסם עדכון רשמי על חקלאות ודשנים",
+     ["fertilizer", "shipping"], ["MOO", "SEA"],
+     "דשנים ויבולים קובעים מחירי מזון ועלות לחקלאים; מחסור בהם מתגלגל לכל שרשרת המזון.", 3),
+    (("shipping", "strait", "port congestion", "maritime", "vessel"),
+     "פורסם עדכון רשמי על שילוח ימי",
+     ["shipping", "fertilizer"], ["SEA", "MOO"],
+     "שילוח תקוע מייקר הובלת סחורות ומאריך זמני אספקה לכל התעשייה.", 3),
+    (("tariff", "trade deficit", "imports and exports", "trade agreement"),
+     "פורסם עדכון רשמי על סחר ומכסים",
+     ["copper", "rare-earths", "shipping"], ["COPX", "REMX", "SEA"],
+     "מכסים וסחר קובעים מאיפה חומרי גלם מגיעים ובאיזה מחיר, ויכולים להחמיר מחסור.", 3),
+    (("defense contract", "military aid", "missile", "ammunition"),
+     "פורסם עדכון רשמי על ביטחון וציוד צבאי",
+     ["rare-earths", "copper"], ["REMX", "LMT", "RTX"],
+     "ייצור ביטחוני צורך מתכות נדירות, שבבים ונחושת, ומתחרה על אותה אספקה מוגבלת.", 3),
+    (("fda approves", "drug approval", "vaccine", "medical device"),
+     "פורסם עדכון רשמי על תרופות ובריאות",
+     ["ai-memory"], ["LLY", "PFE"],
+     "אישורי תרופות מזיזים חברות בריאות גדולות, והן חלק מהתחומים במעקב.", 3),
+    (("bank stress test", "banking supervision", "financial stability"),
+     "פורסם עדכון רשמי על בנקים ויציבות פיננסית",
+     ["grid-equipment"], ["JPM", "BAC"],
+     "בנקים חזקים מממנים מפעלים ורשת חשמל; לחץ בבנקים מייקר את המימון לכולם.", 3),
+    (("hurricane", "wildfire", "flood damage", "severe weather"),
+     "פורסם עדכון רשמי על מזג אוויר קיצוני",
+     ["shipping", "fertilizer", "grid-equipment"], ["SEA", "MOO", "GRID"],
+     "מזג אוויר קיצוני פוגע בנמלים, ביבולים וברשת החשמל, ויכול ליצור מחסור פתאומי.", 3),
+]
+
+
+class RelevanceBot:
+    name = "מסנן רלוונטיות"
+
+    @staticmethod
+    def classify(title, valid_topics):
+        """מחזיר dict עם כותרת עברית/נושאים/מניות/למה, או None אם לא רלוונטי."""
+        low = " " + title.lower() + " "
+        best = None
+        for keys, he, topics, tickers, why, importance in RELEVANCE_RULES:
+            hits = [k for k in keys if k in low]
+            if not hits:
+                continue
+            # מילה מוקדמת בכותרת היא נושא הידיעה; מאוחרת היא פרט משני.
+            score = (max(len(k) for k in hits) + 10 * len(hits)
+                     + max(0, 40 - min(low.find(k) for k in hits)))
+            if best is None or score > best[0]:
+                best = (score, he, topics, tickers, why, importance, hits)
+        if best is None:
+            return None
+        _, he, topics, tickers, why, importance, hits = best
+        return dict(titleHe=he, topics=[t for t in topics if t in valid_topics],
+                    tickers=tickers, whyHe=why, importance=importance,
+                    matchedKeywords=hits, relevanceScore=best[0])
+
+
+# ---------------------------------------------------------------------------
+# בוט 4: מניעת כפילויות — אותו מידע לא נכנס פעמיים, בשום צורה.
+# ---------------------------------------------------------------------------
+_TRACKING_PARAMS = {"utm_source", "utm_medium", "utm_campaign", "utm_term",
+                    "utm_content", "fbclid", "gclid", "mc_cid", "mc_eid"}
+
+
+def canonical_url(url):
+    p = urllib.parse.urlparse(str(url or ""))
+    host = (p.hostname or "").lower()
+    if host.startswith("www."):
+        host = host[4:]
+    path = re.sub(r"/+$", "", p.path or "/") or "/"
+    query = urllib.parse.urlencode(sorted(
+        (k, v) for k, v in urllib.parse.parse_qsl(p.query)
+        if k.lower() not in _TRACKING_PARAMS))
+    return f"{host}{path}" + (f"?{query}" if query else "")
+
+
+def normalize_title(title):
+    t = re.sub(r"[^a-z0-9\u0590-\u05ff ]+", " ", str(title or "").lower())
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _tokens(title):
+    return {w for w in normalize_title(title).split() if len(w) > 2}
+
+
+def fingerprint(url):
+    return hashlib.sha256(canonical_url(url).encode()).hexdigest()[:16]
+
+
+class DedupBot:
+    name = "מונע כפילויות"
+
+    def __init__(self, existing_events):
+        self.urls, self.titles, self.clusters, self.guids = set(), set(), set(), set()
+        self.recent = []  # (tokens, date) לדמיון תוכן
+        for e in existing_events or []:
+            self.register(e)
+
+    def register(self, e):
+        if e.get("sourceUrl"):
+            self.urls.add(canonical_url(e["sourceUrl"]))
+        for t in (e.get("sourceTitle"), e.get("titleHe")):
+            if t:
+                self.titles.add(normalize_title(t))
+        if e.get("clusterKey"):
+            self.clusters.add(e["clusterKey"])
+        if e.get("sourceGuid"):
+            self.guids.add(e["sourceGuid"])
+        toks = _tokens(e.get("sourceTitle") or e.get("titleHe") or "")
+        if toks:
+            self.recent.append((toks, str(e.get("sourceDateIso") or "")[:10]))
+
+    def is_duplicate(self, title, link, guid, pub, cluster):
+        if canonical_url(link) in self.urls:
+            return "אותו קישור כבר קיים"
+        if guid and guid in self.guids:
+            return "אותו מזהה מקור כבר קיים"
+        if cluster in self.clusters:
+            return "אותו אירוע כבר קיים"
+        norm = normalize_title(title)
+        pub_day = pub.date().isoformat() if pub else ""
+        if norm in self.titles:
+            # אותה כותרת בדיוק באותו יום = כפילות; כותרת חוזרת בחודש אחר
+            # (למשל נתון חודשי) היא מידע חדש.
+            for toks, day in self.recent:
+                if day == pub_day and toks == _tokens(title):
+                    return "אותה כותרת באותו יום"
+        toks = _tokens(title)
+        if len(toks) >= 5:
+            for other, day in self.recent:
+                if day and pub_day and abs(
+                        (datetime.fromisoformat(pub_day) -
+                         datetime.fromisoformat(day)).days) > 3:
+                    continue
+                union = toks | other
+                if union and len(toks & other) / len(union) >= 0.82:
+                    return "תוכן כמעט זהה לידיעה קיימת"
+        return ""
+
+
+def dedupe_events(events):
+    """מנקה כפילויות קיימות: שומר נבדק > דווח, חשיבות, חדש יותר."""
+    kept, removed = [], 0
+    ranked = sorted(events or [], key=lambda e: (
+        1 if e.get("verificationLevel") == "checked" else 0,
+        e.get("importance") or 0, str(e.get("fetchedAt") or "")), reverse=True)
+    bot = DedupBot([])
+    for e in ranked:
+        pub = None
+        try:
+            pub = datetime.fromisoformat(
+                str(e.get("sourceDateIso") or "")[:10]).replace(tzinfo=timezone.utc)
+        except Exception:
+            pass
+        dup = bot.is_duplicate(e.get("sourceTitle") or e.get("titleHe") or "",
+                               e.get("sourceUrl") or "", e.get("sourceGuid") or "",
+                               pub, e.get("clusterKey") or "")
+        if dup:
+            removed += 1
+            continue
+        bot.register(e)
+        kept.append(e)
+    return kept, removed
+
+
+# ---------------------------------------------------------------------------
+# בוט 5: חוויית אתר — בודק ומדווח, לא משנה אתר ולא חוסם עדכון נתונים.
+# ---------------------------------------------------------------------------
+class UxAuditBot:
+    name = "בודק חוויית אתר"
+
+    @staticmethod
+    def audit(board, now, root=ROOT):
+        findings = []
+        events = board.get("events") or []
+        cutoff = (now - timedelta(days=30)).date().isoformat()
+        recent = [e for e in events if str(e.get("sourceDateIso") or "")[:10] >= cutoff]
+        if len(recent) < 10:
+            findings.append(dict(severity="גבוה", check="feed-thin",
+                titleHe=f"פיד העדכונים דל: {len(recent)} עדכונים ב־30 הימים האחרונים",
+                evidenceHe="יעד: לפחות 10 עדכונים רשמיים בחודש."))
+        for e in events:
+            if e.get("sourceUrl") and not is_official_url(e["sourceUrl"]):
+                findings.append(dict(severity="קריטי", check="non-official",
+                    titleHe="עדכון עם קישור לא רשמי",
+                    evidenceHe=f"{e.get('titleHe')} · {host_of(e['sourceUrl'])}"))
+            if not e.get("sourceDateIso"):
+                findings.append(dict(severity="גבוה", check="no-date",
+                    titleHe="עדכון בלי תאריך מקור",
+                    evidenceHe=str(e.get("titleHe") or e.get("id"))))
+        _, dup_removed = dedupe_events(events)
+        if dup_removed:
+            findings.append(dict(severity="גבוה", check="duplicates",
+                titleHe=f"נמצאו {dup_removed} כפילויות בעדכונים",
+                evidenceHe="בוט הכפילויות מנקה אותן בכל ריצה."))
+        try:
+            html = (root / "index.html").read_text(encoding="utf-8")
+            sw = (root / "sw.js").read_text(encoding="utf-8")
+            ids = re.findall(r'\bid="([^"]+)"', html)
+            dup_ids = sorted({i for i in ids if ids.count(i) > 1})
+            if dup_ids:
+                findings.append(dict(severity="בינוני", check="dup-id",
+                    titleHe="מזהי HTML כפולים", evidenceHe=", ".join(dup_ids[:5])))
+            m = re.search(r"shortages-v(\d+)", sw)
+            r = re.search(r"register\('sw\.js\?v=(\d+)'\)", html)
+            if m and r and m.group(1) != r.group(1):
+                findings.append(dict(severity="גבוה", check="sw-version",
+                    titleHe="גרסת מטמון לא תואמת לרישום",
+                    evidenceHe=f"sw=v{m.group(1)} register=v{r.group(1)}"))
+            for bad in ("[object Object]", "undefined", "NaN"):
+                visible = re.sub(r"<script.*?</script>", "", html, flags=re.S)
+                if bad in visible:
+                    findings.append(dict(severity="גבוה", check="broken-text",
+                        titleHe=f"טקסט שבור באתר: {bad}", evidenceHe="נמצא ב־HTML הנראה."))
+            if 'name="viewport"' not in html:
+                findings.append(dict(severity="בינוני", check="viewport",
+                    titleHe="חסר viewport למובייל", evidenceHe="index.html"))
+            if len(html) > 400_000:
+                findings.append(dict(severity="בינוני", check="page-weight",
+                    titleHe="דף כבד", evidenceHe=f"{len(html)//1024}KB"))
+        except Exception as e:
+            findings.append(dict(severity="בינוני", check="ux-read",
+                titleHe="לא הצלחנו לקרוא את האתר לבדיקה", evidenceHe=str(e)))
+        return findings
+
+
+# ---------------------------------------------------------------------------
+# מנהל הצוות: אוסף -> מאמת -> מסנן -> מנקה כפילויות -> מפרסם -> בודק אתר.
+# ---------------------------------------------------------------------------
+MAX_PER_SOURCE = 8
+MAX_PER_RUN = 40
+MAX_AUTO_EVENTS = 300
+
+
+def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
+    """מריץ את כל הבוטים על board. מחזיר (נוספו, כשלונות, סטטיסטיקה)."""
+    events = board.setdefault("events", [])
+    valid_topics = {t.get("slug") for t in board.get("topics", [])}
+    collector = WorldCollectorBot(fetch_fn)
+    candidates, failures = collector.collect()
+    rejected = {}
+    def reject(reason):
+        rejected[reason] = rejected.get(reason, 0) + 1
+
+    dedup = DedupBot(events)
+    per_source, added = {}, 0
+    next_id = max([int(e.get("id") or 0) for e in events] + [5000]) + 1
+    # החדשים קודם, כדי שמכסת הריצה תלך למידע הכי עדכני.
+    candidates.sort(key=lambda c: c["pub"] or datetime.min.replace(tzinfo=timezone.utc),
+                    reverse=True)
+    for c in candidates:
+        if added >= MAX_PER_RUN:
+            reject("מכסת ריצה")
+            continue
+        source = c["source"]
+        if per_source.get(source["id"], 0) >= MAX_PER_SOURCE:
+            reject("מכסת מקור")
+            continue
+        ok, reason = SourceVerifierBot.verify_item(
+            source, c["title"], c["link"], c["pub"], now)
+        if not ok:
+            reject(reason)
+            continue
+        rel = RelevanceBot.classify(c["title"], valid_topics)
+        if rel is None:
+            reject("לא רלוונטי למחסורים/תחומים")
+            continue
+        cluster = "official-" + fingerprint(c["link"])
+        dup = dedup.is_duplicate(c["title"], c["link"], c["guid"], c["pub"], cluster)
+        if dup:
+            reject("כפילות: " + dup)
+            continue
+        title_he = rel["titleHe"]
+        if any(e.get("titleHe") == title_he for e in events):
+            # אותה כותרת עברית מגוף אחר נראית ככפילות במסך: מוסיפים מי פרסם.
+            title_he = f"{title_he} ({source.get('short') or source['nameHe']})"
+        ev = dict(
+            id=next_id, titleHe=title_he, categoryHe="הודעה רשמית",
+            whatChangedHe=(f"{rel['titleHe']}. ההודעה פורסמה באתר הרשמי של "
+                           f"{source['nameHe']}, והכותרת המקורית מוצגת מתחת. "
+                           "התוכן טרם נבדק לעומק."),
+            whyImportantHe=rel["whyHe"] + " מוצג כדיווח רשמי ואינו משפיע על הציון.",
+            affectedTopics=rel["topics"], tickers=rel["tickers"],
+            importance=rel["importance"], clusterKey=cluster,
+            sourceName=source["nameHe"], sourceUrl=c["link"],
+            sourceTitle=c["title"], sourceGuid=c["guid"] or None,
+            sourceDomain=host_of(c["link"]), sourceKind=source["kind"],
+            officialVerified=True,
+            officialVerificationHe="מקור רשמי מאומת: דומיין ברשימה הסגורה, קישור באותו גוף, תאריך מהמקור.",
+            relevanceHe="רלוונטי כי: " + ", ".join(rel["matchedKeywords"]),
+            fetchedAt=now.isoformat().replace("+00:00", "Z"))
+        next_id += 1
+        try:
+            stamp_fn(ev, c["pub"], "תאריך ושעת פרסום מההודעה הרשמית")
+        except Exception:
+            reject("תאריך לא תקין")
+            continue
+        mark_reported_fn(ev)
+        events.insert(0, ev)
+        dedup.register(ev)
+        per_source[source["id"]] = per_source.get(source["id"], 0) + 1
+        added += 1
+
+    # ניקוי כפילויות קיימות + תקרה: לא צוברים אותו מידע ולא מנפחים קובץ.
+    cleaned, dup_removed = dedupe_events(events)
+    auto = [e for e in cleaned if str(e.get("clusterKey") or "").startswith("official-")
+            and e.get("verificationLevel") == "reported"]
+    if len(auto) > MAX_AUTO_EVENTS:
+        auto.sort(key=lambda e: str(e.get("sourceDateIso") or ""), reverse=True)
+        drop = {id(e) for e in auto[MAX_AUTO_EVENTS:]}
+        cleaned = [e for e in cleaned if id(e) not in drop]
+    board["events"] = cleaned
+
+    ux = UxAuditBot.audit(board, now)
+    stats = dict(
+        updatedAt=now.isoformat().replace("+00:00", "Z"),
+        roles=[WorldCollectorBot.name, SourceVerifierBot.name,
+               RelevanceBot.name, DedupBot.name, UxAuditBot.name],
+        sourcesRegistered=len(SOURCES),
+        feedsRegistered=sum(len(s["feeds"]) for s in SOURCES),
+        candidates=len(candidates), added=added,
+        rejected=rejected, duplicatesRemoved=dup_removed,
+        eventsTotal=len(cleaned),
+        uxFindings=ux,
+        noteHe=("בוטים חינמיים בלי AI: איסוף רק ממקורות רשמיים רשומים, "
+                "אימות דומיין ותאריך, סינון רלוונטיות, מניעת כפילויות "
+                "ובדיקת חוויית אתר. פריט אוטומטי לא משפיע על ציון."))
+    board["botTeam"] = stats
+    board["officialUpdatesAdded"] = added
+    return added, failures, stats
