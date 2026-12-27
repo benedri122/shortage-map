@@ -219,6 +219,122 @@ def rss_events(board, now, fetch_fn=fetch):
             break
     return added, failures
 
+
+# --- Official updates only: government / central bank / energy agency ---
+# Ben's rule (26.12.2026): updates come only from official announcements.
+# These are the official RSS feeds of the Federal Reserve (monetary policy),
+# the U.S. Energy Information Administration and the U.S. Department of
+# Energy. Every item carries source + link + exact publication date, a
+# Hebrew headline that says what happened, and the original title small
+# underneath. Level is "reported, not yet checked": the announcement is
+# official, but its content was not deep-checked, so it never moves a score.
+OFFICIAL_FEEDS = [
+    ("https://www.federalreserve.gov/feeds/press_monetary.xml",
+     "הבנק המרכזי של ארה״ב (Federal Reserve)"),
+    ("https://www.eia.gov/rss/todayinenergy.xml",
+     "מנהל המידע האנרגטי של ארה״ב (EIA)"),
+    ("https://www.energy.gov/rss/hgeo/2282977",
+     "משרד האנרגיה של ארה״ב"),
+]
+# keyword -> (Hebrew headline, topics, tickers, why it matters)
+OFFICIAL_KEYWORDS = [
+    (("fomc statement",), "הבנק המרכזי בארה״ב פרסם החלטת ריבית",
+     ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+     "הריבית קובעת כמה יקר לממן מפעלים ורשת חשמל. ריבית גבוהה יכולה לדחות הרחבת אספקה."),
+    (("economic projections",), "הבנק המרכזי בארה״ב פרסם תחזיות כלכליות חדשות",
+     ["grid-equipment", "ai-memory"], ["GRID", "MU"],
+     "התחזיות מראות לאן הבנק המרכזי חושב שהריבית והכלכלה הולכות, וזה משפיע על מחיר הכסף לחברות."),
+    (("minutes of",), "פורסמו פרוטוקולי הדיונים של הבנק המרכזי בארה״ב",
+     ["grid-equipment"], ["GRID"],
+     "הפרוטוקולים מראים איך מקבלי ההחלטות רואים את הכלכלה, ולכן לאן הריבית עשויה לזוז."),
+    (("natural gas storage", "gas inventories", "gas storage"),
+     "פורסם נתון רשמי על מלאי הגז הטבעי",
+     ["fertilizer", "grid-equipment"], ["MOO", "NEE"],
+     "מלאי גז נמוך אומר כרית ביטחון קטנה: מחיר הגז, הדשנים והחשמל יכול לקפוץ מהר."),
+    (("nuclear",), "פורסם עדכון רשמי על חשמל גרעיני בארה״ב",
+     ["uranium", "grid-equipment"], ["URA", "GRID"],
+     "יותר חשמל גרעיני אומר יותר ביקוש לאורניום, ופחות לחץ על שאר מקורות החשמל."),
+    (("diesel", "refiner", "petroleum", "crude oil", "oil inventories", "oil flows", "chokepoint"),
+     "פורסם נתון רשמי על נפט ודלקים",
+     ["shipping", "fertilizer"], ["SEA", "XOM", "CVX"],
+     "נפט ודלקים יקרים מייקרים שילוח ודשנים, ומעלים הכנסות לחברות אנרגיה."),
+    (("electricity", "generation", "grid", "power"),
+     "פורסם נתון רשמי על חשמל ורשת החשמל",
+     ["grid-equipment", "copper"], ["GRID", "COPX"],
+     "ביקוש לחשמל הוא ביקוש לשנאים, כבלים ונחושת. כשהוא גדל מהר, המחסור בציוד מחמיר."),
+    (("lng", "natural gas"), "פורסם עדכון רשמי על גז טבעי",
+     ["fertilizer", "grid-equipment"], ["MOO", "NEE"],
+     "גז הוא חומר גלם לדשנים ודלק לתחנות כוח. המחיר שלו קובע עלות ייצור."),
+    (("critical mineral", "mining", "minerals"),
+     "פורסם עדכון רשמי על מינרלים חיוניים",
+     ["rare-earths", "copper"], ["REMX", "COPX"],
+     "מינרלים חיוניים הם חומרי הגלם של מגנטים, שבבים ורשת חשמל. אספקה שלהם היא צוואר בקבוק."),
+    (("coal",), "פורסם עדכון רשמי על פחם ואנרגיה",
+     ["shipping"], ["SEA"],
+     "פחם עדיין מייצר חלק מהחשמל בעולם, ומחירו משפיע על שילוח ועל עלות החשמל."),
+]
+OFFICIAL_FALLBACK = ("פורסמה הודעה רשמית חדשה על אנרגיה וכלכלה",
+                     ["grid-equipment"], ["GRID"],
+                     "הודעה רשמית מהגוף שמפרסם את הנתונים עצמו. הכותרת המקורית מוצגת מתחת.")
+
+def official_updates(board, now, fetch_fn=fetch):
+    """Fill the updates feed from official announcements only.
+
+    Backfills the last 21 days (so the feed is not empty after the
+    official-only switch), then keeps adding new announcements.
+    Deduped by link/cluster; at most 8 per feed per run."""
+    events = board.setdefault("events", [])
+    seen_url = {(e.get("sourceUrl") or "") for e in events}
+    seen_cluster = {e.get("clusterKey") for e in events if e.get("clusterKey")}
+    valid_topics = {t.get("slug") for t in board.get("topics", [])}
+    next_id = max([int(e.get("id") or 0) for e in events] + [5000]) + 1
+    added, failures = 0, []
+    for url, source_name in OFFICIAL_FEEDS:
+        try:
+            root = ET.fromstring(fetch_fn(url, timeout=20))
+        except Exception as e:
+            failures.append(f"official {source_name}: {e}")
+            continue
+        per_feed = 0
+        for item in root.iter("item"):
+            if per_feed >= 8:
+                break
+            title = (item.findtext("title") or "").strip()
+            link = (item.findtext("link") or "").strip()
+            pub = rss_pub(item)
+            if not title or not link or not pub:
+                continue  # no source/link/date -> not displayed
+            if pub > now + timedelta(hours=6) or now - pub > timedelta(days=21):
+                continue
+            cluster = "official-rss-" + link.rstrip("/")[-60:]
+            if link in seen_url or cluster in seen_cluster:
+                continue
+            low = title.lower()
+            title_he, topics, tickers, why = OFFICIAL_FALLBACK
+            for keys, he, tp, tk, why_he in OFFICIAL_KEYWORDS:
+                if any(k in low for k in keys):
+                    title_he, topics, tickers, why = he, tp, tk, why_he
+                    break
+            ev = {"id": next_id, "titleHe": title_he, "categoryHe": "הודעה רשמית",
+                  "whatChangedHe": f"{title_he}. ההודעה פורסמה באתר הרשמי, והכותרת המקורית מוצגת מתחת. התוכן טרם נבדק לעומק.",
+                  "whyImportantHe": why + " מוצג כדיווח רשמי ואינו משפיע על הציון.",
+                  "affectedTopics": [t for t in topics if t in valid_topics],
+                  "tickers": tickers, "importance": 4 if "החלטת ריבית" in title_he else 3,
+                  "clusterKey": cluster, "sourceName": source_name,
+                  "sourceUrl": link, "sourceTitle": title,
+                  "fetchedAt": now.isoformat().replace("+00:00", "Z")}
+            next_id += 1
+            try:
+                stamp_source_date(ev, pub, "תאריך ושעת פרסום מההודעה הרשמית")
+            except Exception:
+                continue
+            mark_reported(ev)
+            events.insert(0, ev)
+            seen_url.add(link); seen_cluster.add(cluster)
+            added += 1; per_feed += 1
+    board["officialUpdatesAdded"] = added
+    return added, failures
+
 # --- Hourly company tracking (exposures + leaders + watchlist) ---
 PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
 RSS_MAX_AGE_HOURS = 48         # only fresh headlines become updates
@@ -899,6 +1015,8 @@ def main():
     rss_added, rss_failures = rss_events(board, now)
     failures += rss_failures
     board["rssAdded"] = rss_added
+    official_added, official_failures = official_updates(board, now)
+    failures += official_failures
     radar_added, radar_failures, radar_stats = relevance_radar(board, now, get)
     failures += radar_failures
     board["radarUpdatesAdded"] = radar_added
