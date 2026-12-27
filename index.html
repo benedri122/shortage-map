@@ -1272,7 +1272,7 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  <div class="pref-group">כל התחומים העיקריים: 11 תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+(d.etf?' · קרן '+d.etf:''),(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
  <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+(d.etf?' · קרן '+d.etf:''),(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
  <div class="pref-group">מניות ישראליות מרכזיות מהבורסה בתל אביב</div><div class="pref-chips">${[['LUMI.TA','לאומי'],['POLI.TA','פועלים'],['ESLT.TA','אלביט מערכות'],['TEVA.TA','טבע'],['DSCT.TA','דיסקונט'],['MZTF.TA','מזרחי טפחות'],['PHOE.TA','הפניקס'],['TSEM.TA','טאואר']].map(([k,n])=>chip('tickers',k,n+' ('+k+')',p.tickers.includes(k))).join('')}</div>
- <p class="small">אפשר לחפש למעלה גם שם בעברית, למשל ״טבע״ או ״לאומי״. הרשימה הישראלית כרגע חלקית ומתועדת מהבורסה, נכון ל־25.12.2026; אין בה מחירים.</p>
+ <p class="small">אפשר לחפש למעלה גם שם בעברית, למשל ״טבע״ או ״לאומי״. ברשימה כל 548 המניות הנסחרות בתל אביב, נכון ל־27.12.2026; אין בה מחירים.</p>
  <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,stockLabel(x.ticker,x.nameHe),p.tickers.includes(x.ticker))).join('')}</div>
  <div class="pref-actions"><button class="pref-save" id="prefSave">שמור והתאם לי את האפליקציה</button><button class="pref-all" id="prefAll">הכול מעניין אותי</button></div></div>`;
  $$('#prefsBox [data-pref]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.pref.split(/:(.+)/).filter(Boolean);
@@ -1678,7 +1678,7 @@ let SYM=null,SYM_MAP=null,SYM_P=null,TASE=null,TASE_MAP=null;
 function loadSymbols(){if(SYM&&TASE)return Promise.resolve(SYM);
  if(!SYM_P)SYM_P=Promise.all([
   fetch('symbols.json?v=30').then(r=>r.ok?r.json():null).catch(()=>null),
-  fetch('tase-symbols.json?v=48').then(r=>r.ok?r.json():null).catch(()=>null)
+  fetch('tase-symbols.json?v=49').then(r=>r.ok?r.json():null).catch(()=>null)
  ]).then(([d,il])=>{
    if(d&&Array.isArray(d.symbols)){SYM=d;SYM_MAP=new Map(d.symbols.map(r=>[r[0],r]))}
    if(il&&Array.isArray(il.symbols)){TASE=il;TASE_MAP=new Map(il.symbols.map(r=>[r[0],r]))}
@@ -2057,7 +2057,7 @@ function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=
 function examine(t){const d=examineData(t);if(!d.t)return'';
  const dir=symInfo(d.t);
  const dirLine=dir?(dir.tase
-  ?`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת בבורסה בתל אביב${dir.inTA125?' · מניה במדד ת״א־125':''}${dir.weight!=null?' · משקל במדד '+fmt(dir.weight,2)+'%':''} · לפי הבורסה בתל אביב, נכון ל־25.12.2026. לא מוצג מחיר, כי עוד לא אומת מחיר עם מקור, תאריך ויחידה.</p>`
+  ?`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת בבורסה בתל אביב${dir.inTA125?' · מניה במדד ת״א־125':''}${dir.weight!=null?' · משקל במדד '+fmt(dir.weight,2)+'%':''} · לפי רשימת המניות הנסחרות בתל אביב, נכון ל־27.12.2026. לא מוצג מחיר, כי עוד לא אומת מחיר עם מקור, תאריך ויחידה.</p>`
   :`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`):'';
  return `${haltLine(d.t)}${dirLine}${briefCard(d.t)}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן כדי לראות הסבר</span></summary>
  <p><b>${esc(stockLabel(d.t,d.q?.nameHe))}</b>${d.q?.price?` · $${fmt(d.q.price,2)} <span class="small">נכון ל־${esc(d.q.priceDate||'לא ידוע')}${d.q.sourceName?' · '+esc(d.q.sourceName):''}</span>`:''} ${changeChip(d.q?.changePercent)}${d.q?.dividendLabelHe?' <span class="tag">'+esc(d.q.dividendLabelHe)+'</span>':''}</p>

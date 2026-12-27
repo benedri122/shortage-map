@@ -1,15 +1,43 @@
 {
- "updatedAt": "2026-12-25",
- "source": "הבורסה לניירות ערך בתל אביב, אתר נתוני השוק הרשמי (מקור רשמי)",
+ "updatedAt": "2026-12-27",
+ "source": "רשימת המניות הנסחרות בבורסה בתל אביב, StockAnalysis (מקור ציבורי, מתעדכן יומית); שמות בעברית, מספרי נייר ומשקלים למניות המובילות מהבורסה בתל אביב, נכון ל־25.12.2026",
  "sourceUrls": [
+  "https://stockanalysis.com/list/tel-aviv-stock-exchange/",
   "https://market.tase.co.il/en/market_data/index/137/major_data",
   "https://market.tase.co.il/en/market_data/index/147/components/index_weight"
  ],
- "count": 41,
+ "count": 548,
  "ta125Count": 11,
- "complete": false,
- "noteHe": "רשימה חלקית ומתועדת: מניות מובילות ממדד ת״א־125 ומניות ממדד ת״א־SME60, נכון ל־25.12.2026, מהבורסה בתל אביב. זו אינה כל רשימת המניות בתל אביב. אין כאן מחירים, כי לא אומת מחיר עם מקור, תאריך ויחידה.",
+ "complete": true,
+ "noteHe": "כל 548 המניות הנסחרות בבורסה בתל אביב לפי הרשימה הציבורית, נכון ל־27.12.2026. שמות בעברית יש למניות המובילות מהבורסה; לשאר מוצג השם באנגלית. אין כאן מחירים, כי לא אומת מחיר עם מקור, תאריך ויחידה.",
  "symbols": [
+  [
+   "CYBR.TA",
+   "",
+   "Palo Alto Networks, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TEVA.TA",
+   "טבע",
+   "TEVA",
+   629014,
+   5.21157,
+   "",
+   1
+  ],
+  [
+   "ESLT.TA",
+   "אלביט מערכות",
+   "ELBIT SYSTEMS",
+   1081124,
+   6.06064,
+   "",
+   1
+  ],
   [
    "LUMI.TA",
    "לאומי",
@@ -29,48 +57,12 @@
    1
   ],
   [
-   "ESLT.TA",
-   "אלביט מערכות",
-   "ELBIT SYSTEMS",
-   1081124,
-   6.06064,
-   "",
-   1
-  ],
-  [
-   "DSCT.TA",
-   "דיסקונט",
-   "DISCOUNT",
-   691212,
-   3.91614,
-   "בנקים",
-   1
-  ],
-  [
-   "TEVA.TA",
-   "טבע",
-   "TEVA",
-   629014,
-   5.21157,
-   "",
-   1
-  ],
-  [
    "MZTF.TA",
    "מזרחי טפחות",
    "MIZRAHI TEFAHOT",
    695437,
    3.41144,
    "בנקים",
-   1
-  ],
-  [
-   "MGDL.TA",
-   "מגדל החזקות",
-   "MIGDAL HOLDINGS",
-   1081165,
-   1.2802,
-   "ביטוח",
    1
   ],
   [
@@ -83,6 +75,60 @@
    1
   ],
   [
+   "PHOE.TA",
+   "הפניקס",
+   "PHOENIX",
+   767012,
+   4.22905,
+   "ביטוח",
+   1
+  ],
+  [
+   "AZRG.TA",
+   "",
+   "Azrieli Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DSCT.TA",
+   "דיסקונט",
+   "DISCOUNT",
+   691212,
+   3.91614,
+   "בנקים",
+   1
+  ],
+  [
+   "HARL.TA",
+   "",
+   "Harel Insurance Investments & Financial Services Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ENLT.TA",
+   "",
+   "Enlight Renewable Energy Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "OPCE.TA",
+   "",
+   "OPC Energy Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
    "MMHD.TA",
    "מנורה מבטחים",
    "MENORA MIV HLD",
@@ -92,13 +138,859 @@
    1
   ],
   [
-   "PHOE.TA",
-   "הפניקס",
-   "PHOENIX",
-   767012,
-   4.22905,
+   "NVMI.TA",
+   "",
+   "Nova Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CLIS.TA",
+   "",
+   "Clal Finance and Insurance Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MGDL.TA",
+   "מגדל החזקות",
+   "MIGDAL HOLDINGS",
+   1081165,
+   1.2802,
    "ביטוח",
    1
+  ],
+  [
+   "FIBI.TA",
+   "",
+   "First International Bank of Israel Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BIG.TA",
+   "",
+   "BIG Shopping Centers Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NWMD.TA",
+   "",
+   "NewMed Energy - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BEZQ.TA",
+   "",
+   "Bezeq The Israel Telecommunication Corp. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORA.TA",
+   "",
+   "Ormat Technologies, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MGOR.TA",
+   "",
+   "Mega Or Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MLSR.TA",
+   "",
+   "Melisron Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ICL.TA",
+   "",
+   "ICL Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NXSN.TA",
+   "",
+   "NextVision Stabilized Systems, Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NICE.TA",
+   "",
+   "NICE Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DORL.TA",
+   "",
+   "Doral Group Renewable Energy Resources Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DLEKG.TA",
+   "",
+   "Delek Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NVPT.TA",
+   "",
+   "Navitas Petroleum, Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SPEN.TA",
+   "",
+   "Shapir Engineering and Industry Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ENRG.TA",
+   "",
+   "Energix - Renewable Energies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STRS.TA",
+   "",
+   "Strauss Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TASE.TA",
+   "",
+   "The Tel-Aviv Stock Exchange Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CAMT.TA",
+   "",
+   "Camtek Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KEN.TA",
+   "",
+   "Kenon Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELAL.TA",
+   "",
+   "El Al Israel Airlines Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MTRX.TA",
+   "",
+   "Matrix IT Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FTAL.TA",
+   "",
+   "Fattal Holdings (1998) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SKBN.TA",
+   "",
+   "Shikun & Binui Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MVNE.TA",
+   "",
+   "Mivne Real Estate (K.D) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FIBIH.TA",
+   "",
+   "F.I.B.I. Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMOT.TA",
+   "",
+   "Amot Investments Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MTAV.TA",
+   "",
+   "Meitav Investment House Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELTR.TA",
+   "",
+   "Electra Limited",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PAZ.TA",
+   "",
+   "Paz Retail And Energy Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MSKE.TA",
+   "",
+   "Meshek Energy - Renewable Energies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GVYM.TA",
+   "",
+   "Gav-Yam Lands Corp. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AFPR.TA",
+   "",
+   "AFI Properties Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BSEN.TA",
+   "",
+   "Bet Shemesh Engines Holdings (1997) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISRO.TA",
+   "",
+   "Isrotel Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DIMRI.TA",
+   "",
+   "Y.H. Dimri Construction & Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SAE.TA",
+   "",
+   "Shufersal Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "VRDS.TA",
+   "",
+   "Veridis Environment Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PTNR.TA",
+   "",
+   "Partner Communications Company Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FORTY.TA",
+   "",
+   "Formula Systems (1985) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NYAX.TA",
+   "",
+   "Nayax Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALHE.TA",
+   "",
+   "Alony-Hetz Properties & Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARPT.TA",
+   "",
+   "Airport City Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TDHR.TA",
+   "",
+   "Tidhar Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CEL.TA",
+   "",
+   "Cellcom Israel Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORL.TA",
+   "",
+   "Oil Refineries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ILCO.TA",
+   "",
+   "Israel Corporation Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HLAN.TA",
+   "",
+   "Hilan Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DELG.TA",
+   "",
+   "Delta Galil Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ECNR.TA",
+   "",
+   "Econergy Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISRA.TA",
+   "",
+   "Isramco Negev 2 Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ONE.TA",
+   "",
+   "One Software Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RATI.TA",
+   "",
+   "Ratio Energies - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NOFR.TA",
+   "",
+   "O.Y. Nofar Energy Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IBI.TA",
+   "",
+   "I.B.I. Investment House Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ASHG.TA",
+   "",
+   "Ashtrom Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TRPZ.TA",
+   "",
+   "Turpaz Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GNRS.TA",
+   "",
+   "Generation Capital Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ENOG.TA",
+   "",
+   "Energean plc",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KSTN.TA",
+   "",
+   "Keystone Infra Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MAXO.TA",
+   "",
+   "Max Stock Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AURA.TA",
+   "",
+   "Aura Investments Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YHNF.TA",
+   "",
+   "M.Yochananof and Sons (1988) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LAPD.TA",
+   "",
+   "Lapidoth Capital Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RMLI.TA",
+   "",
+   "Rami Levi Chain Stores Hashikma Marketing 2006 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMPA.TA",
+   "",
+   "Ampa Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FOX.TA",
+   "",
+   "Fox-Wizel Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RIT1.TA",
+   "",
+   "Reit 1 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AYAL.TA",
+   "",
+   "Ayalon Insurance Company Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "INRM.TA",
+   "",
+   "Inrom Construction Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IDIN.TA",
+   "",
+   "I.D.I. Insurance Company Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UMH.TA",
+   "",
+   "UMH Properties, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IES.TA",
+   "",
+   "I.E.S Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "OPK.TA",
+   "",
+   "OPKO Health, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EQTL.TA",
+   "",
+   "Equital Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SBEN.TA",
+   "",
+   "Shikun & Binui Energy Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UNMI.TA",
+   "",
+   "Universal Motors Israel Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DRTS.TA",
+   "",
+   "Alpha Tau Medical Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LAHAV.TA",
+   "",
+   "Lahav LR Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVSR.TA",
+   "",
+   "Avisror and Sons Building and Development Works Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MISH.TA",
+   "",
+   "Mivtach Shamir Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISCD.TA",
+   "",
+   "Isracard Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISRS.TA",
+   "",
+   "Isras Investment Company Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SANO1.TA",
+   "",
+   "Sano Bruno's Enterprises Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SCOP.TA",
+   "",
+   "Scope Metals Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLSR.TA",
+   "",
+   "Blue Square Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DNYA.TA",
+   "",
+   "Danya Cebus Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISCN.TA",
+   "",
+   "Israel Canada (T.R.) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AFHL.TA",
+   "",
+   "Afcon Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MRIN.TA",
+   "",
+   "Y.D. More Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RMON.TA",
+   "",
+   "Rimon Consulting & Management Services Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRZN.TA",
+   "",
+   "Y. D. Barzani Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISHI.TA",
+   "",
+   "Israel Shipyards Industries Ltd",
+   null,
+   null,
+   "",
+   0
   ],
   [
    "TLSY.TA",
@@ -110,83 +1002,110 @@
    1
   ],
   [
-   "TATT.TA",
+   "DLTI.TA",
    "",
-   "TAT TECHNO",
-   1082726,
-   4.40897,
-   "",
-   0
-  ],
-  [
-   "MNRT.TA",
-   "",
-   "MENIVIM REIT",
-   1140573,
-   3.34851,
+   "Delta Israel Brands Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "SOLR.TA",
+   "RPOL.TA",
    "",
-   "SOLAER",
-   1172287,
-   3.29256,
-   "",
-   0
-  ],
-  [
-   "QLTU.TA",
-   "קווליטאו",
-   "QUALITAU",
-   1083955,
-   3.25069,
+   "RP Optical Lab Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "SLARL.TA",
+   "VILR.TA",
    "",
-   "SELLA REAL EST",
-   1109644,
-   3.16398,
-   "",
-   0
-  ],
-  [
-   "DLEA.TA",
-   "",
-   "DELEK AUTOMOTIV",
-   829010,
-   2.91741,
+   "Villar International Ltd.",
+   null,
+   null,
    "",
    0
   ],
   [
-   "BWAY.TA",
+   "AZRM.TA",
    "",
-   "BRAINSWAY",
-   1100718,
-   2.83125,
-   "",
-   0
-  ],
-  [
-   "ISHO.TA",
-   "",
-   "ISRAS HOLDINGS",
-   1202977,
-   2.70695,
+   "Azorim-Investment, Development & Construction Co. Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "MLTT.TA",
+   "ARGO.TA",
    "",
-   "MALAM-TEAM TECH",
-   731018,
-   2.70383,
+   "ARGO Properties N.V.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELCO.TA",
+   "",
+   "Elco Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MPP.TA",
+   "",
+   "More Provident Funds and Pensions Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BGRA.TA",
+   "",
+   "Bagira M. Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DANE.TA",
+   "",
+   "Danel (Adir Yeoshua) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SMT.TA",
+   "",
+   "Summit Real Estate Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DRAL.TA",
+   "",
+   "Dor Alon Energy In Israel (1988) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RLRE.TA",
+   "",
+   "Rami Levy Hashikma Real Estate Ltd",
+   null,
+   null,
    "",
    0
   ],
@@ -200,128 +1119,101 @@
    0
   ],
   [
-   "ECP.TA",
+   "ISHO.TA",
    "",
-   "ELECTRA CO PR",
-   5010129,
-   2.48257,
-   "",
-   0
-  ],
-  [
-   "PERI.TA",
-   "",
-   "PERION NETWORK",
-   1095819,
-   2.47804,
+   "ISRAS HOLDINGS",
+   1202977,
+   2.70695,
    "",
    0
   ],
   [
-   "ARYT.TA",
-   "ארית תעשיות",
-   "ARYT",
-   587014,
-   2.44008,
+   "TMRP.TA",
+   "",
+   "Tamar Petroleum Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "ARF.TA",
+   "AFRE.TA",
    "",
-   "ASHDOD REFINERY",
-   1198910,
-   2.36536,
-   "",
-   0
-  ],
-  [
-   "LBRA.TA",
-   "",
-   "LIBRA",
-   1176981,
-   2.33649,
+   "Africa Israel Residences Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "MDTR.TA",
+   "AMRM.TA",
    "",
-   "MEDITR TOWER",
-   1131523,
-   2.24694,
-   "",
-   0
-  ],
-  [
-   "HIPR.TA",
-   "",
-   "HIPER GLOBAL",
-   1184985,
-   2.21162,
+   "Amram Avraham Construction Company Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "GILT.TA",
-   "גילת",
-   "GILAT",
-   1082510,
-   2.07054,
+   "PRSK.TA",
+   "",
+   "Prashkovsky Investments and Construction Ltd.",
+   null,
+   null,
    "",
    0
   ],
   [
-   "TPGM.TA",
+   "PRTC.TA",
    "",
-   "TOP GUM",
-   1179142,
-   1.98687,
-   "",
-   0
-  ],
-  [
-   "ANLT.TA",
-   "",
-   "ANALYST",
-   1080613,
-   1.97849,
+   "Priortech Ltd",
+   null,
+   null,
    "",
    0
   ],
   [
-   "AMAL.TA",
+   "CRSM.TA",
    "",
-   "AMAL HOLDINGS",
-   1232008,
-   1.8342,
-   "",
-   0
-  ],
-  [
-   "KMDA.TA",
-   "",
-   "KAMADA",
-   1094119,
-   1.83353,
+   "Carasso Motors Ltd.",
+   null,
+   null,
    "",
    0
   ],
   [
-   "DUNI.TA",
+   "SLARL.TA",
    "",
-   "DUNIEC",
-   400010,
-   1.81701,
+   "SELLA REAL EST",
+   1109644,
+   3.16398,
    "",
    0
   ],
   [
-   "ALLT.TA",
+   "BLDI.TA",
    "",
-   "ALLOT",
-   1099654,
-   1.66892,
+   "Baladi Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "OMCN.TA",
+   "",
+   "Omer Construction & Engineering (1986) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DANH.TA",
+   "",
+   "Dan Hotels Ltd",
+   null,
+   null,
    "",
    0
   ],
@@ -335,12 +1227,210 @@
    0
   ],
   [
+   "MDTR.TA",
+   "",
+   "MEDITR TOWER",
+   1131523,
+   2.24694,
+   "",
+   0
+  ],
+  [
+   "RPCE.TA",
+   "",
+   "Rapac Energy Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMAL.TA",
+   "",
+   "AMAL HOLDINGS",
+   1232008,
+   1.8342,
+   "",
+   0
+  ],
+  [
+   "NTML.TA",
+   "",
+   "Neto Malinda Trading Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BSTG.TA",
+   "",
+   "BST GROUP E.A.W. LTD",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORON.TA",
+   "",
+   "Oron Group Investments & Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
    "PTBL.TA",
    "נכסים ובנין",
    "PROPERT & BUIL",
    699017,
    1.61698,
    "נדל״ן ובנייה",
+   0
+  ],
+  [
+   "TDRN.TA",
+   "",
+   "Tadiran Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ZPRS.TA",
+   "",
+   "Zephyrus Wing Energies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SOLR.TA",
+   "",
+   "SOLAER",
+   1172287,
+   3.29256,
+   "",
+   0
+  ],
+  [
+   "TATT.TA",
+   "",
+   "TAT TECHNO",
+   1082726,
+   4.40897,
+   "",
+   0
+  ],
+  [
+   "HIPR.TA",
+   "",
+   "HIPER GLOBAL",
+   1184985,
+   2.21162,
+   "",
+   0
+  ],
+  [
+   "WESR.TA",
+   "",
+   "Wesure Global Tech Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DLEA.TA",
+   "",
+   "DELEK AUTOMOTIV",
+   829010,
+   2.91741,
+   "",
+   0
+  ],
+  [
+   "LURO.TA",
+   "",
+   "Luzon Ronson N.V.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "QLTU.TA",
+   "קווליטאו",
+   "QUALITAU",
+   1083955,
+   3.25069,
+   "",
+   0
+  ],
+  [
+   "KMDA.TA",
+   "",
+   "KAMADA",
+   1094119,
+   1.83353,
+   "",
+   0
+  ],
+  [
+   "MNRT.TA",
+   "",
+   "MENIVIM REIT",
+   1140573,
+   3.34851,
+   "",
+   0
+  ],
+  [
+   "RAFA.TA",
+   "",
+   "Rafa Laboratories Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DIFI.TA",
+   "",
+   "Direct Finance of Direct Group (2006) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALLT.TA",
+   "",
+   "ALLOT",
+   1099654,
+   1.66892,
+   "",
+   0
+  ],
+  [
+   "FBRT.TA",
+   "",
+   "FMS Enterprises Migun Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PRIM.TA",
+   "",
+   "Prime Energy P.E. Ltd",
+   null,
+   null,
+   "",
    0
   ],
   [
@@ -353,11 +1443,29 @@
    0
   ],
   [
-   "MGRT.TA",
+   "BKFR.TA",
    "",
-   "MGURIT",
-   1139195,
-   1.61346,
+   "Bait Bakfar Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NAWI.TA",
+   "",
+   "Nawi Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SOFW.TA",
+   "",
+   "SofWave Medical Ltd.",
+   null,
+   null,
    "",
    0
   ],
@@ -371,11 +1479,3467 @@
    0
   ],
   [
+   "MLTT.TA",
+   "",
+   "MALAM-TEAM TECH",
+   731018,
+   2.70383,
+   "",
+   0
+  ],
+  [
+   "MNRV.TA",
+   "",
+   "Minrav Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ILDC.TA",
+   "",
+   "Land Development of Nimrodi Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TPGM.TA",
+   "",
+   "TOP GUM",
+   1179142,
+   1.98687,
+   "",
+   0
+  ],
+  [
+   "ARF.TA",
+   "",
+   "ASHDOD REFINERY",
+   1198910,
+   2.36536,
+   "",
+   0
+  ],
+  [
+   "DIPL.TA",
+   "",
+   "Diplomat Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PERI.TA",
+   "",
+   "PERION NETWORK",
+   1095819,
+   2.47804,
+   "",
+   0
+  ],
+  [
+   "PLSN.TA",
+   "",
+   "Plasson Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISTA.TA",
+   "",
+   "Issta Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BWAY.TA",
+   "",
+   "BRAINSWAY",
+   1100718,
+   2.83125,
+   "",
+   0
+  ],
+  [
+   "ACKR.TA",
+   "",
+   "Ackerstein Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DLAS.TA",
+   "",
+   "Delek Property Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CAST.TA",
+   "",
+   "Castro Model Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GILT.TA",
+   "גילת",
+   "GILAT",
+   1082510,
+   2.07054,
+   "",
+   0
+  ],
+  [
+   "LBRA.TA",
+   "",
+   "LIBRA",
+   1176981,
+   2.33649,
+   "",
+   0
+  ],
+  [
+   "ALTF.TA",
+   "",
+   "Altshuler Shaham Finance Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RPAC.TA",
+   "",
+   "Rapac Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TTAM.TA",
+   "",
+   "Tiv Taam Holdings 1 Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MNIF.TA",
+   "",
+   "Menif - Financial Services Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ANLT.TA",
+   "",
+   "ANALYST",
+   1080613,
+   1.97849,
+   "",
+   0
+  ],
+  [
+   "GAD.TA",
+   "",
+   "Gad-Dairies (Marketing 1992) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CMDR.TA",
+   "",
+   "Computer Direct Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ECP.TA",
+   "",
+   "ELECTRA CO PR",
+   5010129,
+   2.48257,
+   "",
+   0
+  ],
+  [
+   "ELMR.TA",
+   "",
+   "El-Mor Electric Installation & Services (1986) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "JBNK.TA",
+   "",
+   "Bank of Jerusalem Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CRSR.TA",
+   "",
+   "Carasso Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HGG.TA",
+   "",
+   "Hagag Group Real Estate Entrepreneurship Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARD.TA",
+   "",
+   "Arad Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DUNI.TA",
+   "",
+   "DUNIEC",
+   400010,
+   1.81701,
+   "",
+   0
+  ],
+  [
+   "PRDM.TA",
+   "",
+   "Prodalim Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARYT.TA",
+   "ארית תעשיות",
+   "ARYT",
+   587014,
+   2.44008,
+   "",
+   0
+  ],
+  [
+   "PCBT.TA",
+   "",
+   "P.C.B. Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ICHO.TA",
+   "",
+   "Israel Canada Hotels Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SVRE.L.TA",
+   "",
+   "SaverOne 2014 Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IPO.TA",
+   "",
+   "InPlay Oil Corp.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CDEV.TA",
+   "",
+   "Cohen Development Gas & Oil Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "WILC.TA",
+   "",
+   "G. Willi-Food International Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GAGR.TA",
+   "",
+   "Gaon Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DISI.TA",
+   "",
+   "Discount Investment Corporation Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TANM.TA",
+   "",
+   "T&M Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TRLT.TA",
+   "",
+   "Tera Light Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KRUR.TA",
+   "",
+   "Kerur Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "URBC.TA",
+   "",
+   "Urbanica (Palo) Retail Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TRX.TA",
+   "",
+   "Terminal X Online Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HLND.TA",
+   "",
+   "Hollandia Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SUGT.TA",
+   "",
+   "Sugat Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GOSS.TA",
+   "",
+   "G1 Secure Solutions Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ROTS.TA",
+   "",
+   "Rotshtein Realestate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PLRM.TA",
+   "",
+   "Palram Industries (1990) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DLPR.TA",
+   "",
+   "Delek Israel Properties (D.P.) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MCPL.TA",
+   "",
+   "Michpal Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HRON.TA",
+   "",
+   "Hiron-Trade Investments & Industrial Buildings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MGRT.TA",
+   "",
+   "MGURIT",
+   1139195,
+   1.61346,
+   "",
+   0
+  ],
+  [
+   "ELLO.TA",
+   "",
+   "Ellomay Capital Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HGGE.TA",
+   "",
+   "Hagag Europe Development Z.F. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SMSH.TA",
+   "",
+   "Smart Shooter Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALRE.TA",
+   "",
+   "Almadev Real Estate Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
    "GCT.TA",
    "",
    "G CITY",
    126011,
    1.53227,
+   "",
+   0
+  ],
+  [
+   "MGDO.TA",
+   "",
+   "Megiddo Y.K. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHVA.TA",
+   "",
+   "Automatic Bank Services Limited",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RTLS.TA",
+   "",
+   "Retailors Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MTRD.TA",
+   "",
+   "Meitav Trade Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KRDI.TA",
+   "",
+   "Kardan Israel Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GOLD.TA",
+   "",
+   "The Gold Bond Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AUDC.TA",
+   "",
+   "AudioCodes Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GLAM.TA",
+   "",
+   "Galam Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RANI.TA",
+   "",
+   "Rani Zim Shopping Centers Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TSG.TA",
+   "",
+   "TSG IT Advanced Systems Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ZUR.TA",
+   "",
+   "Zur Shamir Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "POLP.TA",
+   "",
+   "Polyram Plastic Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "WLFD.TA",
+   "",
+   "Willy-Food Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CMER.TA",
+   "",
+   "C. Mer Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ATRY.TA",
+   "",
+   "Atreyu Capital Markets Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MEDN.TA",
+   "",
+   "Mehadrin Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ZNKL.TA",
+   "",
+   "Zanlakol Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EXPO.TA",
+   "",
+   "Export Investment Co. Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KARE.TA",
+   "",
+   "Kardan Real Estate Enterprise and Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SRAC.TA",
+   "",
+   "S.R. Accord Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "JCFN.TA",
+   "",
+   "Jacob Finance and Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MCLL.TA",
+   "",
+   "Michlol Finance Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "VTNA.TA",
+   "",
+   "Vitania Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LCTX.TA",
+   "",
+   "Lineage Cell Therapeutics, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PTCH.TA",
+   "",
+   "Israel Petrochemical Enterprises Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HLMS.TA",
+   "",
+   "Holmes Place International Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KAFR.TA",
+   "",
+   "Kafrit Industries (1993) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RSTC.TA",
+   "",
+   "Rustic Bakery Limited",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELAD.TA",
+   "",
+   "Elad Software Systems Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALBA.TA",
+   "",
+   "Albaad Massuot Yitzhak Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CGEN.TA",
+   "",
+   "Compugen Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ADGR.TA",
+   "",
+   "Adgar Investments and Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STRW.TA",
+   "",
+   "Strawberry Fields REIT, Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AZRT.TA",
+   "",
+   "Reit Azorim - H.F Living Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELCRE.TA",
+   "",
+   "Electra Real Estate Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRIH.TA",
+   "",
+   "Rav-Bariach (08) Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NTO.TA",
+   "",
+   "Neto M.E Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHAN.TA",
+   "",
+   "Shaniv Paper Industry Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALL.TA",
+   "",
+   "AllTrade Recycling Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELDT.TA",
+   "",
+   "Eldan Transportation LTD",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BKRY.TA",
+   "",
+   "Bikurey Hasade Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EMDV.TA",
+   "",
+   "Emilia Development (O.F.G) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SONR.TA",
+   "",
+   "Sonol Real Estate And Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MNIN.TA",
+   "",
+   "Mendelson Infrastructures & Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ACCL.TA",
+   "",
+   "Accel Solutions Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLEG.TA",
+   "",
+   "Blackedge Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SRFT.TA",
+   "",
+   "Zvi Sarfati & Sons Investments & Constructions Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ILX.TA",
+   "",
+   "Ilex Medical Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PIES.TA",
+   "",
+   "Pie Siam Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "VCTR.TA",
+   "",
+   "Victory Supermarket Chain Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BOTI.TA",
+   "",
+   "Bonei Hatichon Civil Engineering & Infrastructures Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EFCP.TA",
+   "",
+   "Effi Capital Nadlan Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORMP.TA",
+   "",
+   "Oramed Pharmaceuticals Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SMNR.TA",
+   "",
+   "Shemen Yielding Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TIGBUR.TA",
+   "",
+   "Tigbur Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DRSL.TA",
+   "",
+   "Dorsel Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ICON.TA",
+   "",
+   "iCon Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORIN.TA",
+   "",
+   "Orian Sh.M. Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SPGS.TA",
+   "",
+   "Supergas Power (2019) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RESF.TA",
+   "",
+   "Reshef Technologies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HAMAT.TA",
+   "",
+   "Hamat Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ETGA.TA",
+   "",
+   "ETGA Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMRK.TA",
+   "",
+   "Amir Marketing and Investments in Agriculture Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PAYT.TA",
+   "",
+   "Payton Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HOD.TA",
+   "",
+   "Hod Assaf Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "DSIT.TA",
+   "",
+   "DSIT Solutions Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISRG.TA",
+   "",
+   "Israir Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CNGL.TA",
+   "",
+   "Canada Global (T.R) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MTRN.TA",
+   "",
+   "Maytronics Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GAON.TA",
+   "",
+   "B. Gaon Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISI.TA",
+   "",
+   "Imagesat International (I.S.I) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELWS.TA",
+   "",
+   "Electreon Wireless Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GOLF.TA",
+   "",
+   "Golf & Co Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NVLG.TA",
+   "",
+   "Novolog (Pharm-Up 1966) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RTSN.TA",
+   "",
+   "Rotem Shani Entrepreneurship and Investment Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GABY.TA",
+   "",
+   "Gabay Group",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHVL.TA",
+   "",
+   "Shoval Engineering and Construction Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PNRG.TA",
+   "",
+   "Phinergy Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ABOU.TA",
+   "",
+   "Abou Family Residence Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UNIT.TA",
+   "",
+   "Unitronics (1989) (R\"G) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PEAX.TA",
+   "",
+   "Peax Solutions Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ILDR.TA",
+   "",
+   "Israel Land Development - Urban Renewal Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SNCM.TA",
+   "",
+   "Suny Cellular Communication Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ABRA.TA",
+   "",
+   "Abra Information Technologies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GEFR.TA",
+   "",
+   "Geffen Residence & Renewal Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRAN.TA",
+   "",
+   "Baran Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GKL.TA",
+   "",
+   "Global Knafaim Leasing Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TOEN.TA",
+   "",
+   "Tomer Energy Royalties (2012) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ASGR.TA",
+   "",
+   "Aspen Group Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SNFL.TA",
+   "",
+   "Sunflower Sustainable Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MDPR.TA",
+   "",
+   "Medipower (Overseas) Public Co. Limited",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLGO.TA",
+   "",
+   "Buligo Capital Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KLIL.TA",
+   "",
+   "Klil Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALMY.TA",
+   "",
+   "Alma Yesodot Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MLRN.TA",
+   "",
+   "M.L.R.N Projects and Trading Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "OPAL.TA",
+   "",
+   "Opal Balance Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CRML.TA",
+   "",
+   "Carmel Corp Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "KNFM.TA",
+   "",
+   "Knafaim Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NTGR.TA",
+   "",
+   "Netanel Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "OVRS.TA",
+   "",
+   "Overseas Commerce Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVGL.TA",
+   "",
+   "Avgol Industries 1953 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GRIN.TA",
+   "",
+   "Golan Renewable Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "POLY.TA",
+   "",
+   "Polygon Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALMA.TA",
+   "",
+   "Almogim Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "QNCO.TA",
+   "",
+   "Y.Z. Queenco Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMD.TA",
+   "",
+   "Amiad Water Systems Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TURB.TA",
+   "",
+   "Turbogen Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BVGG.TA",
+   "",
+   "Bait Vegag Real Estate Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CILO.TA",
+   "",
+   "Cielo-Blu Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GLTL.TA",
+   "",
+   "Gilat Telecom Global Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RGAS.TA",
+   "",
+   "R.G.A. Services Israel 1987 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RZR.TA",
+   "",
+   "Razor Labs",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SADE.TA",
+   "",
+   "Sade Real Estate - Y.S. Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IBIU.TA",
+   "",
+   "I.B.I.- Managing & Underwriting Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PSHM.TA",
+   "",
+   "Pasternak Shoham Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MRG.TA",
+   "",
+   "Multi Retail Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVRT.TA",
+   "",
+   "Avrot Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHNP.TA",
+   "",
+   "E. Schnapp & Co. Works Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TOPG.TA",
+   "",
+   "Top Group Software Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MSLA.TA",
+   "",
+   "Maslavi Construction Company Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SLRM.TA",
+   "",
+   "Solrom Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GSFI.TA",
+   "",
+   "Gan Shmuel Foods Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHOM.TA",
+   "",
+   "E.N. Shoham Business Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVIV.TA",
+   "",
+   "Mordechai Aviv Taasiot Beniyah (1973) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALUMA.TA",
+   "",
+   "Aluma Infrastructure Fund (2020) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RIMO.TA",
+   "",
+   "Rimoni Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "JEEN.TA",
+   "",
+   "Jeen AI Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GIVO.TA",
+   "",
+   "Givot Olam Oil Exploration-Limited Partnership (1993)",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LUZC.TA",
+   "",
+   "Luzon Credit and Finance Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YBOX.TA",
+   "",
+   "Ybox Real Estate Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ININ.TA",
+   "",
+   "Inter Industries Plus Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARAN.TA",
+   "",
+   "Aran Research & Development (1982) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BONS.TA",
+   "",
+   "Bonus BioGroup Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FGAS.TA",
+   "",
+   "Fire & Gas Detection Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YACO.TA",
+   "",
+   "Yacobi Brothers Group (YSB) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVER.TA",
+   "",
+   "Averbuch Formica Center Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RENT.TA",
+   "",
+   "Rent It - Residential Reit Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "THES.TA",
+   "",
+   "Thirdeye Systems Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELRN.TA",
+   "",
+   "Elron Ventures Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CONX.TA",
+   "",
+   "Brand Group (M.G) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PRMG.TA",
+   "",
+   "Primotec Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RLCO.TA",
+   "",
+   "Ralco Agencies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVIA.TA",
+   "",
+   "Aviation Links Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YAAZ.TA",
+   "",
+   "Yaaz Entrepreneurship and Urban Renewal Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORAD.TA",
+   "",
+   "Orad Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRMG.TA",
+   "",
+   "Brimag Digital Age Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SOLA.TA",
+   "",
+   "Sola Renewable Energies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TFRLF.TA",
+   "",
+   "Tefron Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NXTM.TA",
+   "",
+   "Nextcom Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHGR.TA",
+   "",
+   "Shagrir Group Vehicle Services Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RMN.TA",
+   "",
+   "Ram-On Investments and Holdings (1999) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRKT.TA",
+   "",
+   "Bareket Capital Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SPNTC.TA",
+   "",
+   "N.R. Spuntech Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AVGD.TA",
+   "",
+   "Av-Gad Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARNG.TA",
+   "",
+   "Airengy Tech Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GOHO.TA",
+   "",
+   "Golden House Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TGI.TA",
+   "",
+   "Tgi Infrastructures Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "APLP.TA",
+   "",
+   "Apollo Power Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LBTL.TA",
+   "",
+   "A. Libental Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LSCO.TA",
+   "",
+   "Lesico Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PMNT.TA",
+   "",
+   "Payment Financial Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STG.TA",
+   "",
+   "STG International Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ZOOZ.TA",
+   "",
+   "ZOOZ Strategy Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MSBI.TA",
+   "",
+   "Hamashbir 365 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TAYA.TA",
+   "",
+   "Taya Investment Co., Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BVC.TA",
+   "",
+   "BATM Advanced Communications Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CISY.TA",
+   "",
+   "CI Systems (Israel) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "INCR.TA",
+   "",
+   "InterCure Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARDM.TA",
+   "",
+   "Aerodrome Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PPIL.TA",
+   "",
+   "Plastopil Hazorea Company Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SARN.TA",
+   "",
+   "Sarine Technologies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "VRYX.TA",
+   "",
+   "Veloryx Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IMCO.TA",
+   "",
+   "IMCO Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ANGL.TA",
+   "",
+   "Salomon A. Angel Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "REKA.TA",
+   "",
+   "Rekah Pharmaceutical Industry Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CPPL.TA",
+   "",
+   "City People of Rotshtein Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MSHR.TA",
+   "",
+   "Mishorim Real Estate Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ODYS.TA",
+   "",
+   "Odysight.ai Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NSTR.TA",
+   "",
+   "Norstar Holdings Inc",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FRDN.TA",
+   "",
+   "Fridenson Logistic Services Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GLRS.TA",
+   "",
+   "Globrands Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RVL.TA",
+   "",
+   "Raval ACS Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SCC.TA",
+   "",
+   "Space-Communication Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BIRM.TA",
+   "",
+   "Birman Wood & Hardware Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LUDN.TA",
+   "",
+   "Ludan Engineering Co. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NTNB.TA",
+   "",
+   "Netanel Menivim Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ARBE.TA",
+   "",
+   "Arbe Robotics Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TNDO.TA",
+   "",
+   "Tondo Smart Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "INTR.TA",
+   "",
+   "Inter Gamma Investment Company Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SNEL.TA",
+   "",
+   "Synel M.L.L Payway Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LPHL.TA",
+   "",
+   "Lapidoth-Heletz Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PRPD.TA",
+   "",
+   "Propdo Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LHIS.TA",
+   "",
+   "Lachish Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GNGR.TA",
+   "",
+   "Ginegar Plastic Products Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMAN.TA",
+   "",
+   "Amanet Management & Systems Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HMAM.TA",
+   "",
+   "Hamama Meir Trading (1996) Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LODZ.TA",
+   "",
+   "Lodzia Real Estate Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SEMG.TA",
+   "",
+   "Seach Medical Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NISA.TA",
+   "",
+   "Nissan Medical Industries Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELSPC.TA",
+   "",
+   "Elspec Engineering Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MTLF.TA",
+   "",
+   "Matricelf Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RSEL.TA",
+   "",
+   "RSL Electronics Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SFRN.TA",
+   "",
+   "Sufrin Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CRMT.TA",
+   "",
+   "Carmit Candy Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CNDO.TA",
+   "",
+   "Cando Drones Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LEOF.TA",
+   "",
+   "Lewinsky-Ofer Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BHST.TA",
+   "",
+   "BioHarvest Sciences Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UTRN.TA",
+   "",
+   "Utron Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AUIS.TA",
+   "",
+   "E.S. Australia Israel Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MIA.TA",
+   "",
+   "Mia Dynamics Motors Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TMIS.TA",
+   "",
+   "Themis G.R.E.N. Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GRAC.TA",
+   "",
+   "Grace Breeding Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IDMO.TA",
+   "",
+   "Idomoo Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STRK.TA",
+   "",
+   "Stark Power Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RTPT.TA",
+   "",
+   "Ratio Petroleum Energy - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRIL.TA",
+   "",
+   "Brill Shoe Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EPIT.TA",
+   "",
+   "Epitomee Medical Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MDIN.TA",
+   "",
+   "Modiin Energy-Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLND.TA",
+   "",
+   "Blender Financial Technologies",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CTPL1.TA",
+   "",
+   "I.C.P. Israel Citrus Plantations Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CTPL5.TA",
+   "",
+   "I.C.P. Israel Citrus Plantations Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CPTP.TA",
+   "",
+   "Capital Point Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AXN.TA",
+   "",
+   "Axon Vision Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PLUR.TA",
+   "",
+   "Pluri Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORNP.TA",
+   "",
+   "Orion Retail Properties Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PLCR.TA",
+   "",
+   "Plasto-Cargal Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "VISN.TA",
+   "",
+   "Vision Sigma Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BUFT.TA",
+   "",
+   "Buff Technologies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BITC.TA",
+   "",
+   "Bitcore Capital Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ELRL.TA",
+   "",
+   "Elbit Real Estate Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "LUDT.TA",
+   "",
+   "Ludan-Tech Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MUTG.TA",
+   "",
+   "Urban Brand Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SPRG.TA",
+   "",
+   "Spring Ventures Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IBIS.TA",
+   "",
+   "IBI Silver Castle Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ORTC.TA",
+   "",
+   "O.R.T. Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BRAM.TA",
+   "",
+   "Bram Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PHTM.TA",
+   "",
+   "Photomyne Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GOTO.TA",
+   "",
+   "Goto Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMDA.TA",
+   "",
+   "Almeda Ventures Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PLSM.TA",
+   "",
+   "Pulsenmore Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PPBT.L.TA",
+   "",
+   "Purple Biotech Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ISOP.TA",
+   "",
+   "Israel Opportunity - Energy Resources, LP",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RAYG.TA",
+   "",
+   "Ray Tlv Group Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CBI.TA",
+   "",
+   "Clal Biotechnology Industries Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TECT.TA",
+   "",
+   "Tectona Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLRX.TA",
+   "",
+   "BioLineRx Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TEDE.TA",
+   "",
+   "Tedea Technological Development and Automation Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALMD.TA",
+   "",
+   "Allmed Solutions Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HMGS.TA",
+   "",
+   "HomeBiogas Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MRHL.TA",
+   "",
+   "Merchavia Holdings and Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MSVT.TA",
+   "",
+   "Massivit 3D Printing Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NURI.TA",
+   "",
+   "Nur Ink Innovations Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SCDX.TA",
+   "",
+   "Scodix Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GNCL.TA",
+   "",
+   "Gencell Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BHNY.TA",
+   "",
+   "Bee-io Honey Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NXTG.TA",
+   "",
+   "Nextage Therapeutics Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YBRD.M.TA",
+   "",
+   "Y.B Urban Renewal - Residential Development Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TGTR.TA",
+   "",
+   "Together Pharma Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ROBO.TA",
+   "",
+   "RoboGroup T.E.K. Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MIFT.TA",
+   "",
+   "Millennium Food Tech Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TIGI.TA",
+   "",
+   "Tigi Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GLDE.TA",
+   "",
+   "Golden Energy Power Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ALAR.TA",
+   "",
+   "Alarum Technologies Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BIMT.TA",
+   "",
+   "Bio Meat Foodtech - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AGRD.TA",
+   "",
+   "Autonomous Guard Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GIXI.TA",
+   "",
+   "Gix Internet Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SKLN.TA",
+   "",
+   "Skyline Investments Inc.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IDNT.TA",
+   "",
+   "Identi Healthcare Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PRKM.TA",
+   "",
+   "Parkomat International Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UNCT.TA",
+   "",
+   "Unicorn Technologies - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "JNGO.TA",
+   "",
+   "Jungo Connectivity Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MYDS.TA",
+   "",
+   "Mydas Real Estate Investments Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BOLT.TA",
+   "",
+   "BioLight Life Sciences Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "ERKA.TA",
+   "",
+   "Erika Carmel-Tech Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TOFD.TA",
+   "",
+   "Tomer Food Combination Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SOLT.M.TA",
+   "",
+   "Solterra Renewable Energies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AILN.TA",
+   "",
+   "Axilion Smart Mobility Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FEAT.TA",
+   "",
+   "Feat Fund Investments - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "GPAY.M.TA",
+   "",
+   "Global Pay (P.C.S) Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "YESD.TA",
+   "",
+   "Yesodot Eitanim Construction Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PIKA.TA",
+   "",
+   "Pika Tech Enterprise Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NXFR.M.TA",
+   "",
+   "NextFerm Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLITZ.TA",
+   "",
+   "Blitz Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EVGN.TA",
+   "",
+   "Evogene Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "WILK.TA",
+   "",
+   "Wilk Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SPDV.TA",
+   "",
+   "Speedvalue Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "XTLB.TA",
+   "",
+   "XTL Biopharmaceuticals Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FLYS.M.TA",
+   "",
+   "Flying Spark Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BARI.TA",
+   "",
+   "Barak Investment House Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLRN.TA",
+   "",
+   "BladeRanger Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UPSL.TA",
+   "",
+   "Upsellon Brands Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "G107.TA",
+   "",
+   "Group 107 Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CANF.TA",
+   "",
+   "Can-Fite BioPharma Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BLWV.M.TA",
+   "",
+   "Blue Wave Water Capital Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AMX.TA",
+   "",
+   "Automax Motors Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SHMM.TA",
+   "",
+   "Shamaym Improve Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STEC.TA",
+   "",
+   "Shure-Tech Investments - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PMVM.TA",
+   "",
+   "Pomvom Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PTX.TA",
+   "",
+   "Petrotx - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BIGT.TA",
+   "",
+   "Big Tech 50 R&D-Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SVRT.M.TA",
+   "",
+   "SavorEat Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CNTL.M.TA",
+   "",
+   "Continual Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MPRS.TA",
+   "",
+   "MediPress Health-Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PSRX.TA",
+   "",
+   "PsyRX CNS Bio-Tech Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RTEN.TA",
+   "",
+   "Rotem Energy Mineral (REM) - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "FRSX.TA",
+   "",
+   "Foresight Autonomous Holdings Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "IMED.TA",
+   "",
+   "Imed Infinity Medical-Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SONO.TA",
+   "",
+   "Sonovia Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BIOV.TA",
+   "",
+   "Bio-View Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "RTMD.M.TA",
+   "",
+   "Retailminds Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "SMAG.TA",
+   "",
+   "Smart Agro - Limited",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "NRGN.TA",
+   "",
+   "NRGene Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BBLS.TA",
+   "",
+   "Bubbles Intergroup Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "CNZN.M.TA",
+   "",
+   "Canzon Israel Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "PLAZ.L.TA",
+   "",
+   "Plaza Centers N.V.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HDST.M.TA",
+   "",
+   "HBL - Hadasit Bio-Holdings Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MNRA.M.TA",
+   "",
+   "Menara Ventures Xl - Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UNTC.TA",
+   "",
+   "Unic-tech, Limited Partnership",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "STRG.TA",
+   "",
+   "Storage Drop Storage Technologies Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "TKUN.M.TA",
+   "",
+   "Tikun Olam-Cannbit Pharmaceuticals Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "HUMX.M.TA",
+   "",
+   "Human Xtensions Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "EFNC.M.TA",
+   "",
+   "Erech Finance Cahalacha Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "BYON.M.TA",
+   "",
+   "Beyon3D Ltd.",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "WATR.M.TA",
+   "",
+   "Water.Io Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "AUSA.M.TA",
+   "",
+   "Aura Smart Air Ltd",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "MLD.M.TA",
+   "",
+   "MirLand Development Corporation Plc",
+   null,
+   null,
+   "",
+   0
+  ],
+  [
+   "UNVO.TA",
+   "",
+   "Univo Pharmaceuticals Ltd",
+   null,
+   null,
    "",
    0
   ]
