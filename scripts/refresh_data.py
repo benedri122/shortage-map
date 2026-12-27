@@ -48,6 +48,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))  # עותק זהה ל־market-engine/board_validation.py
 from board_validation import enforce, BoardValidationError, fmt_il_datetime, parse_any_datetime  # שער אכיפה יומי
 from build_symbols import update_symbols
+from build_tase_symbols import update_tase_symbols
 from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
@@ -914,6 +915,10 @@ def main():
     # keeps the previous symbols.json; it never blocks the board update.
     symbols_count, symbols_err = update_symbols()
     if symbols_err: failures.append(symbols_err)
+    # Israeli shares (official TASE). Failure keeps the previous
+    # documented tase-symbols.json; never blocks, never invents.
+    tase_count, tase_err = update_tase_symbols()
+    if tase_err: failures.append(tase_err)
     # Derived summary (widget / fallback), same values as board
     topics = sorted(board["topics"], key=lambda t: t["snapshot"]["pressure"], reverse=True)
     DATA.write_text(json.dumps({
@@ -925,7 +930,7 @@ def main():
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added,
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "tase_symbols": tase_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added,
                       "failures": failures}, ensure_ascii=False))
     return 0
 
