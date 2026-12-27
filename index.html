@@ -593,7 +593,7 @@ details.more-home .legend{border-color:var(--border);background:transparent}
 
  <h2>אירועים גדולים למעקב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים חשובים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>החברה עוד לא הודיעה מתי</b> = אין תאריך רשמי. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בכך, לפי הנתונים, ומה יאשר זאת או יפריך זאת. לא דעה ולא תחזית מחיר.</p>
  <div class="feed-filters"><button id="bigMine">לפי ההעדפות שלי</button><button id="bigAll">כל האירועים הגדולים</button></div>
- <div class="rail" id="bigEventsRail"></div>
+ <div class="rail" id="bigEventsRail"><p class="small">טוען אירועים גדולים…</p></div>
  <div class="card home-list" id="upcomingHome" hidden></div>
  <button id="install" hidden style="margin-top:16px">הוסף סמל למסך הבית</button>
  <p class="small" id="iosHint" hidden>באייפון: לחץ <b>שתף</b> ואז <b>הוסף למסך הבית</b>. יופיע סמל של שור, כמו של אפליקציה רגילה.</p>
@@ -656,7 +656,7 @@ details.more-home .legend{border-color:var(--border);background:transparent}
 <h2>כל מחסור: למה חומרתו משתנה?</h2>
 <input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>אירועים גדולים: דיווחים, מועדים ותרחישים מהנתונים</h2>
 <p class="small">האירועים התואמים את ההעדפות שבחרת מוצגים ראשונים, ולאחריהם כל האירועים. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. החברה עוד לא הודיעה מתי = אין תאריך רשמי, ולא ממציאים תאריך. התרחישים מנוסחים כ"אם... אז..." לפי מספרים שפורסמו בפועל, לא כדעה ולא כהמלצה.</p>
-<div id="bigEventsBox"></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
+<div id="bigEventsBox"><p class="small">טוען אירועים גדולים…</p></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
 <button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button><button id="aiBubble">עוזר AI</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
 <h2>בדיקת טענה</h2>
@@ -1184,7 +1184,7 @@ function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
  $$('[data-domain-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.domainStock))}
 
 /* v36 big events: official reports, verified/estimated dates, data scenarios */
-let BIG=[],BIG_P=null,BIG_MODE='mine';
+let BIG=[],BIG_P=null,BIG_MODE='mine',BIG_STATE='loading';
 const BIG_STATUS={confirmed:['תאריך שאישרה החברה','green'],not_announced:['החברה עוד לא הודיעה מתי','yellow']};
 function bigStatus(e){return e.ticker==='FED'?['תאריך רשמי','green']:(BIG_STATUS[e.dateStatus]||BIG_STATUS.not_announced)}
 function bigDateLabel(e){if(!e.dateIso)return 'אין עדיין תאריך מאומת';const[y,m,d]=e.dateIso.split('-');return d+'.'+m+'.'+y}
@@ -1213,16 +1213,30 @@ function bigCard(e,i){const[st,cls]=bigStatus(e);const layout=['','layout-side',
 function sortedBig(){return [...BIG].filter(bigOk).sort((a,b)=>(a.dateIso||'9999').localeCompare(b.dateIso||'9999'))}
 function renderBigEvents(){const rail=$('#bigEventsRail'),box=$('#bigEventsBox');const all=sortedBig();
  const mine=all.filter(bigMatch);const show=BIG_MODE==='mine'&&mine.length?mine:all;
- if(rail)rail.innerHTML=show.map(bigCard).join('')||'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>';
- if(box)box.innerHTML=(mine.length?`<h3>לפי ההעדפות שלך (${mine.length})</h3><div class="rail">${mine.map(bigCard).join('')}</div>`:'')
-  +`<h3>כל האירועים הגדולים (${all.length})</h3><div class="rail">${all.map(bigCard).join('')}</div>`;
+ const bigMsg=BIG_STATE==='error'
+  ?'<p class="small">האירועים הגדולים לא נטענו כרגע. הטעינה תנסה שוב בעצמה.</p>'
+  :'<p class="small">טוען אירועים גדולים…</p>';
+ if(rail)rail.innerHTML=show.map(bigCard).join('')||(BIG_STATE==='ready'
+  ?'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>':bigMsg);
+ if(box)box.innerHTML=all.length
+  ?(mine.length?`<h3>לפי ההעדפות שלך (${mine.length})</h3><div class="rail">${mine.map(bigCard).join('')}</div>`:'')
+   +`<h3>כל האירועים הגדולים (${all.length})</h3><div class="rail">${all.map(bigCard).join('')}</div>`
+  :(BIG_STATE==='ready'?'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>':bigMsg);
  const bm=$('#bigMine'),ba=$('#bigAll');
  if(bm){bm.classList.toggle('on',BIG_MODE==='mine');bm.onclick=()=>{BIG_MODE='mine';renderBigEvents()}}
  if(ba){ba.classList.toggle('on',BIG_MODE==='all');ba.onclick=()=>{BIG_MODE='all';renderBigEvents()}}
  $$('[data-big-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.bigStock))}
-function loadBigEvents(){if(BIG.length)return Promise.resolve(BIG);
- if(!BIG_P)BIG_P=fetch('big-events.json?v=36').then(r=>r.ok?r.json():null).then(d=>{BIG=d?.events||[];renderBigEvents();return BIG}).catch(()=>[]);
- return BIG_P}
+function loadBigEvents(){if(BIG_STATE==='ready')return Promise.resolve(BIG);
+ if(BIG_P)return BIG_P;
+ BIG_STATE='loading';
+ const attempt=n=>fetch('big-events.json?v=47&t='+Date.now(),{cache:'no-store'})
+  .then(r=>{if(!r.ok)throw new Error('big-events '+r.status);return r.json()})
+  .then(d=>{if(!d||!Array.isArray(d.events))throw new Error('big-events payload');
+   BIG=d.events;BIG_STATE='ready';BIG_P=null;renderBigEvents();return BIG})
+  .catch(e=>{if(n<3)return new Promise(res=>setTimeout(res,800*n)).then(()=>attempt(n+1));
+   BIG_P=null;if(!BIG.length)BIG_STATE='error';renderBigEvents();
+   setTimeout(loadBigEvents,15000);return BIG});
+ BIG_P=attempt(1);return BIG_P}
 function bigForTicker(t){return sortedBig().find(e=>e.ticker===t)||null}
 /* v37 company briefs: what / why important / how different, sourced+dated */
 let BRIEFS={},BRIEFS_P=null;
@@ -2059,9 +2073,9 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
 (function(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('installDismissed'))return;const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);const inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua);const b=$('#installBanner');if(!b)return;b.hidden=false;$('#installSteps').innerHTML=ios?(inApp?'הקישור נפתח בתוך אפליקציה אחרת, ושם אי אפשר להתקין. <b>1.</b> לחץ ״העתק קישור״. <b>2.</b> פתח את <b>Safari</b> והדבק את הקישור. <b>3.</b> בספארי לחץ <b>שתף</b> (הריבוע עם החץ למעלה), גלול ולחץ <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.':'<b>1.</b> לחץ <b>שתף</b> (הריבוע עם החץ למעלה) בתחתית המסך. <b>2.</b> גלול למטה ולחץ <b>הוסף למסך הבית</b>. <b>3.</b> לחץ <b>הוסף</b>. יופיע סמל ״מחסורים״, והאפליקציה תיפתח במסך מלא.'):'לחץ על תפריט הדפדפן ובחר <b>התקנת אפליקציה</b> או <b>הוסף למסך הבית</b>.';$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('#copyMsg').textContent='הקישור הועתק. עכשיו פתח את Safari והדבק אותו.'}catch(e){$('#copyMsg').textContent=location.origin+location.pathname}};$('#installDismiss').onclick=()=>{localStorage.setItem('installDismissed','1');b.hidden=true};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=45').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=47').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
-load();setInterval(load,30*60e3);
+loadBigEvents();load();setInterval(load,30*60e3);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 </script></body></html>
