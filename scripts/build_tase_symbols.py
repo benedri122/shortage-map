@@ -16,8 +16,8 @@ download/parse failure the previous tase-symbols.json stays untouched.
 
 The stored list (548 traded shares, 2026-12-27) came from a public
 non-official list, with Hebrew names completed the same day from public
-non-official sources (TradingView he_IL, kesef360, Sponser; 521 of 548,
-the rest keep English names). A successful official refresh only
+non-official sources (TradingView he_IL, kesef360, Sponser, plus 27 names from
+public sources and company filings to the exchange; all 548). A successful official refresh only
 enriches that list (see merge_official); it never shrinks it or removes
 a Hebrew name.
 """
