@@ -967,7 +967,7 @@ async function openStock(ticker){goPage('stock');loadBriefs();const i=$('#examin
  $('#examineOut').innerHTML='<p class="small">בודק את הסימול ברשימה הרשמית…</p>';
  const dir=await ensureSymbol(ticker);
  if(!dir&&!knownTickers().has(String(ticker).toUpperCase())){
-  $('#examineOut').innerHTML='<p class="small">הסימול '+esc(String(ticker).toUpperCase())+' אינו מופיע ברשימת המניות הרשמית של Nasdaq Trader, ולכן אי אפשר לבחון אותו. בדוק את איות הסימול.</p>';return}
+  $('#examineOut').innerHTML='<p class="small">הסימול '+esc(String(ticker).toUpperCase())+' אינו מופיע ברשימות הרשמיות של ארצות הברית ותל אביב, ולכן אי אפשר לבחון אותו. בדוק את איות הסימול או חפש לפי שם החברה.</p>';return}
  if(!quoteFor(ticker)?.price)await fetchLiveQuote(ticker);
  $('#examineOut').innerHTML=examine(ticker)}
 const cta='<span class="open-cta">לחץ לפירוט מלא <span class="chev">‹</span></span>';
@@ -1265,12 +1265,14 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
  el.innerHTML=`<div class="pref-card"><h2>אילו מניות מעניינות אותך?</h2>
  <p class="small">בחר מניות, נושאים ותחומים. לפי הבחירה תקבל מידע מהעולם על התחומים הרלוונטיים, והם יוצגו ראשונים בעמוד הבית ובעמוד העדכונים. המידע נשמר במכשיר שלך, ותמיד אפשר להוסיף מניות ולשנות את ההעדפות.</p>
  <div class="pref-group">חפש מניה קיימת והוסף אותה</div>
- <input class="pref-search" id="prefSearch" dir="ltr" placeholder="אפל (AAPL) · סימול או שם חברה" aria-label="חיפוש מניה להוספה להעדפות" autocomplete="off">
+ <input class="pref-search" id="prefSearch" dir="auto" placeholder="לאומי · אפל (AAPL) · שם חברה בעברית או סימול" aria-label="חיפוש מניה להוספה להעדפות" autocomplete="off">
  <div class="pref-hits" id="prefHits"></div>
  <div class="pref-group">מחסורים בעולם</div><div class="pref-chips">${topics.map(t=>chip('topics',t.slug,t.nameHe+' · '+t.snapshot.pressure,p.topics.includes(t.slug))).join('')}</div>
  <div class="pref-group">תחומי שוק</div><div class="pref-chips">${markets.map(m=>chip('markets',m.slug,m.nameHe+' · '+m.snapshot.score,p.markets.includes(m.slug))).join('')}</div>
- <div class="pref-group">כל התחומים העיקריים: 11 תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+' · קרן '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
- <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+' · קרן '+d.etf,(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">כל התחומים העיקריים: 11 תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='sector').map(d=>chip('domains',d.slug,d.nameHe+(d.etf?' · קרן '+d.etf:''),(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">תתי־תחומים</div><div class="pref-chips">${(DOMAINS||[]).filter(d=>d.kind==='subtheme').map(d=>chip('domains',d.slug,d.nameHe+(d.etf?' · קרן '+d.etf:''),(p.domains||[]).includes(d.slug))).join('')||'<span class="small">טוען תחומים…</span>'}</div>
+ <div class="pref-group">מניות ישראליות מרכזיות מהבורסה בתל אביב</div><div class="pref-chips">${[['LUMI.TA','לאומי'],['POLI.TA','פועלים'],['ESLT.TA','אלביט מערכות'],['TEVA.TA','טבע'],['DSCT.TA','דיסקונט'],['MZTF.TA','מזרחי טפחות'],['PHOE.TA','הפניקס'],['TSEM.TA','טאואר']].map(([k,n])=>chip('tickers',k,n+' ('+k+')',p.tickers.includes(k))).join('')}</div>
+ <p class="small">אפשר לחפש למעלה גם שם בעברית, למשל ״טבע״ או ״לאומי״. הרשימה הישראלית כרגע חלקית ומתועדת מהבורסה, נכון ל־25.12.2026; אין בה מחירים.</p>
  <div class="pref-group">מניות שבחרת ומניות מרכזיות</div><div class="pref-chips">${[...extraTickers,...baseTickers].map(x=>chip('tickers',x.ticker,stockLabel(x.ticker,x.nameHe),p.tickers.includes(x.ticker))).join('')}</div>
  <div class="pref-actions"><button class="pref-save" id="prefSave">שמור והתאם לי את האפליקציה</button><button class="pref-all" id="prefAll">הכול מעניין אותי</button></div></div>`;
  $$('#prefsBox [data-pref]').forEach(b=>b.onclick=()=>{const [kind,key]=b.dataset.pref.split(/:(.+)/).filter(Boolean);
@@ -1672,36 +1674,53 @@ function whyMoved(ticker){
    nasdaqlisted.txt + otherlisted.txt. Listing proves only that the
    security trades on that exchange; shortage exposure is shown only
    when documented in the board, never invented. */
-let SYM=null,SYM_MAP=null,SYM_P=null;
-function loadSymbols(){if(SYM)return Promise.resolve(SYM);
- if(!SYM_P)SYM_P=fetch('symbols.json?v=30').then(r=>r.ok?r.json():null).then(d=>{
+let SYM=null,SYM_MAP=null,SYM_P=null,TASE=null,TASE_MAP=null;
+function loadSymbols(){if(SYM&&TASE)return Promise.resolve(SYM);
+ if(!SYM_P)SYM_P=Promise.all([
+  fetch('symbols.json?v=30').then(r=>r.ok?r.json():null).catch(()=>null),
+  fetch('tase-symbols.json?v=48').then(r=>r.ok?r.json():null).catch(()=>null)
+ ]).then(([d,il])=>{
    if(d&&Array.isArray(d.symbols)){SYM=d;SYM_MAP=new Map(d.symbols.map(r=>[r[0],r]))}
+   if(il&&Array.isArray(il.symbols)){TASE=il;TASE_MAP=new Map(il.symbols.map(r=>[r[0],r]))}
    return SYM}).catch(()=>null);
  return SYM_P}
-function symInfo(t){const r=SYM_MAP?.get(String(t||'').trim().toUpperCase());if(!r)return null;
+function isTaseTicker(t){return String(t||'').trim().toUpperCase().endsWith('.TA')}
+function symInfo(t){const k=String(t||'').trim().toUpperCase();
+ const il=TASE_MAP?.get(k)||TASE_MAP?.get(k+'.TA');
+ if(il&&(isTaseTicker(k)||!SYM_MAP?.has(k)))
+  return{ticker:il[0],name:il[1]||il[2],nameHe:il[1]||'',nameEn:il[2]||'',exchange:'הבורסה בתל אביב',etf:false,tase:true,securityId:il[3],weight:il[4],sectorHe:il[5]||'',inTA125:!!il[6]};
+ const r=SYM_MAP?.get(k);if(!r)return null;
  return{ticker:r[0],name:r[1],exchange:(SYM.exchanges||{})[r[2]]||r[2],etf:!!r[3]}}
 async function ensureSymbol(t){await loadSymbols();return symInfo(t)}
-function searchSymbols(q){q=String(q||'').trim().toUpperCase();if(!q||!SYM)return[];
+function searchSymbols(q){const raw=String(q||'').trim();q=raw.toUpperCase();if(!q||(!SYM&&!TASE))return[];
+ const il=[];
+ for(const r of TASE?.symbols||[]){
+  const sym=r[0].replace(/\.TA$/,'');
+  if(sym.startsWith(q)||r[0].startsWith(q)||(r[1]&&r[1].includes(raw))||(r[2]&&r[2].toUpperCase().includes(q)))
+   il.push(symInfo(r[0]))}
  const pre=[],byName=[];
- for(const r of SYM.symbols){if(r[0].startsWith(q))pre.push(r);
+ for(const r of SYM?.symbols||[]){if(r[0].startsWith(q))pre.push(r);
   else if(r[1].toUpperCase().includes(q))byName.push(r);
   if(pre.length>=40&&byName.length>=40)break}
  pre.sort((a,b)=>a[0].length-b[0].length||a[0].localeCompare(b[0]));
- return pre.concat(byName).slice(0,12).map(r=>symInfo(r[0]))}
+ return il.slice(0,8).concat(pre.concat(byName).slice(0,12).map(r=>symInfo(r[0]))).slice(0,12)}
 function attachSymbolSearch(inputId,boxId,onPick){const inp=document.getElementById(inputId),box=document.getElementById(boxId);
  if(!inp||!box)return;let seq=0;
  inp.addEventListener('input',async()=>{const my=++seq,q=inp.value.trim();
   if(q.length<1){box.innerHTML='';return}
   await loadSymbols();if(my!==seq)return;
   const hits=searchSymbols(q);
-  box.innerHTML=hits.length?hits.map(h=>`<button type="button" class="sym-hit" data-sym="${esc(h.ticker)}"><span><b>${esc(stockLabel(h.ticker,h.name))}</b></span><small>${esc(h.exchange)}${h.etf?' · קרן ETF':''}</small></button>`).join('')
-   :`<p class="small">לא נמצאו סימול או חברה בשם הזה ברשימה הרשמית.</p>`;
+  box.innerHTML=hits.length?hits.map(h=>`<button type="button" class="sym-hit" data-sym="${esc(h.ticker)}"><span><b>${esc(stockLabel(h.ticker,h.name))}</b></span><small>${esc(h.exchange)}${h.tase?' · מניה ישראלית':''}${h.etf?' · קרן ETF':''}</small></button>`).join('')
+   :`<p class="small">לא נמצאו סימול או חברה בשם הזה ברשימות הרשמיות של ארצות הברית ותל אביב.</p>`;
   box.querySelectorAll('[data-sym]').forEach(b=>b.onclick=()=>{inp.value=b.dataset.sym;box.innerHTML='';if(onPick)onPick(b.dataset.sym)})});
  inp.addEventListener('blur',()=>setTimeout(()=>{box.innerHTML=''},250))}
 /* Live price for any listed symbol, free Yahoo chart endpoint, cached on
    device. If it cannot be fetched, no price is shown — never invented. */
 function liveQuoteCache(){return store('liveQuotes')||{}}
 async function fetchLiveQuote(t){t=String(t||'').trim().toUpperCase();if(!t)return null;
+ // מניה ישראלית: לא מציגים מחיר עד שיש מחיר מאומת עם מקור, תאריך ויחידה.
+ // מחיר בתל אביב ננקב באגורות, והצגתו כדולרים או כשקלים תהיה שגיאה.
+ if(isTaseTicker(t))return null;
  const cache=liveQuoteCache(),hit=cache[t];
  if(hit&&Date.now()-hit.at<6*3600e3)return hit;
  try{const y=t.replace(/\./g,'-');
@@ -2025,11 +2044,11 @@ $('#addWatch').onclick=async()=>{const t=$('#addTicker').value.trim().toUpperCas
  if(!t){msg.textContent='כתוב סימול או שם חברה.';return}
  msg.textContent='בודק את הסימול ברשימה הרשמית…';
  const dir=await ensureSymbol(t),known=knownTickers().has(t);
- if(!dir&&!known){msg.textContent='הסימול '+t+' אינו מופיע ברשימת המניות הרשמית של Nasdaq Trader (NASDAQ/NYSE/AMEX ועוד), ולכן לא נוסף למעקב. בדוק את איות הסימול או חפש לפי שם החברה.';return}
+ if(!dir&&!known){msg.textContent='הסימול '+t+' אינו מופיע ברשימות הרשמיות של ארצות הברית ותל אביב, ולכן לא נוסף למעקב. בדוק את איות הסימול או חפש לפי שם החברה.';return}
  const a=watch();if(a.find(x=>x.ticker===t)){msg.textContent=stockLabel(t,dir?.name)+' כבר במעקב שלך.';return}
  let q=quoteFor(t);if(!q?.price)q=await fetchLiveQuote(t);
  a.push({ticker:t,name:dir?.name||'',exchange:dir?.exchange||'',note:$('#addNote').value.trim()});store('watch',a);
- msg.textContent=stockLabel(t,dir?.name)+(dir?' · נסחרת ב־'+dir.exchange:'')+' נוספה למעקב.'+(q?.price?' מחיר: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.':' המחיר לא נטען כרגע ממקור חינמי; ננסה שוב בפתיחה הבאה.');
+ msg.textContent=stockLabel(t,dir?.name)+(dir?' · נסחרת ב־'+dir.exchange:'')+' נוספה למעקב.'+(q?.price?' מחיר: $'+fmt(q.price,2)+' נכון ל־'+(q.priceDate||'תאריך לא ידוע')+'.':dir?.tase?' לא מוצג מחיר, כי עוד לא אומת מחיר עם מקור, תאריך ויחידה.':' המחיר לא נטען כרגע ממקור חינמי; ננסה שוב בפתיחה הבאה.');
  renderWatch()};
 function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=seedWatch().find(x=>x.ticker===t);
  const exps=exposuresFor(t),linked=topicsForTicker(t);
@@ -2037,7 +2056,9 @@ function examineData(t){t=(t||'').trim().toUpperCase();const q=quoteFor(t),seed=
  return{t,q,seed,exps,linked,leader,why:whyMovedDir(t,q?.changePercent)}}
 function examine(t){const d=examineData(t);if(!d.t)return'';
  const dir=symInfo(d.t);
- const dirLine=dir?`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`:'';
+ const dirLine=dir?(dir.tase
+  ?`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת בבורסה בתל אביב${dir.inTA125?' · מניה במדד ת״א־125':''}${dir.weight!=null?' · משקל במדד '+fmt(dir.weight,2)+'%':''} · לפי הבורסה בתל אביב, נכון ל־25.12.2026. לא מוצג מחיר, כי עוד לא אומת מחיר עם מקור, תאריך ויחידה.</p>`
+  :`<p class="small"><b>${esc(stockLabel(dir.ticker,dir.name))}</b> · נסחרת ב־${esc(dir.exchange)}${dir.etf?' · קרן ETF':''} · לפי הרשימה הרשמית של Nasdaq Trader${SYM?.updatedAt?' (עודכנה '+esc(String(SYM.updatedAt).slice(0,10).split('-').reverse().join('.'))+')':''}</p>`):'';
  return `${haltLine(d.t)}${dirLine}${briefCard(d.t)}<div class="why-box"><div class="why-label">בקצרה, בשפה פשוטה</div><p class="plain-line">${esc(plainStockLine(d.t,d.q?.changePercent))}</p></div><details class="subdetails"><summary><span>הפירוט המקצועי: חשיפה, דוחות, תמחור ומקורות · לחץ על מונח מסומן כדי לראות הסבר</span></summary>
  <p><b>${esc(stockLabel(d.t,d.q?.nameHe))}</b>${d.q?.price?` · $${fmt(d.q.price,2)} <span class="small">נכון ל־${esc(d.q.priceDate||'לא ידוע')}${d.q.sourceName?' · '+esc(d.q.sourceName):''}</span>`:''} ${changeChip(d.q?.changePercent)}${d.q?.dividendLabelHe?' <span class="tag">'+esc(d.q.dividendLabelHe)+'</span>':''}</p>
  ${d.seed?.statusHe?`<p class="small">${esc(d.seed.statusHe)}</p>`:''}
@@ -2062,7 +2083,7 @@ $('#cmpBtn').onclick=async()=>{const a=$('#cmpA').value.trim().toUpperCase(),b=$
  $('#examineOut').innerHTML='<p class="small">בודק את הסימולים ברשימה הרשמית…</p>';
  const [da,db]=await Promise.all([ensureSymbol(a),ensureSymbol(b)]),known=knownTickers();
  const bad=[!da&&!known.has(a)?a:null,!db&&!known.has(b)?b:null].filter(Boolean);
- if(bad.length){$('#examineOut').innerHTML='<p class="small">הסימול '+esc(bad.join(', '))+' אינו מופיע ברשימת המניות הרשמית של Nasdaq Trader, ולכן אי אפשר להשוות. בדוק את איות הסימול.</p>';return}
+ if(bad.length){$('#examineOut').innerHTML='<p class="small">הסימול '+esc(bad.join(', '))+' אינו מופיע ברשימות הרשמיות של ארצות הברית ותל אביב, ולכן אי אפשר להשוות. בדוק את איות הסימול.</p>';return}
  await Promise.all([quoteFor(a)?.price?null:fetchLiveQuote(a),quoteFor(b)?.price?null:fetchLiveQuote(b)]);
  $('#examineOut').innerHTML=compareTable(a,b)};
 attachSymbolSearch('addTicker','addTickerResults');
