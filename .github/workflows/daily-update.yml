@@ -23,6 +23,8 @@ jobs:
           python-version: "3.12"
       - name: Hebrew gate (proper, clear Hebrew only — rejects broken/invented wording)
         run: python3 scripts/hebrew_validation.py
+      - name: Bot team gate (official sources only, relevance, no duplicates, UX audit)
+        run: python3 audit-bot/test-bots.py
       - name: Refresh prices/RSS/SEC + enforce rules (fails loudly, writes nothing on violation)
         run: |
           python3 scripts/refresh_data.py
