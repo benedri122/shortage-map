@@ -13,6 +13,13 @@ number, index weight and sector classification when the exchange
 publishes it. Prices are deliberately NOT stored: a listing proves the
 share trades in Tel Aviv, nothing about its price. Never invents: on
 download/parse failure the previous tase-symbols.json stays untouched.
+
+The stored list (548 traded shares, 2026-12-27) came from a public
+non-official list, with Hebrew names completed the same day from public
+non-official sources (TradingView he_IL, kesef360, Sponser; 521 of 548,
+the rest keep English names). A successful official refresh only
+enriches that list (see merge_official); it never shrinks it or removes
+a Hebrew name.
 """
 from __future__ import annotations
 import json, sys, urllib.request
@@ -129,18 +136,55 @@ def build():
     }
 
 
+def merge_official(old, official):
+    """Enrich the documented list with official-exchange rows without
+    shrinking it: the stored list holds all 548 traded shares with
+    Hebrew names completed from public (non-official) sources on
+    2026-12-27, while the exchange AllShare index is a subset. Official
+    rows fill security number/weight/sector/TA-125 and any missing
+    Hebrew name; existing Hebrew names are never removed. New official
+    symbols are appended."""
+    rows = {r[0]: list(r) for r in old.get("symbols", [])}
+    for r in official["symbols"]:
+        cur = rows.get(r[0])
+        if cur is None:
+            rows[r[0]] = list(r)
+            continue
+        if not cur[1] and r[1]:
+            cur[1] = r[1]                      # Hebrew name
+        if r[2]:
+            cur[2] = r[2]                      # English name
+        for i in (3, 4, 5):                    # securityId, weight, sector
+            if r[i] not in (None, ""):
+                cur[i] = r[i]
+        cur[6] = r[6]                          # TA-125 flag (official)
+    merged = dict(old)
+    merged["symbols"] = list(rows.values())
+    merged["count"] = len(merged["symbols"])
+    merged["ta125Count"] = sum(r[6] for r in merged["symbols"])
+    merged["hebrewNameCount"] = sum(
+        1 for r in merged["symbols"]
+        if r[1] and any("\u0590" <= c <= "\u05ff" for c in r[1]))
+    merged["hebrewMissing"] = [r[0] for r in merged["symbols"]
+                               if not (r[1] and any(
+                                   "\u0590" <= c <= "\u05ff" for c in r[1]))]
+    merged["updatedAt"] = official["updatedAt"]
+    return merged
+
+
 def update_tase_symbols():
     """Refresh tase-symbols.json; returns (count, error). Never raises
     and never overwrites a good file with a failed/partial download."""
-    try:
-        data = build()
-    except Exception as ex:
-        return None, f"tase symbols: {ex}"
     old = None
     try:
         old = json.loads(OUT.read_text(encoding="utf-8"))
     except Exception:
         pass
+    try:
+        official = build()
+    except Exception as ex:
+        return None, f"tase symbols: {ex}"
+    data = merge_official(old, official) if old and old.get("symbols") else official
     if old and old.get("symbols") == data["symbols"]:
         return data["count"], None
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")),
