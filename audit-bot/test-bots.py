@@ -89,10 +89,12 @@ ok("item marked official verified", evs[0].get("officialVerified") is True
 ok("item reported, no score effect", evs[0]["verificationLevel"] == "reported"
    and evs[0]["scoreChanging"] is False)
 ok("item has exact date + hebrew headline",
-   evs[0]["sourceDateLabel"].startswith("09.12.2026") and "החלטת ריבית" in evs[0]["titleHe"])
+   evs[0]["sourceDateLabel"].startswith("09.12.2026") and "ריבית" in evs[0]["titleHe"]
+   and evs[0].get("headlineByBot") is True)
 stats = board["botTeam"]
 ok("bot team stats recorded", stats["sourcesRegistered"] >= 25
-   and stats["feedsRegistered"] >= 5 and len(stats["roles"]) == 5)
+   and stats["feedsRegistered"] >= 5 and len(stats["roles"]) == 6
+   and "בוט כותרות" in stats["roles"] and "headlinesFixed" in stats)
 ok("rejections counted with reasons", bool(stats["rejected"]))
 
 # --- בוט חוויית אתר ---
@@ -103,6 +105,68 @@ bad = {"events": [dict(titleHe="x", sourceUrl="https://blog.example.com/a",
                        sourceDateIso="2026-12-26")]}
 findings = bt.UxAuditBot.audit(bad, NOW)
 ok("ux bot flags non-official event", any(f["check"] == "non-official" for f in findings))
+
+# --- בוט כותרות: חוזרות/גנריות מתוקנות, בלי להמציא עובדות ---
+def _ev(title_he, source_title, url, day="2026-12-23", level="reported"):
+    return dict(titleHe=title_he, sourceTitle=source_title, sourceUrl=url,
+                sourceDateIso=day, verificationLevel=level,
+                clusterKey="official-" + url.rsplit("/", 1)[-1],
+                whatChangedHe=title_he + ". ההודעה פורסמה באתר הרשמי.")
+oil = "פורסם נתון רשמי על נפט ודלקים"
+feed = [
+    _ev(oil, "Refineries in Alaska process less crude oil",
+        "https://www.eia.gov/todayinenergy/detail.php?id=1"),
+    _ev(oil, "Arizona refineries and gasoline supply",
+        "https://www.eia.gov/todayinenergy/detail.php?id=2"),
+    _ev(oil, "Pacific Northwest refineries report",
+        "https://www.eia.gov/todayinenergy/detail.php?id=3"),
+    _ev(oil, "Weekly Petroleum Status Report",
+        "https://www.eia.gov/petroleum/supply/weekly/"),
+    _ev(oil, "U.S. crude oil inventories rise in November 2026",
+        "https://www.eia.gov/petroleum/supply/weekly/archive/1"),
+    _ev("פורסם נתון רשמי על מלאי הגז הטבעי",
+        "Natural gas storage falls 3.2 percent",
+        "https://www.eia.gov/naturalgas/weekly/"),
+    _ev("פורסם נתון רשמי על מלאי הגז הטבעי",
+        "Working gas in storage report",
+        "https://www.eia.gov/naturalgas/weekly/archive/2"),
+    _ev("מיקרון מכרה את כל הזיכרון המהיר שלה ל־2027",
+        "מיקרון מכרה את כל הזיכרון המהיר שלה ל־2027",
+        "https://www.micron.com/x", level="checked"),
+]
+changed, examples = bt.HeadlineBot.fix(feed)
+titles = [e["titleHe"] for e in feed]
+ok("headline bot fixes repeated generic titles", changed == 7)
+ok("all headlines unique after fix", len(set(titles)) == len(titles))
+ok("no generic headline remains", oil not in titles)
+ok("place from source title used", "באלסקה" in titles[0]
+   and "באריזונה" in titles[1] and "בצפון־מערב" in titles[2])
+ok("direction+period only when in source", "בעלייה" in titles[4]
+   and "נובמבר 2026" in titles[4] and "בעלייה" not in titles[0]
+   and "בירידה" not in titles[0])
+ok("percent kept from source", "בירידה" in titles[5] and "3.2%" in titles[5])
+ok("checked manual headline untouched",
+   titles[7] == "מיקרון מכרה את כל הזיכרון המהיר שלה ל־2027")
+ok("card body follows new headline",
+   feed[0]["whatChangedHe"].startswith(titles[0] + "."))
+changed2, _ = bt.HeadlineBot.fix(feed)
+ok("headline fix idempotent", changed2 == 0
+   and [e["titleHe"] for e in feed] == titles)
+same = [_ev(oil, "Crude oil inventories", "https://www.eia.gov/a/1"),
+        _ev(oil, "Crude oil inventories update", "https://www.eia.gov/a/2")]
+bt.HeadlineBot.fix(same)
+ok("identical subject+date still unique",
+   same[0]["titleHe"] != same[1]["titleHe"])
+from hebrew_validation import check_text
+ok("generated headlines pass hebrew gate",
+   all(not check_text(t) for t in titles))
+rep = {"events": [dict(titleHe=oil, sourceUrl="https://www.eia.gov/x",
+                       sourceDateIso="2026-12-26"),
+                  dict(titleHe=oil, sourceUrl="https://www.eia.gov/y",
+                       sourceDateIso="2026-12-26")]}
+ok("ux bot flags repeated headlines",
+   any(f["check"] == "repeated-headlines"
+       for f in bt.UxAuditBot.audit(rep, NOW)))
 
 # --- שער הלוח חולק את אותו רישום מקורות ---
 from board_validation import official_url
