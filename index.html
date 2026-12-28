@@ -575,6 +575,25 @@ nav button{border-radius:20px;min-height:58px}
 .viewer-dots i.on{background:#f2b263;width:20px}
 .viewer-hint{text-align:center;color:#b9cbdc;font-size:14px;margin:8px 0 0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* v53: advantage at entry, swipe preview, shorter home */
+.adv-chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0 0}
+.adv-chips span{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:800;color:#fff}
+.hero-cta{display:flex;flex-wrap:wrap;gap:9px;margin:16px 0 0}
+.hero-cta button{min-height:50px;padding:12px 20px;font-size:17px;font-weight:900}
+.hero-cta .main-cta{background:#f2b263;color:#231203;border:0;box-shadow:0 12px 26px -12px rgba(242,178,99,.9)}
+.hero-cta .ghost-cta{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.hero-fresh{color:#c8d8e6;font-size:14px;margin:12px 0 0;line-height:1.6}
+.swipe-preview{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 16px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.swipe-preview::-webkit-scrollbar{display:none}
+.swipe-card{flex:0 0 min(82vw,340px);scroll-snap-align:center;text-align:right;border:0;padding:0;overflow:hidden;border-radius:30px;color:#fff;box-shadow:var(--shadow);cursor:pointer;font:inherit}
+.swipe-card .sw-art{display:block;min-height:190px;position:relative}
+.swipe-card .sw-art svg{position:absolute;inset:0;width:100%;height:100%}
+.swipe-card .sw-body{display:block;background:linear-gradient(170deg,#0d2a3d,#10182e);padding:18px 18px 20px;margin-top:-22px;position:relative;border-radius:26px 26px 0 0}
+.swipe-card h3{color:#fff;font-size:21px;line-height:1.4;margin:8px 0}
+.swipe-card p{color:#d7e4ef;line-height:1.6;margin:6px 0}
+.swipe-card .sw-meta{color:#a9bfd2;font-size:13px}
+details.more-home{margin:22px 0;padding:18px}
+details.more-home>summary{padding:4px 0}
 </style></head><body>
 <div class="topnav"><button data-p="home">בית</button><button data-p="feed">עדכונים</button><button data-p="shortagesPage">מחסורים</button><button data-p="watch">מעקב</button><button data-p="portfolio">תיק וירטואלי</button><button data-p="method">שיטה</button><button data-p="markets">שווקים</button><button data-p="stock">מניה</button><button data-p="guide">מדריך</button><button data-p="dictionary">מילון</button></div><div id="installBanner" hidden style="margin:14px 16px 0;max-width:820px;margin-inline:auto"><div class="card" style="border:2px solid var(--accent)"><h3 style="margin-top:0">שים את זה כאפליקציה על מסך הבית</h3><p id="installSteps" style="margin:6px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyLink">העתק קישור</button><button id="installDismiss" class="chip">לא עכשיו</button></div><p class="small" id="copyMsg"></p></div></div><main>
 <section id="home" class="page on">
@@ -583,10 +602,14 @@ nav button{border-radius:20px;min-height:58px}
   <span class="pill" id="updated">טוען נתונים…</span>
   <button class="pill" id="themeBtn">כהה / בהיר</button></div>
   <h1>מה חסר בעולם עכשיו?</h1>
-  <p class="lead">תחילה רשימת המחסורים, ולאחר מכן הסבר מדוע מניות עולות או יורדות.</p>
-  <p class="purpose">כלי לימודי · אין זו המלצת קנייה</p>
+  <p class="lead"><b>כל מה שקורה בעולם ומשפיע על המניות שלך — בעברית פשוטה, במקום אחד.</b> במקום לרוץ בין אתרים באנגלית, מחליקים בין כרטיסים ומבינים מה השתנה, מי מושפע ומה שווה לבדוק.</p>
+  <div class="adv-chips"><span>בעברית פשוטה</span><span>מקור רשמי ותאריך על כל ידיעה</span><span>החלקה קלה וכיפית</span><span>שווה בדיקה, לא המלצת קנייה</span></div>
+  <div class="hero-cta"><button class="main-cta" id="heroSwipe">התחל להחליק בעדכונים ←</button><button class="ghost-cta" id="heroAsk">שאל את העוזר</button><button class="ghost-cta" id="heroClaim">בדוק טענה</button></div>
+  <p class="hero-fresh" id="heroFresh">טוען את העדכון האחרון…</p>
   <div class="tiles" id="kpis" hidden></div>
  </div>
+ <div id="prefsBox"></div>
+ <div id="forYouBox"></div>
 
  <h2>1 · רשימת המחסורים</h2>
  <p class="small">מהחזק ביותר לחלש ביותר. <b>מה פירוש המספר?</b> הוא מציין כמה חסר, מתוך 100: <b>100 = המחסור החמור ביותר, 0 = יש מספיק</b>. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך · <b>◆ סגול = סיכון בהמשך, לא מחסור היום</b>. לחיצה על שורה פותחת פירוט מלא עם מקורות.</p>
@@ -602,15 +625,12 @@ nav button{border-radius:20px;min-height:58px}
  <div class="simple-update" id="heroUpdate"></div>
  <p class="small" id="homeChangesDate"></p>
  <div class="card home-list" id="homeChanges"></div>
- <div class="card home-list" id="homeNews"></div>
-
- <div id="prefsBox"></div>
- <div id="forYouBox"></div>
+ <h2>החלק בין עדכוני העולם</h2><p class="swipe-hint">מחליקים ימינה או שמאלה בין הכרטיסים. לחיצה פותחת מסך מלא, ובמסך מלא החלקה למטה סוגרת.</p><div class="swipe-preview" id="swipePreview"></div>
 
  <details class="more-home"><summary>תרשים מפת המחסורים</summary>
   <p class="map-sub">ככל שעולים בתרשים, המחסור חמור יותר. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך. <b>● עיגול = חסר היום · ◆ מעוין = סיכון בהמשך</b> (לא מחסור היום). לחץ על מספר כדי לסנן, ועל נקודה כדי לראות פרטים.</p>
   <div class="map-counts" id="mapCounts"></div>
-  <div class="map" id="pressureMap"></div>
+  <p class="small" id="mapFilterMsg" role="status">לחץ על מספר כדי לסנן את המפה. לחיצה על נקודה פותחת פירוט מלא.</p><div class="map" id="pressureMap"></div>
   <div class="map-chips" id="mapChips"></div>
   <details class="legend"><summary>מה פירוש הצבעים? תלוי במה שמודדים</summary>
    <p>במחסורים בעולם: <span class="cdot" style="background:#e07a5f"></span>אדום = מחסור חזק, נדיר מאוד היום · <span class="cdot" style="background:#e3ac45"></span>צהוב = מתהדק · <span class="cdot" style="background:#35b8a8"></span>ירוק = לחץ נמוך · <span class="cdot" style="background:#7a5aa0;border-radius:2px;transform:rotate(45deg)"></span>◆ סגול = סיכון עתידי, לא מחסור היום</p>
@@ -621,9 +641,10 @@ nav button{border-radius:20px;min-height:58px}
  <h2>תחומי שוק: מה חזק ומה חלש?</h2><p class="swipe-hint">החלק ימינה או שמאלה. ירוק = חזק, שווה בדיקה · אדום = חלש. לא המלצת קנייה.</p>
  <div class="rail" id="marketsRail"></div>
  <button class="chip see-all" data-go="markets">לכל תחומי השוק ‹</button>
+ <details class="more-home"><summary>כל התחומים והכלכלה</summary>
  <h2>כל התחומים: 11 תחומים עיקריים ותתי־תחומים</h2><p class="swipe-hint">החלק ימינה או שמאלה. בתוך כל תחום: מה זה, למה חשוב, מניות רלוונטיות מתועדות, מקור ותאריך.</p>
  <div class="rail" id="domainsRail"></div>
- <div id="economyHome"></div>
+ <div id="economyHome"></div></details>
 
  <details class="more-home"><summary>כרטיסים נוספים עם תמונות: מחסורים ומניות</summary>
   <h2>כל המחסורים בעולם</h2><p class="swipe-hint">החלק ימינה או שמאלה בין הכרטיסים. לחיצה פותחת ניתוח מלא עם מקורות.</p>
@@ -632,14 +653,15 @@ nav button{border-radius:20px;min-height:58px}
   <div class="rail" id="stocksRail"></div>
  </details>
 
+ <details class="more-home"><summary>אירועים גדולים ודיווחים קרובים</summary>
  <h2>אירועים גדולים למעקב: מי מדווח ומתי?</h2><p class="small">דיווחים רשמיים של החברות ומועדים חשובים, עם מקור ותאריך. <b>תאריך מאושר</b> = החברה פרסמה אותו. <b>החברה עוד לא הודיעה מתי</b> = אין תאריך רשמי. בכל כרטיס: מה החברה אמרה, מה יקרה אם תעמוד בכך, לפי הנתונים, ומה יאשר זאת או יפריך זאת. לא דעה ולא תחזית מחיר.</p>
  <div class="feed-filters"><button id="bigMine">לפי ההעדפות שלי</button><button id="bigAll">כל האירועים הגדולים</button></div>
  <div class="rail" id="bigEventsRail"><p class="small">טוען אירועים גדולים…</p></div>
- <div class="card home-list" id="upcomingHome" hidden></div>
+ <div class="card home-list" id="upcomingHome" hidden></div></details>
  <button id="install" hidden style="margin-top:16px">הוסף סמל למסך הבית</button>
  <p class="small" id="iosHint" hidden>באייפון: לחץ <b>שתף</b> ואז <b>הוסף למסך הבית</b>. יופיע סמל של שור, כמו של אפליקציה רגילה.</p>
- <h2>השיטה והדיוק</h2>
- <div class="card" id="methodStrip"></div>
+ <details class="more-home"><summary>השיטה והדיוק: האם צדקנו?</summary>
+ <div class="card" id="methodStrip"></div></details>
 </section>
 <section id="feed" class="page"><h2>עדכונים מהעולם</h2><p class="small">כל ידיעה עם מקור, קישור ותאריך; שעה מוצגת רק אם צוינה במקור. שתי רמות: "נבדק" — הטענה נמצאה במקור ויכולה להשפיע על הציון; "דווח, טרם נבדק" — הידיעה מוצגת עם תווית ואינה משפיעה על הציון. בלי מקור, קישור, תאריך או תוכן — הידיעה לא תוצג. לחיצה או החלקה ימינה פותחת את הכרטיס במסך מלא. במסך מלא מחליקים בין הכרטיסים, והחלקה למטה סוגרת. שווה בדיקה, לא המלצת קנייה.</p><div class="feed-filters"><button id="feedMine">לפי ההעדפות שלי</button><button id="feedAll">הכול</button><button id="feedWatch">רק מה שבמעקב שלי</button><button id="feedSwipe">כרטיסים בהחלקה</button></div><p class="swipe-hint" id="feedSwipeHint" hidden>החלק כרטיס ימינה כדי לפתוח אותו במסך מלא.</p><div id="feedList"></div></section>
 <section id="story" class="page"><button class="chip" data-go="feed">← חזרה לעדכונים</button><div id="storyBox"></div></section>
@@ -649,7 +671,7 @@ nav button{border-radius:20px;min-height:58px}
  <div class="card" id="watchlist"></div>
  <div class="card"><h3>הוסף מניה למעקב</h3>
  <input id="addTicker" placeholder="אינבידיה (NVDA) · סימול או שם חברה" aria-label="סימול או שם חברה, למשל אינבידיה NVDA" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="addTickerResults"></div><input id="addNote" placeholder="למה עוקבים אחריה?">
- <button id="addWatch">הוסף למעקב</button><p class="small" id="addWatchMsg" role="status"></p><p class="small">אפשר להוסיף כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד) לפי הרשימה הרשמית של Nasdaq Trader. חפש לפי סימול או שם. סימול שאינו מופיע ברשימה לא יתקבל.</p></div>
+ <button id="addWatch">הוסף למעקב</button><p class="small" id="addWatchMsg" role="status"></p><p class="small">אפשר להוסיף מניה מישראל (כל 548 בתל אביב, חיפוש בעברית, בלי מחיר מאומת כרגע) או מארה״ב (NASDAQ, NYSE, AMEX ועוד) לפי הרשימה הרשמית של Nasdaq Trader. חפש לפי שם בעברית או סימול. סימול שאינו מופיע ברשימה לא יתקבל.</p></div>
  </section>
 <section id="portfolio" class="page">
  <h2>תיק וירטואלי: בונים תיק בלי כסף אמיתי</h2>
@@ -685,9 +707,9 @@ nav button{border-radius:20px;min-height:58px}
  <div class="card chart-card" id="sectorChart"></div>
  <h2>כל תחום: למה הוא זז?</h2>
  <div id="sectors"></div><h2>כל התחומים והמניות הרלוונטיות</h2><p class="small">11 תחומים עיקריים ועוד תתי־תחומים. מניה מופיעה רק אם תועדה כאחזקה בקרן התחום נכון לתאריך המקור. אין זו רשימה מלאה של כל חברות התחום ואין זו המלצה.</p><div id="domainsBox"></div>
- </section><section id="stock" class="page"><h2>בדוק מניה אחת</h2>
-<p class="small">אפשר לבדוק כל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. תחילה “למה מחירה משתנה?”, ולאחר מכן נקודות חוזק וסיכונים. דוגמאות: אינבידיה (NVDA) · מיקרון (MU) · Taiwan Semiconductor (TSM) · Advanced Micro Devices (AMD) · קרן כורי נחושת (COPX) · קרן השוק הרחב (SPY)</p><div class="card"><h3>בחינת מניה והשוואה</h3>
- <input id="examineTicker" placeholder="מיקרון (MU) · סימול או שם חברה" aria-label="סימול לבחינה, למשל מיקרון MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
+ </section><section id="stock" class="page"><h2>בדוק מניה אחת — ישראל וארה״ב</h2>
+<p class="small">אפשר לחפש בעברית או בסימול: כל 548 המניות בתל אביב (למשל עזריאלי, הראל, בזק; בלי מחיר, כי עוד לא אומת מחיר עם מקור, תאריך ויחידה) וכל מניה שנסחרת בארה״ב (NASDAQ, NYSE, AMEX ועוד), לפי הרשימה הרשמית של Nasdaq Trader. תחילה “למה מחירה משתנה?”, ולאחר מכן נקודות חוזק וסיכונים. דוגמאות: אינבידיה (NVDA) · מיקרון (MU) · Taiwan Semiconductor (TSM) · Advanced Micro Devices (AMD) · קרן כורי נחושת (COPX) · קרן השוק הרחב (SPY)</p><div class="card"><h3>בחינת מניה והשוואה</h3>
+ <input id="examineTicker" placeholder="עזריאלי · מיקרון (MU) · שם בעברית או סימול" aria-label="סימול לבחינה, למשל מיקרון MU" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="examineTickerResults"></div><button id="examineBtn">בחן מניה</button>
  <input id="cmpA" placeholder="מיקרון (MU) · מניה ראשונה" aria-label="מניה ראשונה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpAResults"></div><input id="cmpB" placeholder="אינבידיה (NVDA) · מניה שנייה" aria-label="מניה שנייה" dir="ltr" style="text-align:left;direction:ltr;unicode-bidi:isolate" autocomplete="off"><div class="sym-results" id="cmpBResults"></div>
  <button id="cmpBtn">השווה</button><div id="examineOut" class="small"></div></div>
 </section><section id="method" class="page"><h2>השיטה שלנו: איך מחליטים בלי לנחש</h2><p class="small">מה חסר ← מי מרוויח ← האם הלקוחות משלמים יותר? ← האם המחיר כבר מגלם זאת?</p><div class="card" id="methodBox"></div><h2>האם צדקנו?</h2><p class="small">תחזיות קודמות אינן משונות בדיעבד. בודקים מה קרה בפועל.</p><div class="card" id="accuracyBox"></div>
@@ -967,7 +989,9 @@ function renderMapCounts(topics){
  const active=topics.filter(isActive).length,future=topics.filter(t=>t.snapshot.status==='future_risk').length;
  const btn=(key,num,label)=>`<button class="map-count${MAP_FILTER===key?' on':''}" data-map-filter="${key}" aria-pressed="${MAP_FILTER===key}" aria-label="${label}: ${num}. לחץ לסינון"><b>${num}</b><span>${label}</span></button>`;
  $('#mapCounts').innerHTML=btn('all',topics.length,'נושאים במעקב — המפה המלאה')+btn('active',active,'מחסורים וצווארי בקבוק פעילים היום')+btn('future',future,'◆ סיכון למחסור בהמשך');
- $$('#mapCounts [data-map-filter]').forEach(b=>b.onclick=()=>{MAP_FILTER=b.dataset.mapFilter;renderMapCounts(topics);renderMap(topics);renderShortageCards(topics)});
+ $$('#mapCounts [data-map-filter]').forEach(b=>b.onclick=()=>{MAP_FILTER=b.dataset.mapFilter;renderMapCounts(topics);renderMap(topics);renderShortageCards(topics);
+ const shown=mapFilterTopics(topics).length;const note=$('#mapFilterMsg');if(note)note.textContent='מוצגים עכשיו '+shown+' נושאים במפה וברשימה שמתחתיה. לחיצה על נקודה או שם פותחת פירוט מלא.';
+ $('#mapChips')?.scrollIntoView({behavior:'smooth',block:'nearest'})});
  const note=$('#shortageFilterNote');
  if(note)note.textContent=MAP_FILTER==='active'?`מציג ${active} נושאים עם מגבלה פעילה היום (מחסור פעיל או צוואר בקבוק). לחץ על "נושאים במעקב" במפה כדי לראות הכול.`
   :MAP_FILTER==='future'?`מציג ${future} נושאים עם סיכון למחסור בהמשך — לא מחסור היום. לחץ על "נושאים במעקב" במפה כדי לראות הכול.`:'';
@@ -1167,6 +1191,9 @@ function upcomingDateLabel(e){ // תאריך בלי שעה: בלי המרת אז
  return date+(timing?', '+timing:'')}
 function feedRefDate(){const r=parseFeedDate(B.updatedAt||B.exportedAt,new Date().getUTCFullYear());
  return r||new Date()}
+function fmtEconValue(ind){const v=Number(ind?.value);if(!isFinite(v))return '—';const u=String(ind?.unitHe||ind?.unit||'');
+ const dec=u.includes('%')?2:Math.abs(v)>=1000?0:Math.abs(v)>=100?1:2;
+ return v.toLocaleString('he-IL',{maximumFractionDigits:dec,minimumFractionDigits:dec})+(u?' '+u:'')}
 function feedItems(){
  const ref=feedRefDate(),cutoff=ref.getTime()-30*864e5,items=[];
  for(const e of dedupedEvents()){const slug=(e.affectedTopics||[])[0];const t=(B.topics||[]).find(x=>x.slug===slug);
@@ -1200,11 +1227,12 @@ function feedItems(){
   const t=(B.topics||[]).find(x=>(ind.affectedTopics||[]).includes(x.slug));
   items.push({kind:'נתון רשמי',date:fmtDateOnlyParts(d.getUTCFullYear(),d.getUTCMonth()+1,d.getUTCDate()),
    hasTime:false,dateValue:d.getTime(),level:'checked',levelLabel:'נבדק',checked:true,
-   title:ind.nameHe+': '+ind.value+' '+ind.unitHe,originalTitle:'',
-   what:'הערך האחרון שפורסם הוא '+ind.value+' '+ind.unitHe+(ind.prevValue!=null?', לעומת '+ind.prevValue+' '+ind.unitHe+' בנתון הקודם':'')+'.',
+   title:ind.nameHe+': '+fmtEconValue(ind),originalTitle:'',
+   what:'הערך האחרון שפורסם הוא '+fmtEconValue(ind)+(ind.prevValue!=null?', לעומת '+fmtEconValue({...ind,value:ind.prevValue})+' בנתון הקודם':'')+'.',
    why:plainText(ind.whyHe||''),topic:t,tickers:ind.tickers||[],source:ind.sourceName,sourceUrl:ind.sourceUrl,importance:2})}
- const seen=new Set(),sorted=items.sort((a,b)=>b.dateValue-a.dateValue||(b.importance||0)-(a.importance||0))
-  .filter(x=>{const k=x.title+'|'+x.date;if(seen.has(k))return false;seen.add(k);return true});
+ const seen=new Set(),perTopic={},sorted=items.sort((a,b)=>b.dateValue-a.dateValue||(b.importance||0)-(a.importance||0))
+  .filter(x=>{const k=x.title+'|'+x.date;if(seen.has(k))return false;seen.add(k);
+   const tk=x.topic?.slug||x.kind;perTopic[tk]=(perTopic[tk]||0)+1;return perTopic[tk]<=4});
  const recent=sorted.filter(x=>x.dateValue>=cutoff&&x.dateValue<=ref.getTime()+864e5);
  if(recent.length)return recent.slice(0,30);
  return sorted.filter(x=>x.checked).slice(0,3).map(x=>({...x,fallback:true}))}
@@ -1256,7 +1284,7 @@ let BIG=[],BIG_P=null,BIG_MODE='mine',BIG_STATE='loading';
 const BIG_STATUS={confirmed:['תאריך שאישרה החברה','green'],not_announced:['החברה עוד לא הודיעה מתי','yellow']};
 function bigStatus(e){return e.ticker==='FED'?['תאריך רשמי','green']:(BIG_STATUS[e.dateStatus]||BIG_STATUS.not_announced)}
 function bigDateLabel(e){if(!e.dateIso)return 'אין עדיין תאריך מאומת';const[y,m,d]=e.dateIso.split('-');return d+'.'+m+'.'+y}
-function bigDays(e){if(!e.dateIso)return '';const n=Math.round((new Date(e.dateIso+'T12:00:00')-new Date(new Date().toDateString()))/864e5);
+function bigDays(e){if(!e.dateIso)return '';const t=new Date();const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());const[y,m,d]=e.dateIso.split('-').map(Number);const n=Math.round((Date.UTC(y,m-1,d)-today)/864e5);
  return n<0?'עבר לפני '+Math.abs(n)+' ימים':n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים'}
 function bigMatch(e){const p=prefs();if(!p.done)return true;
  const dt=new Set((DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).flatMap(d=>d.tickers.map(x=>x.ticker)));
@@ -1548,19 +1576,21 @@ function renderHomeChanges(topics){
  $$('#homeChanges [data-home-change]').forEach(b=>b.onclick=()=>{if(b.dataset.homeChange)openTopic(b.dataset.homeChange);else goPage('shortagesPage')});
  $$('#homeChanges [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));
 }
-function renderHomeNews(){const all=dedupedEvents();
- const evs=[...all].sort((a,b)=>(prefMatchEvent(b)-prefMatchEvent(a))||String(pubDateInfo(b)?.value||0).localeCompare(String(pubDateInfo(a)?.value||0))).slice(0,3);
- const el=$('#homeNews');if(!el)return;
- el.innerHTML=evs.length?evs.map(e=>{const t=(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0]);
-  return `<button class="home-row" data-home-event="${esc(e.id)}" aria-label="${esc(e.titleHe)}, לחץ לפירוט מלא">
-  <span class="home-thumb">${artSvg(t?.slug,e.titleHe)}</span>
-  <span class="grow"><span class="row-title clamp2" style="display:block">${esc(e.titleHe)}${prefMatchEvent(e)?' · מהבחירות שלך':''}</span>
-  <span class="row-sub clamp2" style="display:block"><b>למה זה חשוב?</b> ${esc(e.whyImportantHe||'')}</span>
-  ${(e.tickers||[]).length?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${e.tickers.map(x=>esc(stockLabel(x))).join(' · ')}</span>`:''}
-  <span class="row-sub">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · ${esc(pubDateLabel(e))}</span></span>
-  <span class="row-chev">‹</span></button>`}).join('')
- :'<p class="small">אין ידיעות עם מקור, קישור ותאריך במאגר כרגע.</p>';
- $$('#homeNews [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));
+function renderHomeNews(){
+ const items=feedItems().slice(0,10);window.__previewItems=items;
+ const el=$('#swipePreview');
+ if(el){el.innerHTML=items.length?items.map((x,i)=>{const[icon,bg]=feedArt(x.topic?.slug);
+  return `<button class="swipe-card" data-preview-idx="${i}" aria-label="${esc(x.title)}, פתח במסך מלא">
+  <span class="sw-art" style="background:${bg}">${artSvg(x.topic?.slug,x.topic?.nameHe||x.title)}<span class="feed-badge">${esc(x.levelLabel)}${x.topic?' · '+esc(x.topic.nameHe):''}</span></span>
+  <span class="sw-body"><h3>${esc(x.title)}</h3><p>${esc(trunc(plainText(x.why),140))}</p>
+  <p class="sw-meta">מקור: ${esc(x.source)} · ${esc(x.date)} · לחץ למסך מלא, החלקה למטה סוגרת</p></span></button>`}).join('')
+  :'<p class="small">אין עדכונים עם מקור, קישור ותאריך במאגר כרגע.</p>';
+  $$('#swipePreview [data-preview-idx]').forEach(b=>b.onclick=()=>{window.__feedItems=window.__previewItems;openViewer(+b.dataset.previewIdx||0)})}
+ const fresh=$('#heroFresh');
+ if(fresh){const newest=items[0];const today=new Date();today.setHours(0,0,0,0);
+  const hasToday=newest&&newest.dateValue>=today.getTime();
+  fresh.textContent=newest?(hasToday?'יש עדכון רשמי מהיום. ':'אין היום עדכון רשמי. העדכון האחרון מ־'+newest.date+'. ')+'הנתונים עודכנו לאחרונה: '+dataStamp()+'. מחירים אינם בזמן אמת, וכל מחיר מוצג עם תאריכו.'
+   :'אין עדכונים עם מקור ותאריך במאגר כרגע.'}
 }
 function topicCard(t,full){
  const s=t.snapshot,v=shortageVerdict(t);
@@ -1689,8 +1719,8 @@ function renderHomeExtra(topics,markets){
  const ec=$('#economyHome'),inds=B.economy?.indicators||[];
  if(ec){if(inds.length){const cards=inds.filter(x=>(x.nameHe||x.name)&&(x.value!=null)&&(x.sourceUrl||x.url||x.sourceName||x.source)&&(x.date||x.observationDate||x.dateLabel)).map(x=>{
    const d=String(x.date||x.observationDate||x.dateLabel).slice(0,10).split('-').reverse().join('.');
-   return `<div class="econ-card"><b>${esc(x.nameHe||x.name)}</b><div class="val">${esc(x.value)}${x.unit?' <small>'+esc(x.unit)+'</small>':''}</div>
-   ${x.change!=null?`<p class="small">שינוי: ${esc(x.change)}</p>`:''}
+   return `<div class="econ-card"><b>${esc(x.nameHe||x.name)}</b><div class="val">${esc(fmtEconValue(x))}</div>
+   ${x.prevValue!=null?`<p class="small">בנתון הקודם: ${esc(fmtEconValue({...x,value:x.prevValue}))}</p>`:''}
    ${x.relevanceHe||x.whyHe?`<p class="small"><b>למה חשוב?</b> ${esc(trunc(x.relevanceHe||x.whyHe,150))}</p>`:''}
    <p class="small">מקור: ${x.sourceUrl||x.url?`<a target="_blank" rel="noopener" href="${esc(x.sourceUrl||x.url)}">${esc(x.sourceName||x.source||'מקור רשמי')}</a>`:esc(x.sourceName||x.source)} · ${esc(d)}</p></div>`}).join('');
    ec.innerHTML=cards?`<h2>כלכלה: נתונים רשמיים</h2><p class="small">רק מדדים עם מקור ותאריך.</p><div class="econ-grid">${cards}</div>`:''}
@@ -1731,7 +1761,7 @@ function render(){
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
  safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents();loadBriefs()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
  safeSection('shortageList',()=>renderShortageList(topics),'shortageList');safeSection('whyStocks',renderWhyStocks,'whyStocks');
- safeSection('homeNews',renderHomeNews,'homeNews');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
+ safeSection('homeNews',renderHomeNews,'swipePreview');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);
  if($('#methodStrip'))$('#methodStrip').innerHTML=`<div style="flex:1"><div class="eyebrow green">גרף הבדיקה החיה: השיטה לעומת מדד רחב <span class="gloss">כסף וירטואלי</span></div>
@@ -2156,6 +2186,9 @@ function goPage(id){$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.
  $$('nav button,.topnav button').forEach(x=>x.classList.toggle('on',x.dataset.p===id));scrollTo(0,0)}
 $$('nav button,.topnav button').forEach(b=>b.onclick=()=>goPage(b.dataset.p));
 $$('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+const _hs=$('#heroSwipe');if(_hs)_hs.onclick=()=>{const items=window.__previewItems||feedItems().slice(0,10);if(items.length){window.__feedItems=items;openViewer(0)}else goPage('feed')};
+const _ha=$('#heroAsk');if(_ha)_ha.onclick=()=>openAI();
+const _hc=$('#heroClaim');if(_hc)_hc.onclick=()=>goPage('claimsPage');
 const fa=$('#feedAll'),fw=$('#feedWatch'),fm=$('#feedMine'),fs=$('#feedSwipe');if(fa)fa.onclick=()=>{store('feedFilter','all');renderFeed()};if(fw)fw.onclick=()=>{store('feedFilter','watch');renderFeed()};if(fm)fm.onclick=()=>{store('feedFilter','mine');renderFeed()};if(fs)fs.onclick=()=>{store('feedSwipe',!store('feedSwipe'));renderFeed()};
 const ts=$('#termSearch');if(ts)ts.oninput=renderTerms;
 $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store('theme',document.body.classList.contains('dark')?'dark':'light')};
