@@ -51,6 +51,7 @@ from build_symbols import update_symbols
 from build_tase_symbols import update_tase_symbols
 from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
 from bot_team import run_bot_team  # קבוצת בוטים: איסוף רשמי, אימות, רלוונטיות, כפילויות, כותרות, חוויית אתר
+from bot_chain14 import run_bot_chain14  # בוטים 1–4 החדשים: אוסף, מאמת, מסנן, כפילויות (דווח בלבד)
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -287,7 +288,11 @@ def official_updates(board, now, fetch_fn=fetch):
     injected = fetch_fn if fetch_fn is not fetch else None
     added, failures, _stats = run_bot_team(
         board, now, stamp_source_date, mark_reported, fetch_fn=injected)
-    return added, failures
+    # בוטים 1–4 החדשים, באישור בן 28.12.2026: אותה ריצה שעתית,
+    # פרסום רק כ"דווח, טרם נבדק" ובלי השפעה על ציון (אין עדיין 5–9).
+    chain_added, chain_failures = run_bot_chain14(
+        board, now, fetch_fn=injected)
+    return added + chain_added, failures + chain_failures
 
 # --- Hourly company tracking (exposures + leaders + watchlist) ---
 PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
@@ -1020,7 +1025,7 @@ def main():
                        "trend": "חיובית" if (t['snapshot'].get('quote') or {}).get('changePercent', 0) > 0 else "שלילית"}
                       for t in topics],
         "watchlist": seed, "failures": failures}, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "tase_symbols": tase_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added, "bot_team": {k: (board.get("botTeam") or {}).get(k) for k in ("candidates","added","rejected","duplicatesRemoved","eventsTotal")}, "ux_findings": len((board.get("botTeam") or {}).get("uxFindings") or []),
+    print(json.dumps({"updated": board["updatedAt"], "quotes_ok": ok, "trend_ok": len(live), "symbols": symbols_count, "tase_symbols": tase_count, "company_tracking": comp_stats, "company_updates_added": comp_added, "economy": econ_stats, "economy_updates_added": econ_added, "relevance_radar": radar_stats, "radar_updates_added": radar_added, "bot_team": {k: (board.get("botTeam") or {}).get(k) for k in ("candidates","added","rejected","duplicatesRemoved","eventsTotal")}, "ux_findings": len((board.get("botTeam") or {}).get("uxFindings") or []), "bot_chain14": {k: (board.get("botChain14") or {}).get(k) for k in ("stage","added","feedFailures")},
                       "failures": failures}, ensure_ascii=False))
     return 0
 
