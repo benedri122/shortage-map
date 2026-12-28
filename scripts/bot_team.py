@@ -283,14 +283,30 @@ class WorldCollectorBot:
                     continue
                 items = list(root.iter("item")) or \
                     list(root.iter("{http://www.w3.org/2005/Atom}entry"))
-                for item in items[:40]:
+                # ממיינים מהחדש לישן לפני התקרה: פיד עם ארכיון ארוך
+                # לא ידחוק את הידיעות הטריות מחוץ לחלון האיסוף.
+                dated = [(_item_date(it), it) for it in items]
+                dated.sort(key=lambda x: x[0] or datetime.min.replace(
+                    tzinfo=timezone.utc), reverse=True)
+                for pub, item in dated[:60]:
                     title = re.sub(r"\s+", " ", (item.findtext("title") or
                         item.findtext("{http://www.w3.org/2005/Atom}title") or "")).strip()
                     guid = (item.findtext("guid") or
                             item.findtext("{http://www.w3.org/2005/Atom}id") or "").strip()
+                    desc = ""
+                    for tag in ("{http://purl.org/rss/1.0/modules/content/}encoded",
+                                "description", "summary",
+                                "{http://www.w3.org/2005/Atom}summary",
+                                "{http://www.w3.org/2005/Atom}content"):
+                        raw = item.findtext(tag) or ""
+                        desc = re.sub(r"\s+", " ", re.sub(
+                            r"<[^>]+>", " ", raw)).strip()
+                        if desc:
+                            break
                     candidates.append(dict(source=source, feedUrl=feed_url,
-                                           title=title, link=_item_link(item),
-                                           guid=guid, pub=_item_date(item)))
+                                           title=title, description=desc[:1200],
+                                           link=_item_link(item),
+                                           guid=guid, pub=pub))
         return candidates, failures
 
 
@@ -951,7 +967,10 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
         if not ok:
             reject(reason)
             continue
-        rel = RelevanceBot.classify(c["title"], valid_topics)
+        # רלוונטיות נבדקת גם על תיאור הפיד הרשמי עצמו, לא רק על
+        # הכותרת: כותרת כללית עם תוכן מחסור בתיאור לא תיפסל.
+        rel = RelevanceBot.classify(
+            c["title"] + " " + (c.get("description") or ""), valid_topics)
         if rel is None:
             reject("לא רלוונטי למחסורים/תחומים")
             continue
@@ -969,6 +988,7 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
             whatChangedHe=(f"{rel['titleHe']}. ההודעה פורסמה באתר הרשמי של "
                            f"{source['nameHe']}, והכותרת המקורית מוצגת מתחת. "
                            "התוכן טרם נבדק לעומק."),
+            exactQuote=(c.get("description") or "")[:600],
             whyImportantHe=rel["whyHe"] + " מוצג כדיווח רשמי ואינו משפיע על הציון.",
             affectedTopics=rel["topics"], tickers=rel["tickers"],
             importance=rel["importance"], clusterKey=cluster,

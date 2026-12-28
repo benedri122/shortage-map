@@ -353,8 +353,25 @@ def filter_card(card: dict) -> dict:
     if prior_failed and out.get("reason"):
         reasons.append(f"נכשל כבר אצל בוט קודם: {out['reason']}")
 
+    # בוט 1 מעביר כמה משפטים מדויקים מאותו מקור. בודקים כל אחד
+    # בנפרד ובוחרים את הראשון שעובר; הוא מקובע כציטוט המדויק
+    # היחיד שממשיך הלאה. כך ידיעה לא נופלת רק כי משפט ההקדמה
+    # בעמוד לא היה המשפט הרלוונטי למחסור.
+    quotes = []
+    for q in [out.get("exactQuote") or ""] + list(out.get("candidateQuotes") or []):
+        q = str(q or "").strip()
+        if q and q not in quotes:
+            quotes.append(q)
     verdict = assess_relevance(out.get("headline") or "",
-                               out.get("exactQuote") or "")
+                               quotes[0] if quotes else "")
+    if verdict["status"] != "עבר":
+        for q in quotes[1:]:
+            alt = assess_relevance(out.get("headline") or "", q)
+            if alt["status"] == "עבר":
+                verdict = alt
+                out["exactQuote"] = q
+                out["claim"] = q
+                break
     if verdict["status"] != "עבר":
         reasons.append(verdict["reason"])
 

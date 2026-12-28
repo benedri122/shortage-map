@@ -132,6 +132,30 @@ def split_sentences(text: str) -> list[str]:
     return [p.strip() for p in parts if p.strip()]
 
 
+def candidate_exact_quotes(text: str, limit: int = 12) -> list[str]:
+    """עד limit משפטים שלמים מדויקים מהמקור, לפי סדר הופעתם.
+
+    בוט 1 לא מחליט רלוונטיות: הוא מעביר כמה מועמדים כדי שבוט 3
+    יוכל לבחור את המשפט הרלוונטי, במקום להפיל ידיעה כי המשפט
+    הראשון בעמוד היה הקדמה כללית.
+    """
+    cleaned = _clean_text(text)
+    out = []
+    for sentence in split_sentences(cleaned):
+        if not (MIN_QUOTE_CHARS <= len(sentence) <= MAX_QUOTE_CHARS):
+            continue
+        if sentence[-1] not in ".!?":
+            continue
+        if _REJECT_SENTENCE.search(sentence):
+            continue
+        if sentence not in cleaned or sentence in out:
+            continue
+        out.append(sentence)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def pick_exact_quote(text: str) -> str:
     """המשפט השלם הראשון שמתאים להיות ציטוט, או '' אם אין.
 
@@ -179,7 +203,8 @@ def parse_date(raw: str) -> str:
 
 def make_card(*, headline: str, quote: str, link: str,
               published_date: str, data_date: str = "",
-              source_domain: str = "") -> dict:
+              source_domain: str = "",
+              candidate_quotes: list[str] | None = None) -> dict:
     """כרטיס קבוע להעברה הלאה, עם עבר/נכשל וסיבה.
 
     נכשל אם: קישור לא ברשימה המאושרת, קישור לדף בית, אין כותרת,
@@ -207,6 +232,10 @@ def make_card(*, headline: str, quote: str, link: str,
         "headline": headline,          # כותרת מקורית, מילה במילה
         "claim": quote,                # טענה = הציטוט עצמו, בלי סיכום
         "exactQuote": quote,           # ציטוט מדויק מהמקור
+        # משפטים מדויקים נוספים מאותו מקור; בוט 3 בוחר מהם את
+        # הרלוונטי ומקבע אותו כ-exactQuote. לא מתפרסמים כולם.
+        "candidateQuotes": [_clean_text(q) for q in (candidate_quotes or [])
+                            if _clean_text(q)][:12],
         "link": link,                  # קישור לעמוד עצמו
         "publishedDate": published_date or None,
         "dataDate": data_date or None,  # רק אם המקור ציין במפורש
@@ -271,22 +300,26 @@ def _feed_item_text(item) -> str:
     return ""
 
 
-def _page_quote(url: str, fetch) -> tuple[str, str, str]:
-    """ציטוט/כותרת/תאריך מעמוד ההודעה עצמו. ריק אם לא נשלף או אין משפט."""
+def _page_quote(url: str, fetch) -> tuple[str, str, str, list[str]]:
+    """ציטוט/כותרת/תאריך/מועמדים מעמוד ההודעה עצמו."""
     if approved_domain_for(url) is None or is_homepage(url):
-        return "", "", ""
+        return "", "", "", []
     try:
         raw = fetch(url, timeout=20)
     except Exception:
-        return "", "", ""
+        return "", "", "", []
     parser = _PageParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
-    quote = ""
+    candidates: list[str] = []
     for paragraph in parser.paragraphs:
-        quote = pick_exact_quote(paragraph)
-        if quote:
+        for q in candidate_exact_quotes(paragraph):
+            if q not in candidates:
+                candidates.append(q)
+        if len(candidates) >= 12:
             break
-    return quote, parser.title, parse_date(parser.published)
+    candidates = candidates[:12]
+    return (candidates[0] if candidates else ""), parser.title, \
+        parse_date(parser.published), candidates
 
 
 def collect_from_feed(feed_url: str, fetch_fn=None, limit: int = 40,
@@ -313,16 +346,25 @@ def collect_from_feed(feed_url: str, fetch_fn=None, limit: int = 40,
         title = item.findtext("title") or item.findtext(
             "{http://www.w3.org/2005/Atom}title") or ""
         link = _feed_item_link(item)
-        quote = pick_exact_quote(_feed_item_text(item))
+        candidates = candidate_exact_quotes(_feed_item_text(item))
+        quote = candidates[0] if candidates else ""
         published = _feed_item_date(item)
-        if not quote and page_fetches < page_fallback_limit:
+        # נכנסים לעמוד עצמו גם כשיש ציטוט מהפיד אבל הוא יחיד:
+        # משפט ההקדמה בפיד עלול לא להיות המשפט הרלוונטי למחסור.
+        if len(candidates) < 3 and page_fetches < page_fallback_limit:
             page_fetches += 1
-            page_quote, page_title, page_date = _page_quote(link, fetch)
-            quote = page_quote
+            page_quote, page_title, page_date, page_candidates = \
+                _page_quote(link, fetch)
+            for q in page_candidates:
+                if q not in candidates:
+                    candidates.append(q)
+            candidates = candidates[:12]
+            quote = quote or page_quote
             title = title or page_title
             published = published or page_date
         cards.append(make_card(
-            headline=title, quote=quote, link=link, published_date=published))
+            headline=title, quote=quote, link=link, published_date=published,
+            candidate_quotes=candidates))
     return cards
 
 
@@ -387,14 +429,18 @@ def collect_from_page(url: str, fetch_fn=None) -> dict:
         return card
     parser = _PageParser()
     parser.feed(raw.decode("utf-8", errors="replace"))
-    quote = ""
+    candidates: list[str] = []
     for paragraph in parser.paragraphs:
-        quote = pick_exact_quote(paragraph)
-        if quote:
+        for q in candidate_exact_quotes(paragraph):
+            if q not in candidates:
+                candidates.append(q)
+        if len(candidates) >= 12:
             break
+    candidates = candidates[:12]
     return make_card(
         headline=parser.title,
-        quote=quote,
+        quote=candidates[0] if candidates else "",
+        candidate_quotes=candidates,
         link=url,
         published_date=parse_date(parser.published),
         data_date=parse_date(parser.data_date),
