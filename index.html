@@ -1217,6 +1217,7 @@ function feedItems(){
    level:e.verificationLevel,levelLabel:e.verificationLabelHe,checked:e.checked,
    title:hebrewFeedTitle(e.titleHe,t),originalTitle:e.sourceTitle&&e.sourceTitle!==e.titleHe?e.sourceTitle:'',
    what:plainText(e.whatChangedHe||''),why:plainText(e.whyImportantHe||''),topic:t,
+   exactQuote:e.exactQuote||'',claimAttribution:e.claimAttribution||'',
    tickers:e.tickers||[],source:e.sourceName,sourceUrl:e.sourceUrl,importance:e.importance})}
  // שינויי ציון עם מקור רשמי ותאריך הם עדכון לכל דבר
  for(const c of (B.changes||[])){if(!isValidChange(c))continue;const info=changeDateInfo(c);if(!info)continue;
@@ -1246,7 +1247,7 @@ function feedItems(){
    what:'הערך האחרון שפורסם הוא '+fmtEconValue(ind)+(ind.prevValue!=null?', לעומת '+fmtEconValue({...ind,value:ind.prevValue})+' בנתון הקודם':'')+'.',
    why:plainText(ind.whyHe||''),topic:t,tickers:ind.tickers||[],source:ind.sourceName,sourceUrl:ind.sourceUrl,importance:2})}
  const seen=new Set(),perTopic={},sorted=items.sort((a,b)=>b.dateValue-a.dateValue||(b.importance||0)-(a.importance||0))
-  .filter(x=>{const k=x.title+'|'+x.date;if(seen.has(k))return false;seen.add(k);
+  .filter(x=>{const k=x.title+'|'+x.date+'|'+(x.sourceUrl||'');if(seen.has(k))return false;seen.add(k);
    const tk=x.topic?.slug||x.kind;perTopic[tk]=(perTopic[tk]||0)+1;return perTopic[tk]<=4});
  const recent=sorted.filter(x=>x.dateValue>=cutoff&&x.dateValue<=ref.getTime()+864e5);
  if(recent.length)return recent.slice(0,30);
@@ -1436,6 +1437,7 @@ function viewerSlide(x,i){const [icon,bg]=feedArt(x.topic?.slug);const tk=x.tick
    <h3>${esc(x.title)}</h3>
    ${x.originalTitle?`<p class="small" dir="ltr" style="text-align:left;color:#9fb4c7">${esc(x.originalTitle)}</p>`:''}
    <p>${esc(plainText(x.what))}</p>
+   ${x.exactQuote?`<p class="small">ציטוט מדויק מהמקור${x.claimAttribution?' ('+esc(x.claimAttribution)+')':''}:</p><p dir="ltr" style="text-align:left">“${esc(x.exactQuote)}”</p>`:''}
    <p><b>למה זה חשוב?</b> ${esc(plainText(x.why))}</p>
    ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(stockLabel(t))).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:''}
    ${x.points!=null?`<p><b>שינוי הציון:</b> ${x.points>=0?'+':''}${x.points} נקודות. הציון אומר כמה חסר, מתוך 100.</p>`:x.topic?`<p><b>ציון חומרת המחסור:</b> ${x.topic.snapshot.pressure} מתוך 100. ככל שהמספר גבוה יותר, כך חסר יותר.</p>`:''}
@@ -1552,7 +1554,7 @@ function renderNews(){
   evEl.innerHTML=evs.length?evs.map(e=>`<details class="detail-card" style="--c:var(--accent)" id="event-${esc(e.id)}"><summary><span class="summary-title">${esc(e.titleHe)}</span>
  <span class="verdict-line"><span class="tag">${esc(e.verificationLabelHe)}</span><span class="tag">${esc(e.categoryHe||'אירוע')}</span>${e.importance?`<span class="tag">חשיבות ${e.importance}/5</span>`:''}<span class="small">${esc(pubDateLabel(e))}</span>${cta}</span></summary>
  <div class="why-box"><div class="why-label">למה זה חשוב?</div><p>${esc(e.whyImportantHe||'')}</p></div>
- ${subDetails('מה השתנה בדיוק?',e.whatChangedHe?`<p class="small">${esc(e.whatChangedHe)}</p>`:'')}
+ ${subDetails('מה השתנה בדיוק?',(e.whatChangedHe?`<p class="small">${esc(e.whatChangedHe)}</p>`:'')+(e.exactQuote?`<p class="small">ציטוט מדויק מהמקור${e.claimAttribution?' ('+esc(e.claimAttribution)+')':''}:</p><p class="small" dir="ltr" style="text-align:left">“${esc(e.exactQuote)}”</p>`:''))}
  ${subDetails('שרשרת ההשפעה',list(e.impactChain),'מה מוביל למה')}
  <p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl||'#')}">${esc(e.sourceName||'מקור')}</a> · ${esc(pubDateLabel(e))}</p></details>`).join('')
   :'<p class="small">אין אירועים במאגר כרגע — לא ממציאים חדשות.</p>'}
@@ -2325,7 +2327,7 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
 (function(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('installDismissed'))return;const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);const inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua);const b=$('#installBanner');if(!b)return;b.hidden=false;$('#installSteps').innerHTML=ios?(inApp?'הקישור נפתח בתוך אפליקציה אחרת, ושם אי אפשר להתקין. <b>1.</b> לחץ ״העתק קישור״. <b>2.</b> פתח את <b>Safari</b> והדבק את הקישור. <b>3.</b> בספארי לחץ <b>שתף</b> (הריבוע עם החץ למעלה), גלול ולחץ <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.':'<b>1.</b> לחץ <b>שתף</b> (הריבוע עם החץ למעלה) בתחתית המסך. <b>2.</b> גלול למטה ולחץ <b>הוסף למסך הבית</b>. <b>3.</b> לחץ <b>הוסף</b>. יופיע סמל ״מחסורים״, והאפליקציה תיפתח במסך מלא.'):'לחץ על תפריט הדפדפן ובחר <b>התקנת אפליקציה</b> או <b>הוסף למסך הבית</b>.';$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('#copyMsg').textContent='הקישור הועתק. עכשיו פתח את Safari והדבק אותו.'}catch(e){$('#copyMsg').textContent=location.origin+location.pathname}};$('#installDismiss').onclick=()=>{localStorage.setItem('installDismissed','1');b.hidden=true};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=52').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=55').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 loadBigEvents();load();setInterval(load,30*60e3);
