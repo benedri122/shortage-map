@@ -305,6 +305,15 @@ def official_url(u):
   doms=['sec.gov','federalreserve.gov','energy.gov','iea.org','icsg.org','ukmto.org','silverinstitute.org','micron.com','tsmc.com','skhynix.com','cameco.com','bankofamerica.com','jpmorganchase.com','asml.com','nvidia.com','broadcom.com','amd.com','fred.stlouisfed.org','bls.gov','eia.gov','nasdaqtrader.com']
   return str(u).startswith('https://') and any(h==d or h.endswith('.'+d) for d in doms)
 
+def claim_source_geo_mismatch(ev):
+ # טענה על אזור אחד עם מקור של אזור אחר = אי־התאמה (למשל מלאי גז
+ # באירופה עם מקור EIA אמריקאי). טענה כזאת נמחקת, לא מוצגת.
+ text=" ".join(str(ev.get(k) or "") for k in ("titleHe","whatChangedHe","whyImportantHe"))
+ host=urlparse(str(ev.get("sourceUrl") or "")).netloc.lower()
+ us_source=host.endswith(".gov") or "federalreserve" in host or "eia" in host
+ europe_claim=("אירופה" in text or "אירופי" in text) and ("מלאי" in text or "גז" in text)
+ return bool(us_source and europe_claim)
+
 def apply_official_sources(b):
  for t in b.get('topics',[]):
   o=OFFICIAL.get(t.get('slug')); s=t.setdefault('snapshot',{})
@@ -332,7 +341,7 @@ def apply_official_sources(b):
   if not s['sources']: s['sourceStatusHe']='לא מצאנו מקור רשמי.'
   s['scoreNoteHe']='הציון הוא הערכה שלנו.'
  # events: official only + official updates
- ev=[e for e in b.get('events',[]) if official_url(e.get('sourceUrl'))]
+ ev=[e for e in b.get('events',[]) if official_url(e.get('sourceUrl')) and not claim_source_geo_mismatch(e)]
  def upd(id_,title,what,url,name,date,topics,tickers):
   return dict(id=id_,titleHe=title,whatChangedHe=what,whyImportantHe=what,sourceUrl=url,sourceName=name,sourceTitle=title,sourceDateIso=date,sourceDateLabel=date[8:10]+'.'+date[5:7]+'.'+date[:4],sourceDateVerified=True,verificationLevel='checked',verificationLabelHe='נבדק',checked=True,feedEligible=True,importance=4,affectedTopics=topics,tickers=tickers,categoryHe='הודעה רשמית',clusterKey='official-'+str(id_))
  ev=[
@@ -601,6 +610,8 @@ def validate(board: dict, previous: dict | None = None) -> list[str]:
             e.append(f"אירוע {ev.get('id')}: קישור לא ממקור רשמי רשום")
         if ev.get("officialVerified") and ev.get("sourceDomain") not in str(ev.get("sourceUrl") or ""):
             e.append(f"אירוע {ev.get('id')}: דומיין מקור לא תואם לקישור")
+        if claim_source_geo_mismatch(ev):
+            e.append(f"אירוע {ev.get('id')}: טענה על אירופה עם מקור אמריקאי — אי־התאמת טענה ומקור")
         dt = parse_any_datetime(ev.get("sourceDateIso"))
         if ev.get("sourceTimeVerified"):
             if not dt or ev.get("sourceDateLabel") != fmt_il_datetime(dt):
