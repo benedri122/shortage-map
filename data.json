@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T08:53:16.783582Z",
+ "updated": "2026-12-28T08:58:27.943388Z",
  "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
@@ -106,7 +106,6 @@
  ],
  "failures": [
   "economy WCESTUS1: HTTP Error 404: Not Found",
-  "הבנק המרכזי של ארה״ב (Federal Reserve): HTTP Error 404: Not Found",
   "tase symbols: only 0 TASE shares parsed; refusing to overwrite"
  ]
 }
