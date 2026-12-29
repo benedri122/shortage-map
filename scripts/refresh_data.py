@@ -51,7 +51,8 @@ from build_symbols import update_symbols
 from build_tase_symbols import update_tase_symbols
 from hebrew_validation import enforce_new as hebrew_enforce_new, HebrewValidationError  # שער עברית קבוע
 from bot_team import run_bot_team  # קבוצת בוטים: איסוף רשמי, אימות, רלוונטיות, כפילויות, כותרות, חוויית אתר
-from bot_chain14 import run_bot_chain14  # בוטים 1–4 החדשים: אוסף, מאמת, מסנן, כפילויות (דווח בלבד)
+from bot_chain14 import run_bot_chain14  # בוטים 1–4 החדשים: אוסף, מאמת, מסנן, כפילויות (טיוטה בלבד)
+from draft_queue import add_drafts  # כל עדכון אוטומטי = טיוטה לאישור בן, לא פרסום
 BOARD, DATA = ROOT / "board.json", ROOT / "data.json"
 UA = "ShortagesMap/0.2 (+personal research prototype; respectful daily polling)"
 SEC_UA = "ShortagesMap research contact@example.com"
@@ -279,7 +280,7 @@ OFFICIAL_FALLBACK = ("פורסמה הודעה רשמית חדשה על אנרג�
                      ["grid-equipment"], ["GRID"],
                      "הודעה רשמית מהגוף שמפרסם את הנתונים עצמו. הכותרת המקורית מוצגת מתחת.")
 
-def official_updates(board, now, fetch_fn=fetch):
+def official_updates(board, now, fetch_fn=fetch, draft_sink=None):
     """קבוצת הבוטים: אוסף מהעולם -> מאמת מקור רשמי -> מסנן רלוונטיות ->
     מונע כפילויות -> מתקן כותרות -> מפרסם -> בודק חוויית אתר. רק מקורות רשמיים רשומים,
     תאריך מדויק מהמקור, "דווח, טרם נבדק", בלי השפעה על ציון."""
@@ -287,11 +288,12 @@ def official_updates(board, now, fetch_fn=fetch):
     # משתמשים בשליפה המאובטחת שלהם (בדיקת הפניות לדומיין לא רשמי).
     injected = fetch_fn if fetch_fn is not fetch else None
     added, failures, _stats = run_bot_team(
-        board, now, stamp_source_date, mark_reported, fetch_fn=injected)
+        board, now, stamp_source_date, mark_reported, fetch_fn=injected,
+        draft_sink=draft_sink)
     # בוטים 1–4 החדשים, באישור בן 28.12.2026: אותה ריצה שעתית,
     # פרסום רק כ"דווח, טרם נבדק" ובלי השפעה על ציון (אין עדיין 5–9).
     chain_added, chain_failures = run_bot_chain14(
-        board, now, fetch_fn=injected)
+        board, now, fetch_fn=injected, draft_sink=draft_sink)
     return added + chain_added, failures + chain_failures
 
 # --- Hourly company tracking (exposures + leaders + watchlist) ---
@@ -299,7 +301,7 @@ PRICE_ALERT_PCT = 3.0          # sharp daily move threshold, percent
 RSS_MAX_AGE_HOURS = 48         # only fresh headlines become updates
 SEC_FORMS = ("8-K", "10-Q", "10-K", "20-F", "6-K",
              "8-K/A", "10-Q/A", "10-K/A", "20-F/A", "6-K/A")  # כולל תיקונים
-SEC_FIRST_SEEN_DAYS = 7        # first run: alert only if filing is this fresh
+SEC_FIRST_SEEN_DAYS = 180       # טיוטות לאישור בן: חלון חצי שנה, תאריך גלוי על כל דוח
 TICKER_ALIASES = {"TSMC": "TSM"}  # board label -> traded ticker
 COMPANY_EN = {"MU": "Micron", "NVDA": "Nvidia", "TSM": "TSMC", "AMD": "AMD",
  "AVGO": "Broadcom", "ASML": "ASML", "SKHY": "SK hynix", "SIL": "silver miners ETF",
@@ -352,7 +354,7 @@ def _pub_dt(text):
     except Exception:
         return None
 
-def company_events(board, now, get_rows, fetch_fn=fetch):
+def company_events(board, now, get_rows, fetch_fn=fetch, draft_sink=None):
     """Add an update only when something relevant actually happened.
     Returns (added, failures, stats). Deduped; Hebrew title; source+date;
     auto-collected items are rejected at the deep-check gate and never displayed."""
@@ -379,7 +381,10 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
         ev["id"] = next_id; next_id += 1
         ev.setdefault("scoreChanging", False)
         ev["fetchedAt"] = now.isoformat().replace("+00:00", "Z")
-        events.insert(0, ev)
+        if draft_sink is not None:
+            draft_sink.append(ev)  # טיוטה לאישור בן, לא לאתר
+        else:
+            events.insert(0, ev)
         seen_cluster.add(ev["clusterKey"]); seen_url.add(ev["sourceUrl"])
         seen_title.add(str(ev.get("sourceTitle") or "").strip().lower())
         added += 1
@@ -470,7 +475,22 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
         cik_map = {}; failures.append(f"SEC ticker map: {e}")
     sec_fail = []
     import time as _time
-    for c in companies:
+    # הרחבת כמות ממקור מאושר אחד: SEC. כל חברות התחומים שכבר באתר
+    # (domains.json) נכנסות למעקב דיווחים, בלי דומיינים חדשים.
+    sec_companies = {c["ticker"]: c for c in companies}
+    try:
+        for dom in json.loads((ROOT / "domains.json").read_text(
+                encoding="utf-8")).get("domains", []):
+            for t in dom.get("tickers", []):
+                tk = str(t.get("ticker") or "").upper()
+                if tk and "." not in tk and tk not in sec_companies:
+                    sec_companies[tk] = {
+                        "ticker": tk, "nameHe": t.get("nameHe") or tk,
+                        "topics": [], "topicNames": [dom.get("nameHe") or ""]}
+    except Exception as e:
+        failures.append(f"domains SEC expansion: {e}")
+    stats["secTracked"] = len(sec_companies)
+    for c in sec_companies.values():
         tk, cik = c["ticker"], cik_map.get(c["ticker"])
         if not cik: continue  # foreign/ETF without SEC CIK: no filing invented
         _time.sleep(0.2)  # SEC fair access: לכל היותר 5 בקשות/שנייה מצידנו
@@ -488,13 +508,18 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                         ([st["lastSecAccession"]] if st.get("lastSecAccession") else []))
         first_run = not seen_acc
         new_acc = []
-        for form, fdate, acc, doc, accepted in zip(r.get("form", []), r.get("filingDate", []),
-                                         r.get("accessionNumber", []), r.get("primaryDocument", []),
-                                         r.get("acceptanceDateTime", []) + [None] * len(r.get("form", []))):
+        _n = len(r.get("form", []))
+        def _col(name):
+            return list(r.get(name, [])) + [None] * _n
+        for form, fdate, acc, doc, accepted, items, report_date, doc_desc in zip(
+                r.get("form", []), _col("filingDate"),
+                _col("accessionNumber"), _col("primaryDocument"),
+                _col("acceptanceDateTime"), _col("items"),
+                _col("reportDate"), _col("primaryDocDescription")):
             if form not in SEC_FORMS: continue
             if acc in seen_acc: break  # הגענו לדיווח מוכר: כל מה שמתחתיו ישן יותר
             new_acc.append(acc)
-            if len(new_acc) > 5: break  # תקרה לריצה: לא מציפים את הפיד
+            if len(new_acc) > 10: break  # תקרה לריצה לטיוטה
             fresh = False
             try: fresh = (now.date() - date.fromisoformat(fdate)).days <= SEC_FIRST_SEEN_DAYS
             except Exception: pass
@@ -511,7 +536,15 @@ def company_events(board, now, get_rows, fetch_fn=fetch):
                        "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
                        # עמוד אינדקס הדיווח קריא תמיד; המסמך הראשי לפעמים XML גולמי.
                        "sourceUrl": f"https://www.sec.gov/Archives/edgar/data/{int(cik)}/{acc.replace('-', '')}/{acc}-index.htm",
-                       "sourceTitle": f"{tk} {form} filed {fdate}"})
+                       # מטא־נתונים רשמיים של הדיווח: מהם בוט הכותרות
+                       # בונה כותרת עם משמעות, בלי לקרוא פרשנות לתוכו.
+                       "secForm": form,
+                       "secItems": [i.strip() for i in str(items or "").split(",") if i.strip()],
+                       "secReportDate": report_date or None,
+                       "secPrimaryDocDescription": doc_desc or None,
+                       "sourceTitle": f"{tk} {form} filed {fdate}"
+                       + (f" items {items}" if items else "")
+                       + (f" period {report_date}" if report_date else "")})
             try: stamp_source_date(ev, accepted or fdate, "תאריך ושעת קבלה ב־SEC EDGAR" if accepted else "תאריך הגשה ל־SEC EDGAR")
             except Exception: continue
             if push(ev): stats["sec"] += 1
@@ -579,7 +612,7 @@ def _fred_rows(series_id, fetch_fn, today):
         raise ValueError(f"only {len(rows)} observations")
     return rows
 
-def economy_layer(board, now, fetch_fn=fetch):
+def economy_layer(board, now, fetch_fn=fetch, draft_sink=None):
     """Refresh serious macro/commodity indicators; feed only on new print."""
     state = board.setdefault("economy", {}).setdefault("state", {})
     prev_ind = {i.get("id"): i for i in (board.get("economy") or {}).get("indicators", [])}
@@ -656,7 +689,10 @@ def economy_layer(board, now, fetch_fn=fetch):
                   "fetchedAt": now.isoformat().replace("+00:00", "Z")}
             next_id += 1
             stamp_source_date(ev, obs_date, "תאריך הנתון הרשמי מהמקור (בלי שעת פרסום)")
-            events.insert(0, ev)
+            if draft_sink is not None:
+                draft_sink.append(ev)
+            else:
+                events.insert(0, ev)
             seen_cluster.add(cluster)
             added += 1
     # Commodity indices already verified in the board (topic quotes)
@@ -709,7 +745,7 @@ RADAR_THEMES = [  # key, nameHe, basket tickers, RSS query, title keywords (en)
     ("defense", "ביטחון וחלל", ["ITA", "LMT", "RTX"],
      "defense spending contracts", ["defense", "military"]),
 ]
-RADAR_MAX_ALERTS = 5        # feed, not noise: strongest moves only per run
+RADAR_MAX_ALERTS = 15        # feed, not noise: strongest moves only per run
 RADAR_ETF_1D, RADAR_ETF_5D, RADAR_ETF_REL5 = 2.5, 6.0, 4.0
 RADAR_STOCK_1D, RADAR_STOCK_5D, RADAR_STOCK_REL5 = 5.0, 10.0, 8.0
 RADAR_THEME_1D, RADAR_THEME_5D = 3.0, 5.0
@@ -744,7 +780,7 @@ def _radar_reason(query, keywords, now, fetch_fn):
                 "sourceDateLabel": f"{pub.day:02d}.{pub.month:02d}.{pub.year}"}
     return None
 
-def relevance_radar(board, now, get_rows, fetch_fn=fetch):
+def relevance_radar(board, now, get_rows, fetch_fn=fetch, draft_sink=None):
     """Scan beyond the fixed watchlist for abnormal sector/commodity/theme/
     leader moves. Returns (added, failures, stats). Deduped by key+trading
     day; alerts are reported-not-checked and never change a score."""
@@ -876,7 +912,10 @@ def relevance_radar(board, now, get_rows, fetch_fn=fetch):
         except Exception:
             continue
         mark_reported(ev)  # דווח, טרם נבדק: לא משנה ציון בלי בדיקה
-        events.insert(0, ev)
+        if draft_sink is not None:
+            draft_sink.append(ev)
+        else:
+            events.insert(0, ev)
         seen_cluster.add(ev["clusterKey"])
         state[c["key"]] = {"nameHe": c["nameHe"], "lastAlertDate": m["priceDate"],
                            "change5dPercent": m["change5dPercent"]}
@@ -983,20 +1022,25 @@ def main():
     board["seedWatchlist"] = seed
     if ok == 0:
         print("ALL PRICE SOURCES FAILED - board.json untouched", failures, file=sys.stderr); return 1
-    comp_added, comp_failures, comp_stats = company_events(board, now, get)
+    draft_sink = []  # כל עדכון חדש = טיוטה לאישור בן (29.12.2026)
+    comp_added, comp_failures, comp_stats = company_events(
+        board, now, get, draft_sink=draft_sink)
     failures += comp_failures
     board["companyUpdatesAdded"] = comp_added
-    econ_added, econ_failures, econ_stats = economy_layer(board, now)
+    econ_added, econ_failures, econ_stats = economy_layer(board, now, draft_sink=draft_sink)
     failures += econ_failures
     board["economyUpdatesAdded"] = econ_added
     rss_added, rss_failures = rss_events(board, now)
     failures += rss_failures
     board["rssAdded"] = rss_added
-    official_added, official_failures = official_updates(board, now)
+    official_added, official_failures = official_updates(board, now, draft_sink=draft_sink)
     failures += official_failures
-    radar_added, radar_failures, radar_stats = relevance_radar(board, now, get)
+    radar_added, radar_failures, radar_stats = relevance_radar(board, now, get, draft_sink=draft_sink)
     failures += radar_failures
     board["radarUpdatesAdded"] = radar_added
+    drafts_added = add_drafts(draft_sink, "hourly-refresh", now,
+                              board_events=board.get("events") or [])
+    board["draftsPendingAdded"] = drafts_added
     board["updatedAt"] = now.isoformat().replace("+00:00", "Z")
     board["refreshFailures"] = failures
     try:

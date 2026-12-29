@@ -447,6 +447,71 @@ def collect_from_page(url: str, fetch_fn=None) -> dict:
     )
 
 
+
+class _LinkParser(HTMLParser):
+    """קישורים מעמוד רשימת הודעות רשמי: כתובת + טקסט הקישור."""
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links = []
+        self._href = ""
+        self._buf = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            self._href = dict(attrs).get("href") or ""
+            self._buf = []
+
+    def handle_endtag(self, tag):
+        if tag == "a" and self._href:
+            self.links.append((self._href, _clean_text(" ".join(self._buf))))
+            self._href, self._buf = "", []
+
+    def handle_data(self, data):
+        if self._href:
+            self._buf.append(data)
+
+
+def collect_from_listing(listing_url: str, fetch_fn=None,
+                         limit: int = 25) -> list[dict]:
+    """אוסף מעמוד רשימת הודעות של דומיין מאושר (כשאין פיד RSS).
+
+    רק קישורים לאותו דומיין מאושר, לעמוד הודעה עצמו (לא דף בית,
+    לא עמוד הרשימה עצמו), עם טקסט קישור של כותרת. כל עמוד נאסף
+    בנפרד עם ציטוט מדויק ותאריך מהעמוד; בלי תאריך הכרטיס נכשל.
+    """
+    domain = approved_domain_for(listing_url)
+    if domain is None:
+        return [make_card(headline="", quote="", link=listing_url,
+                          published_date="")]
+    fetch = fetch_fn or (lambda u, timeout=20: fetch_approved(u, timeout))
+    try:
+        raw = fetch(listing_url, timeout=20)
+    except Exception as e:
+        card = make_card(headline="", quote="", link=listing_url,
+                         published_date="")
+        card["reason"] = f"עמוד הרשימה לא נשלף: {e}"
+        return [card]
+    parser = _LinkParser()
+    parser.feed(raw.decode("utf-8", errors="replace"))
+    seen, urls = set(), []
+    for href, text in parser.links:
+        url = urllib.parse.urljoin(listing_url, href).split("#")[0]
+        if url in seen or url.rstrip("/") == listing_url.rstrip("/"):
+            continue
+        if approved_domain_for(url) != domain or is_homepage(url):
+            continue
+        if len(text) < 15:
+            continue
+        if re.search(r"\.(pdf|jpg|png|zip)(\?|$)", url, re.IGNORECASE):
+            continue
+        seen.add(url)
+        urls.append(url)
+        if len(urls) >= limit:
+            break
+    return [collect_from_page(u, fetch_fn=fetch_fn) for u in urls]
+
+
 def collect(feed_urls=(), page_urls=(), fetch_fn=None) -> list[dict]:
     """איסוף מכל המקורות שניתנו. מחזיר כרטיסים, עבר ונכשל יחד."""
     cards: list[dict] = []

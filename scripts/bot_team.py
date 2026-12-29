@@ -203,7 +203,7 @@ class SourceVerifierBot:
             return False, "אין תאריך מדויק מהמקור"
         if pub > now + timedelta(hours=6):
             return False, "תאריך עתידי"
-        if now - pub > timedelta(days=35):
+        if now - pub > timedelta(days=180):
             return False, "ישן מדי לפיד"
         return True, ""
 
@@ -288,7 +288,7 @@ class WorldCollectorBot:
                 dated = [(_item_date(it), it) for it in items]
                 dated.sort(key=lambda x: x[0] or datetime.min.replace(
                     tzinfo=timezone.utc), reverse=True)
-                for pub, item in dated[:60]:
+                for pub, item in dated[:250]:
                     title = re.sub(r"\s+", " ", (item.findtext("title") or
                         item.findtext("{http://www.w3.org/2005/Atom}title") or "")).strip()
                     guid = (item.findtext("guid") or
@@ -763,6 +763,146 @@ def _headline_detail(source_title):
     return place, period, direction, percent
 
 
+
+# --- דיווחי SEC: כותרת מהמטא־נתונים הרשמיים של הדיווח עצמו ---
+# סעיף 8-K אומר על מה הדיווח (תוצאות, הנהלה, הסכם...), reportDate אומר
+# לאיזו תקופה. זה כל מה שהכותרת רשאית לומר: בלי כיוון, בלי "היכה תחזית",
+# בלי סיבה שלא כתובה בדיווח. סעיף לא מוכר = לא מנחשים מה הוא.
+_SEC_ITEMS_HE = {
+    "1.01": "הסכם מהותי חדש",
+    "1.02": "סיום הסכם מהותי",
+    "1.03": "הליך פשיטת רגל או כינוס נכסים",
+    "1.04": "בטיחות במכרות",
+    "1.05": "אירוע אבטחת סייבר מהותי",
+    "2.01": "רכישה או מכירה של נכסים",
+    "2.02": "תוצאות כספיות",
+    "2.03": "התחייבות כספית חדשה",
+    "2.04": "האצת התחייבות כספית",
+    "2.05": "עלויות יציאה או צמצום פעילות",
+    "2.06": "ירידת ערך נכסים",
+    "3.01": "התראה על מחיקה מהמסחר או אי־עמידה בכללי רישום",
+    "3.02": "מכירת מניות שלא בהנפקה ציבורית",
+    "3.03": "שינוי בזכויות בעלי המניות",
+    "4.01": "החלפת רואה החשבון המבקר",
+    "4.02": "דוחות קודמים שאין להסתמך עליהם",
+    "5.01": "שינוי בשליטה בחברה",
+    "5.02": "שינוי בנושאי משרה או בדירקטורים",
+    "5.03": "שינוי בתקנון החברה",
+    "5.04": "הקפאת תוכניות הטבה לעובדים",
+    "5.05": "שינוי בקוד האתי",
+    "5.06": "שינוי במעמד החברה כחברה מדווחת",
+    "5.07": "תוצאות הצבעת בעלי מניות",
+    "5.08": "מועמדים לדירקטוריון מבעלי מניות",
+    "6.01": "דיווח על ניירות ערך מגובי נכסים",
+    "7.01": "מידע שפורסם לציבור המשקיעים",
+    "8.01": "אירוע אחר שדווח לרשות",
+    # 9.01 = נספחים בלבד, לא נושא בפני עצמו.
+}
+_SEC_FORM_HE = {
+    "8-K": "דיווח על אירוע",
+    "10-Q": "דוח רבעוני",
+    "10-K": "דוח שנתי",
+    "20-F": "דוח שנתי של חברה זרה",
+    "6-K": "דיווח של חברה זרה",
+}
+_SEC_MONTHS_HE = ["ינואר", "פברואר", "מרץ", "אפריל", "מאי", "יוני",
+                  "יולי", "אוגוסט", "ספטמבר", "אוקטובר", "נובמבר", "דצמבר"]
+
+
+def _sec_period_he(report_date):
+    """'2026-09-30' -> 'הרבעון שהסתיים בספטמבר 2026'. בלי תאריך = ''."""
+    m = re.match(r"^(20\d\d)-(\d{2})-(\d{2})$", str(report_date or ""))
+    if not m:
+        return ""
+    month = int(m.group(2))
+    if not 1 <= month <= 12:
+        return ""
+    return f"התקופה שהסתיימה ב{_SEC_MONTHS_HE[month - 1]} {m.group(1)}"
+
+
+def _sec_company_he(event):
+    """שם החברה מהכותרת המקורית שלנו ('דוח חדש של X (TK): ...')."""
+    old = str(event.get("headlineOriginalHe") or event.get("titleHe") or "")
+    m = re.match(r"דוח חדש של (.+?) \([A-Z.]{1,6}\):", old)
+    if m:
+        return m.group(1).strip()
+    tickers = event.get("tickers") or []
+    return str(tickers[0]) if tickers else ""
+
+
+def compose_sec_headline(event):
+    """כותרת מעניינת לדיווח SEC, רק ממה שהדיווח עצמו אומר.
+
+    מעניין בניסוח (שאלה, פתיחה, מבט), מדויק בעובדות: חברה, סוג דוח,
+    נושא הסעיף ותקופה — כולם מהמטא־נתונים של SEC. אין כיוון ואין
+    פרשנות: תוצאות כספיות אינן "תוצאות חזקות" עד שקוראים אותן.
+    """
+    form = str(event.get("secForm") or "").upper()
+    if not form:
+        m = re.search(r"\b(8-K|10-Q|10-K|20-F|6-K)(/A)?\b",
+                      str(event.get("sourceTitle") or ""))
+        form = (m.group(1) + (m.group(2) or "")) if m else ""
+    if not form:
+        return ""
+    company = _sec_company_he(event)
+    if not company:
+        return ""
+    ticker = (event.get("tickers") or [""])[0]
+    amended = form.endswith("/A")
+    base_form = form[:-2] if amended else form
+    form_he = _SEC_FORM_HE.get(base_form, "דיווח")
+    items = [str(i).strip() for i in (event.get("secItems") or [])]
+    topics = [_SEC_ITEMS_HE[i] for i in items if i in _SEC_ITEMS_HE]
+    period = _sec_period_he(event.get("secReportDate"))
+    day = str(event.get("sourceDateIso") or "")[:10]
+    date_he = f"{day[8:10]}.{day[5:7]}.{day[:4]}" if len(day) == 10 else ""
+    if amended:
+        core = f"{company} תיקנה דיווח קודם"
+        detail = topics[0] if topics else form_he
+        templates = [
+            "{core}: {detail} (תיקון {form})",
+            "תיקון אצל {company}: דיווח על {detail} הוגש מחדש",
+            "{company} הגישה תיקון ל־SEC — {detail}",
+        ]
+    elif topics:
+        detail = topics[0]
+        if len(topics) > 1:
+            detail += f" וגם {topics[1]}"
+        templates = [
+            "{company}: {detail} — דיווח רשמי ל־SEC",
+            "מה {company} דיווחה? {detail}",
+            "{detail} אצל {company}: הדיווח הרשמי פורסם",
+            "על השולחן אצל {company}: {detail}",
+            "דיווח חדש של {company}: {detail}",
+        ]
+        core = company
+    elif period and base_form in ("10-Q", "10-K", "20-F"):
+        detail = period
+        templates = [
+            "{company} פרסמה {form_he}: {detail}",
+            "המספרים של {company} על השולחן: {form_he}, {detail}",
+            "{form_he} של {company} — {detail}",
+            "מה כתוב בדיווח של {company}? {form_he}, {detail}",
+        ]
+        core = company
+    else:
+        detail = form_he
+        templates = [
+            "{company} הגישה {form_he} ל־SEC",
+            "דיווח חדש של {company}: {form_he} פורסם",
+            "{form_he} של {company}: מה כתוב בו?",
+        ]
+        core = company
+    seed = str(event.get("clusterKey") or event.get("sourceUrl") or company)
+    pick = int(hashlib.sha256(seed.encode()).hexdigest(), 16) % len(templates)
+    title = templates[pick].format(core=core, company=company,
+                                   detail=detail, form=form,
+                                   form_he=form_he)
+    if ticker and f"({ticker})" not in title:
+        title += f" ({ticker})"
+    return title
+
+
 class HeadlineBot:
     name = "בוט כותרות"
 
@@ -771,11 +911,19 @@ class HeadlineBot:
         base = re.sub(r"\s*\([^)]+\)\s*$", "", title or "").strip()
         return (base in _GENERIC_TITLES
                 or base.startswith(_GENERIC_PREFIXES)
+                or (base.startswith("דוח חדש של") and "טופס" in base)
                 or title_counts.get(title, 0) > 1)
 
     @staticmethod
     def compose(event):
         """כותרת חדשה מהכותרת המקורית בלבד, או '' אם אין ממה לבנות."""
+        # דיווח SEC: כותרת מהסעיפים/תקופה של הדיווח עצמו.
+        if (str(event.get("clusterKey") or "").startswith("sec-")
+                or event.get("sourceDomain") == "www.sec.gov"
+                or event.get("secForm")):
+            sec_title = compose_sec_headline(event)
+            if sec_title:
+                return sec_title
         source_title = str(event.get("sourceTitle") or "")
         old = str(event.get("headlineOriginalHe") or event.get("titleHe") or "")
         subject = _headline_subject(source_title, old)
@@ -933,12 +1081,13 @@ class UxAuditBot:
 # ---------------------------------------------------------------------------
 # מנהל הצוות: אוסף -> מאמת -> מסנן -> מנקה כפילויות -> מפרסם -> בודק אתר.
 # ---------------------------------------------------------------------------
-MAX_PER_SOURCE = 8
-MAX_PER_RUN = 40
-MAX_AUTO_EVENTS = 300
+MAX_PER_SOURCE = 50
+MAX_PER_RUN = 400
+MAX_AUTO_EVENTS = 600
 
 
-def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
+def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None,
+                 draft_sink=None):
     """מריץ את כל הבוטים על board. מחזיר (נוספו, כשלונות, סטטיסטיקה)."""
     events = board.setdefault("events", [])
     valid_topics = {t.get("slug") for t in board.get("topics", [])}
@@ -1006,7 +1155,10 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
             reject("תאריך לא תקין")
             continue
         mark_reported_fn(ev)
-        events.insert(0, ev)
+        if draft_sink is not None:
+            draft_sink.append(ev)  # טיוטה לאישור בן, לא לאתר
+        else:
+            events.insert(0, ev)
         dedup.register(ev)
         per_source[source["id"]] = per_source.get(source["id"], 0) + 1
         added += 1
@@ -1022,7 +1174,8 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
     board["events"] = cleaned
 
     # בוט כותרות: מתקן כותרות חוזרות/גנריות, גם של עדכונים קיימים.
-    headlines_fixed, headline_examples = HeadlineBot.fix(cleaned)
+    headlines_fixed, headline_examples = HeadlineBot.fix(
+        cleaned + (draft_sink or []))
 
     ux = UxAuditBot.audit(board, now)
     stats = dict(
@@ -1038,9 +1191,11 @@ def run_bot_team(board, now, stamp_fn, mark_reported_fn, fetch_fn=None):
         rejected=rejected, duplicatesRemoved=dup_removed,
         eventsTotal=len(cleaned),
         uxFindings=ux,
+        draftOnly=draft_sink is not None,
         noteHe=("בוטים חינמיים בלי AI: איסוף רק ממקורות רשמיים רשומים, "
                 "אימות דומיין ותאריך, סינון רלוונטיות, מניעת כפילויות "
-                "ובדיקת חוויית אתר. פריט אוטומטי לא משפיע על ציון."))
+                "ובדיקת חוויית אתר. פריט חדש הולך לטיוטה לאישור בן "
+                "ולא עולה לאתר לבד."))
     board["botTeam"] = stats
     board["officialUpdatesAdded"] = added
     return added, failures, stats

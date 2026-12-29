@@ -18,13 +18,17 @@
 - כשל של פיד נרשם במפורש (לא כישלון שקט): בסטטיסטיקה
   `board.botChain14` וברשימת הכשלונות של הריצה.
 - לא משייכים מניות: בוט 3 במפורש לא עושה את זה.
+- בוט 3 מעביר גם עדכון רשמי שיכול להעלות מניה, לא רק מחסור
+  (28.12.2026, בן). אירוע כזה מתפרסם בלי נושא מחסור ובלי מניה
+  משויכת, עם "שווה בדיקה, לא המלצת קנייה" — אפשרות, לא הבטחה.
 """
 from __future__ import annotations
 
 import hashlib
 from datetime import date, timedelta
 
-from bot1_collector import APPROVED_DOMAINS, collect_from_feed
+from bot1_collector import (APPROVED_DOMAINS, collect_from_feed,
+                            collect_from_listing)
 from bot2_source_verifier import owner_approval_requests, verify_cards
 from bot3_relevance_filter import filter_cards
 from bot4_dedup import dedupe_cards
@@ -36,6 +40,15 @@ VERIFIED_FEEDS = (
     "https://www.federalreserve.gov/feeds/press_monetary.xml",
     "https://www.energy.gov/rss/hgeo/2282977",
     "https://www.sec.gov/news/pressreleases.rss",
+)
+
+# עמודי רשימת הודעות רשמיים של דומיינים מאושרים בלי פיד RSS מאומת
+# (אומתו בחיפוש 29.12.2026: עמוד הרשימה עצמו על הדומיין המאושר).
+# האיסוף נכנס רק לטיוטה לאישור בן, לא לאתר.
+LISTING_PAGES = (
+    "https://www.cameco.com/media/news",
+    "https://www.iea.org/news",
+    "https://newsroom.bankofamerica.com/content/newsroom/home",
 )
 
 SOURCE_NAME_HE = {
@@ -68,11 +81,11 @@ TOPIC_SLUG = {
     "copper": "copper",
 }
 
-MAX_AGE_DAYS = 30        # כמו חלון הכפילויות של בוט 4
-MAX_ADDED_PER_RUN = 10
-MAX_PER_SOURCE = 4
-FEED_ITEM_LIMIT = 20
-PAGE_FALLBACK_LIMIT = 8  # לא מעמיסים על המקור בכל שעה
+MAX_AGE_DAYS = 180        # כמו חלון הכפילויות של בוט 4
+MAX_ADDED_PER_RUN = 200
+MAX_PER_SOURCE = 50
+FEED_ITEM_LIMIT = 120
+PAGE_FALLBACK_LIMIT = 15  # לא מעמיסים על המקור בכל שעה
 
 
 def _history_cards(board):
@@ -98,11 +111,17 @@ def _history_cards(board):
     return cards
 
 
-def _event_from_card(card, event_id, now):
-    topic_he = card.get("shortageTopicHe") or "מחסור במעקב"
+def _event_from_card(card, event_id, now, slug=None):
+    topic_he = card.get("shortageTopicHe")
     source_he = SOURCE_NAME_HE.get(card.get("sourceDomain") or "",
                                    card.get("sourceDomain") or "מקור רשמי")
-    title_he = f"עדכון רשמי על {topic_he}: {source_he}"
+    stock_positive = "stock-positive" in (card.get("relevanceKind") or "")
+    if topic_he:
+        title_he = f"עדכון רשמי על {topic_he}: {source_he}"
+    elif stock_positive:
+        title_he = f"עדכון רשמי שיכול להעלות מניה: {source_he}"
+    else:
+        title_he = f"עדכון רשמי: {source_he}"
     if card.get("isCorrection"):
         title_he = "תיקון: " + title_he
     published = str(card.get("publishedDate") or "")[:10]
@@ -119,6 +138,8 @@ def _event_from_card(card, event_id, now):
         "exactQuote": card.get("exactQuote") or "",
         "claimAttribution": card.get("claimAttribution") or "",
         "relevanceReason": card.get("relevanceReason") or "",
+        "relevanceKind": card.get("relevanceKind") or "",
+        "catalystEvidence": card.get("catalystEvidence") or [],
         "isCorrection": bool(card.get("isCorrection")),
         "correctionOf": card.get("correctionOf"),
         "supportingSources": card.get("supportingSources") or [],
@@ -137,11 +158,11 @@ def _event_from_card(card, event_id, now):
         "scoreChanging": False,
         "feedEligible": bool(published),
         "importance": 3,
-        "affectedTopics": [TOPIC_SLUG[card["shortageTopic"]]]
-        if card.get("shortageTopic") in TOPIC_SLUG else [],
+        "affectedTopics": [slug] if slug else [],
         "tickers": [],
         "categoryHe": "תיקון רשמי" if card.get("isCorrection")
-        else "הודעה רשמית",
+        else ("עדכון שיכול להעלות מניה"
+              if stock_positive and not topic_he else "הודעה רשמית"),
         "clusterKey": "official-botchain-"
         + hashlib.sha1((card.get("link") or "").encode()).hexdigest()[:12],
         "collectedBy": "bot1-collector",
@@ -152,8 +173,9 @@ def _event_from_card(card, event_id, now):
     }
 
 
-def run_bot_chain14(board, now, fetch_fn=None):
-    """מריץ בוטים 1–4 על board ומפרסם מה שעבר. מחזיר (נוספו, כשלונות)."""
+def run_bot_chain14(board, now, fetch_fn=None, draft_sink=None):
+    """מריץ בוטים 1–4. מה שעבר הולך לטיוטה לאישור בן (draft_sink),
+    לא לאתר. בלי draft_sink נשמרת התנהגות ישנה לבדיקות בלבד."""
     events = board.setdefault("events", [])
     valid_topics = {t.get("slug") for t in board.get("topics", [])}
     failures = []
@@ -174,6 +196,12 @@ def run_bot_chain14(board, now, fetch_fn=None):
         for card in got:
             if str(card.get("reason") or "").startswith("הפיד לא נשלף"):
                 feed_failures.append(f"{feed_url}: {card['reason']}")
+        cards.extend(got)
+    for listing_url in LISTING_PAGES:
+        got = collect_from_listing(listing_url, fetch_fn=fetch_fn, limit=15)
+        for card in got:
+            if str(card.get("reason") or "").startswith("עמוד הרשימה לא נשלף"):
+                feed_failures.append(f"{listing_url}: {card['reason']}")
         cards.extend(got)
     stage["collected"] = len(cards)
     failures.extend("בוט 1: " + f for f in feed_failures)
@@ -208,10 +236,18 @@ def run_bot_chain14(board, now, fetch_fn=None):
             reject("ידיעה ישנה מ־30 יום")
             continue
         slug = TOPIC_SLUG.get(card.get("shortageTopic") or "")
-        if not slug or (valid_topics and slug not in valid_topics):
+        stock_positive = "stock-positive" in (card.get("relevanceKind")
+                                              or "")
+        if slug and valid_topics and slug not in valid_topics:
+            slug = None  # נושא לא קיים באתר: לא ממציאים שיוך
+        if not slug and not stock_positive:
             reject("הנושא אינו קיים באתר")
             continue
-        events.insert(0, _event_from_card(card, next_id, now))
+        ev = _event_from_card(card, next_id, now, slug)
+        if draft_sink is not None:
+            draft_sink.append(ev)
+        else:
+            events.insert(0, ev)
         next_id += 1
         per_source[card.get("sourceDomain")] = \
             per_source.get(card.get("sourceDomain"), 0) + 1
@@ -227,13 +263,15 @@ def run_bot_chain14(board, now, fetch_fn=None):
         "domainsWithVerifiedFeed": fed_domains,
         "domainsWithoutVerifiedFeed": [d for d in APPROVED_DOMAINS
                                        if d not in fed_domains],
+        "listingPages": list(LISTING_PAGES),
+        "draftOnly": draft_sink is not None,
         "stage": stage,
         "added": added,
         "rejected": rejected,
         "feedFailures": feed_failures,
         "ownerApprovalRequests": approvals,
         "noteHe": ("בוטים 1 עד 4 מחוברים לעדכון השעתי. מה שעבר אותם "
-                   "מתפרסם כדווח, טרם נבדק, בלי השפעה על ציון, כי "
+                   "הולך לטיוטה לאישור בן ולא עולה לאתר לבד, כי "
                    "בוטים 5 עד 9 עוד לא נבנו."),
     }
     return added, failures
