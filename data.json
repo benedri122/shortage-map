@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-28T23:29:09.844238Z",
+ "updated": "2026-12-29T13:55:39.778765Z",
  "note": "מתעדכן אוטומטית כל שעה בשעות המסחר: מחירים מושהים, מעקב חברות חשופות (כותרת/תנועה חדה/דוח SEC בלבד), מגמות ושיטה. מחקר המחסורים בעברית מגיע מהאפליקציה המקורית. לא המלצת קנייה.",
  "shortages": [
   {
@@ -106,6 +106,7 @@
  ],
  "failures": [
   "economy WCESTUS1: HTTP Error 404: Not Found",
+  "בוט 1: https://www.iea.org/news: עמוד הרשימה לא נשלף: HTTP Error 403: Forbidden",
   "tase symbols: only 0 TASE shares parsed; refusing to overwrite"
  ]
 }
