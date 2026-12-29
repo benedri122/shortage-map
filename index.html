@@ -453,7 +453,14 @@ body.dark .topnav button.on{color:#ffffff !important}
 body.dark .moregrid button{color:var(--text) !important}
 .ai-bubble{position:fixed;inset:auto 16px 86px auto;z-index:60;border:0;border-radius:999px;padding:14px 18px;background:var(--accent);color:#fff;font-weight:900;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 body.dark .ai-bubble{color:#141f2c}
-.ai-panel{position:fixed;inset:auto 12px 150px 12px;z-index:61;max-height:70vh;overflow:auto;background:var(--surface);color:var(--text);border:2px solid var(--accent);border-radius:20px;padding:16px;box-shadow:0 16px 50px rgba(0,0,0,.35)}
+.ai-panel{position:fixed;inset:max(12px,env(safe-area-inset-top)) 12px calc(96px + env(safe-area-inset-bottom)) 12px;z-index:90;display:flex;flex-direction:column;overflow:hidden;background:var(--surface);color:var(--text);border:2px solid var(--accent);border-radius:20px;padding:16px;box-shadow:0 16px 50px rgba(0,0,0,.35)}
+.ai-panel[hidden]{display:none!important}
+.ai-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ai-head h2{margin:0}
+.ai-close{flex:none;min-width:96px;min-height:48px;border:0;border-radius:999px;padding:12px 18px;background:var(--accent);color:#fff;font:inherit;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.22)}
+.ai-close:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+body.dark .ai-close{color:#141f2c}
+#chatBox{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:8px}
 .halt-line{font-size:14px;margin-top:6px}.halt-yes{color:#b3261e;font-weight:900}.halt-none{color:var(--muted,#5b6b7a)}
 
 /* v33: full home, swipe rails, per-topic art, onboarding */
@@ -759,7 +766,7 @@ details.more-home>summary{padding:4px 0}
 <textarea id="claimInput" rows="3" placeholder="למשל: מיקרון סגרה מראש את כל נפח ה־HBM שלה ל־2027"></textarea>
 <p><button id="claimCheckBtn" type="button">בדוק טענה</button></p>
 <div id="claimOut" role="status"></div></div></section></main>
-<div class="ai-panel" id="aiPanel" hidden><h2>עוזר AI</h2><p class="small">שאל בשפה פשוטה. התשובות מבוססות רק על הנתונים שבאפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div><button class="chip" id="aiClose">סגור</button></div>
+<div class="ai-panel" id="aiPanel" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="ai-head"><h2 id="aiTitle">עוזר AI</h2><button class="ai-close" id="aiClose" type="button" aria-label="סגור את עוזר AI">✕ סגור</button></div><p class="small">שאל בשפה פשוטה. התשובות מבוססות רק על הנתונים שבאפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div></div>
 <nav>
 <button data-p="home" class="on" style="--tab:#c47b3a"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>בית</button>
 <button data-p="feed" style="--tab:#0e7c7b"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>עדכונים</button>
@@ -2267,7 +2274,7 @@ function buildChat(box,compact){
  const co=box.querySelector('.claim-open');if(co)co.onclick=()=>openClaims(box.querySelector('input')?.value||'');
  const clr=box.querySelector('.clear');if(clr)clr.onclick=()=>{store('chat',[]);msgs.innerHTML='';add('bot','שיחה חדשה. מה תרצה לדעת?')};
 }
-function goPage(id){$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.classList.add('on');
+function goPage(id){closeAI();$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.classList.add('on');
  $$('nav button,.topnav button').forEach(x=>x.classList.toggle('on',x.dataset.p===id));scrollTo(0,0);
  if(id==='feed'){renderFeed();const items=window.__feedItems||[];
   if(items.length&&!VIEWER_OPEN)openViewer(Math.min(VIEWER_I,items.length-1))}}
@@ -2280,8 +2287,10 @@ const fa=$('#feedAll'),fw=$('#feedWatch'),fm=$('#feedMine'),fs=$('#feedSwipe');c
 const ts=$('#termSearch');if(ts)ts.oninput=renderTerms;
 $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store('theme',document.body.classList.contains('dark')?'dark':'light')};
 if(store('theme')==='dark')document.body.classList.add('dark');
-function openAI(){$('#aiPanel').hidden=false;$('#chatBox input')?.focus()}
-$('#aiBubble').onclick=openAI;$('#aiClose').onclick=()=>{$('#aiPanel').hidden=true};
+function closeAI(){const panel=$('#aiPanel');if(panel)panel.hidden=true}
+function openAI(){const panel=$('#aiPanel');panel.hidden=false;panel.scrollTop=0;$('#aiClose')?.focus({preventScroll:true})}
+$('#aiBubble').onclick=openAI;$('#aiClose').onclick=closeAI;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAI()});
 const ccb=$('#claimCheckBtn');if(ccb)ccb.onclick=runClaimCheck;
 $$('[data-ask]').forEach(b=>b.onclick=()=>{openAI();const i=$('#chatBox input');if(i){i.value=b.dataset.ask;$('#chatBox form').requestSubmit()}});
 $('#addWatch').onclick=async()=>{const t=$('#addTicker').value.trim().toUpperCase(),msg=$('#addWatchMsg');
