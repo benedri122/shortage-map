@@ -2,9 +2,9 @@
 <html lang="he" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>מפת המחסורים בעולם</title>
-<meta name="theme-color" content="#0b1e3a">
+<meta name="theme-color" content="#FAF6EE">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Assistant:wght@400;500;600;700;800&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
@@ -631,8 +631,113 @@ details.more-home>summary{padding:4px 0}
 .feed-row .fr-date{flex:none;font-weight:900;opacity:.75;font-size:13px}
 .feed-row .fr-title{flex:1;font-weight:800;line-height:1.45}
 @media(prefers-reduced-motion:reduce){.viewer-like.pop{animation:none}}
+
+/* ===== v58 cabinet design: briefing with an end, 4 destinations,
+   story spread over 4 pages, one idea per screen. ===== */
+:root{--bg:#FAF6EE;--surface:#ffffff;--ink:#1F2A2E;--text:#1F2A2E;--muted:#55626A;
+--border:#E3DCCB;--accent:#0F4C52;--accent-soft:#E7EFEA;--brand:#9A4A0C;
+--shadow:none}
+body.dark{--bg:#14181A;--surface:#1E2426;--ink:#0E1112;--text:#F2EFE7;--muted:#B9C0C2;
+--border:#394144;--accent:#7FC4BC;--accent-soft:#22302F;--brand:#E8A56B;--shadow:none}
+body{font-family:Heebo,Assistant,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+background-color:var(--bg);background-image:none;font-size:17px;line-height:1.65}
+main{max-width:760px;padding:0 16px calc(120px + env(safe-area-inset-bottom))}
+h2{font-size:28px;line-height:1.3;margin:28px 0 8px}
+h3{font-size:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+padding:20px;margin:12px 0;box-shadow:none}
+button{min-height:44px}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{
+outline:3px solid var(--accent);outline-offset:2px}
+/* header: search fixed on top + one small "more" link */
+.topbar{position:sticky;top:0;z-index:45;max-width:760px;margin:auto;
+background:var(--bg);padding:10px 16px 6px;display:flex;gap:8px;align-items:center}
+.topbar input{flex:1;margin:0;background:var(--surface)}
+.topbar .more-link{flex:none;background:none;color:var(--accent);border:1px solid var(--border);
+border-radius:999px;padding:8px 16px;font-weight:700}
+.topnav{display:none}
+@media(min-width:900px){.topnav{display:flex;max-width:760px}nav{display:none}}
+nav{grid-template-columns:repeat(4,1fr);right:12px;left:12px;
+bottom:calc(10px + env(safe-area-inset-bottom));border:1px solid var(--border);
+border-radius:20px;padding:4px;background:var(--surface);box-shadow:none}
+nav button{min-height:56px;font-size:14px;color:var(--muted)}
+nav button.on{color:var(--accent)}
+nav button.on .ic{background:var(--accent-soft);color:var(--accent)}
+/* hero: calm, light, one headline, one main action */
+.hero{margin:0;padding:18px 2px 6px;border-radius:0;color:var(--text);
+background:none;box-shadow:none}
+.hero h1{font-family:Heebo,Assistant,sans-serif;font-size:28px;font-weight:800;margin:10px 0 0}
+.hero .lead{color:var(--text);font-size:17px}
+.hero .lead b{color:var(--brand)}
+.pill{border:1px solid var(--border);background:var(--surface);color:var(--muted)}
+button.pill{color:var(--accent)}
+.adv-chips{display:none}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.main-cta{background:var(--accent);color:#fff;border-radius:999px;padding:12px 22px}
+body.dark .main-cta{color:#0E1112}
+.ghost-cta{background:none;color:var(--accent);border:1px solid var(--border);
+border-radius:999px;padding:12px 18px}
+.hero-fresh{color:var(--muted);font-size:15px;margin-top:12px}
+.tiles{display:none!important}
+/* briefing */
+.brief-head{margin-top:22px}
+.brief-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+padding:20px;margin:12px 0}
+.brief-card h3{margin:6px 0 8px;font-size:20px;line-height:1.4}
+.brief-status{display:inline-block;font-size:13px;font-weight:700;color:var(--muted);
+border:1px solid var(--border);border-radius:999px;padding:2px 11px}
+.brief-who{color:var(--muted);font-size:15px;margin:8px 0}
+.brief-end{text-align:center;color:var(--muted);padding:22px 10px 6px}
+.brief-end b{color:var(--text);font-size:19px}
+.brief-next{background:var(--accent-soft);border-radius:16px;padding:16px 20px;margin:12px 0}
+.legacy-home{display:none!important}
+.pref-line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);
+border:1px solid var(--border);border-radius:16px;padding:14px 16px;margin:12px 0;color:var(--text)}
+.pref-line button{background:none;color:var(--accent);border:1px solid var(--accent);
+border-radius:999px;padding:8px 16px;font-weight:700}
+/* feed: short list with an end */
+.feed-row{background:var(--surface);color:var(--text);border:1px solid var(--border);
+margin:8px 0;min-height:56px}
+.feed-more{width:100%;background:none;color:var(--accent);border:1px solid var(--accent);
+border-radius:999px;margin:10px 0}
+/* viewer: light pages, one idea per page */
+.viewer{background:var(--bg)}
+.viewer-inner{background:var(--bg)}
+.viewer-art{height:110px!important;min-height:110px}
+.viewer-body{background:var(--bg);color:var(--text);border-radius:0;margin-top:0;
+padding:20px 20px calc(120px + env(safe-area-inset-bottom))}
+.viewer-body h3{font-size:24px;line-height:1.35;color:var(--text)}
+.viewer-body .small{color:var(--muted)!important}
+.viewer-body a{color:var(--accent)!important}
+.feed-badge{background:var(--surface);color:var(--muted);border:1px solid var(--border)}
+.story-step{font-size:14px;font-weight:800;color:var(--brand);margin:0 0 4px}
+.story-pager{display:flex;gap:10px;align-items:center;justify-content:space-between;
+margin-top:26px;border-top:1px solid var(--border);padding-top:16px}
+.story-pager button{border-radius:999px;padding:11px 20px}
+.story-pager .pager-prev{background:none;color:var(--accent);border:1px solid var(--border)}
+.story-pager .pager-next{background:var(--accent);color:#fff}
+body.dark .story-pager .pager-next{color:#0E1112}
+.story-pager button[disabled]{opacity:.35}
+.pager-count{color:var(--muted);font-weight:700;font-size:15px}
+.viewer-close{background:var(--surface);color:var(--text);border:1px solid var(--border)}
+.viewer-count{color:var(--muted)}
+.viewer-like{background:var(--surface);color:var(--brand);border:1px solid var(--border)}
+.viewer-hint{color:var(--muted)}
+/* story page steps */
+.step-label{font-size:14px;font-weight:800;color:var(--brand);margin:26px 0 2px}
+.story-hero{border-radius:16px}
+.shortage-label{display:inline-block;font-size:13px;font-weight:800;color:var(--text);
+background:var(--surface);border:1px solid var(--border);border-inline-start:4px solid var(--muted);
+border-radius:999px;padding:2px 11px;margin:4px 0}
+.shortage-label.authority{border-inline-start-color:var(--accent)}
+.shortage-label.company{border-inline-start-color:var(--brand)}
+.shortage-label.background{border-inline-start-color:var(--muted)}
+.label-legend h3{margin:0 0 8px}.label-legend p{margin:8px 0}
+.feed-row .fr-label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-top:2px}
+@media(prefers-reduced-motion:reduce){.page.on{animation:none}*{transition:none!important}}
+
 </style></head><body>
-<div class="topnav"><button data-p="home">בית</button><button data-p="feed">עדכונים</button><button data-p="shortagesPage">מחסורים</button><button data-p="watch">מעקב</button><button data-p="portfolio">תיק וירטואלי</button><button data-p="method">שיטה</button><button data-p="markets">שווקים</button><button data-p="stock">מניה</button><button data-p="guide">מדריך</button><button data-p="dictionary">מילון</button></div><div id="installBanner" hidden style="margin:14px 16px 0;max-width:820px;margin-inline:auto"><div class="card" style="border:2px solid var(--accent)"><h3 style="margin-top:0">שים את זה כאפליקציה על מסך הבית</h3><p id="installSteps" style="margin:6px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyLink">העתק קישור</button><button id="installDismiss" class="chip">לא עכשיו</button></div><p class="small" id="copyMsg"></p></div></div><main>
+<div class="topbar"><input id="topSearch" type="search" placeholder="חיפוש מניה או חברה, למשל מיקרון" aria-label="חיפוש מניה או חברה" autocomplete="off"><button class="more-link" data-go="more">עוד</button></div><div class="topnav"><button data-p="home">היום</button><button data-p="shortagesPage">מחסורים</button><button data-p="bigEventsPage">מועדים</button><button data-p="watch">מעקב</button></div><div id="installBanner" hidden style="margin:14px 16px 0;max-width:820px;margin-inline:auto"><div class="card" style="border:2px solid var(--accent)"><h3 style="margin-top:0">שים את זה כאפליקציה על מסך הבית</h3><p id="installSteps" style="margin:6px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyLink">העתק קישור</button><button id="installDismiss" class="chip">לא עכשיו</button></div><p class="small" id="copyMsg"></p></div></div><main>
 <section id="home" class="page on">
  <div class="hero hero-compact">
   <div class="pills"><span class="pill"><span class="dot" style="background:#8aa0b4;animation:none"></span>אינו בזמן אמת</span>
@@ -640,14 +745,18 @@ details.more-home>summary{padding:4px 0}
   <button class="pill" id="themeBtn">כהה / בהיר</button></div>
   <h1>מפת המחסורים בעולם</h1>
   <p class="lead"><b>מה חסר בעולם עכשיו?</b></p>
-  <p class="lead"><b>כל מה שקורה בעולם ומשפיע על המניות שלך — בעברית פשוטה, במקום אחד.</b> במקום לרוץ בין אתרים באנגלית, מחליקים בין כרטיסים ומבינים מה השתנה, מי מושפע ומה שווה לבדוק.</p>
-  <div class="adv-chips"><span>בעברית פשוטה</span><span>מקור רשמי ותאריך על כל ידיעה</span><span>החלקה קלה וכיפית</span><span>שווה בדיקה, לא המלצת קנייה</span></div>
-  <div class="hero-cta"><button class="main-cta" id="heroSwipe">התחל להחליק בעדכונים ←</button><button class="ghost-cta" id="heroAsk">שאל את העוזר</button><button class="ghost-cta" id="heroClaim">בדוק טענה</button></div>
+  <p class="lead">כל מה שקורה בעולם ומשפיע על המניות, בעברית פשוטה ובמקום אחד. <b>רדאר רווח לפני הדוח:</b> מה חסר, מה השתנה, ומה שווה לבדוק.</p>
+  <p class="small">שווה בדיקה, לא המלצת קנייה. מקור רשמי לידיעות; מחירים מסומנים בנפרד, עם תאריך.</p>
+  <div class="hero-cta"><button class="main-cta" id="heroSwipe">לכל העדכונים</button><button class="ghost-cta" id="heroAsk">שאל את העוזר</button><button class="ghost-cta" id="heroClaim">בדוק טענה</button></div>
   <p class="hero-fresh" id="heroFresh">טוען את העדכון האחרון…</p>
   <div class="tiles" id="kpis" hidden></div>
  </div>
+ <div class="brief-head"><h2>היום: מה השתנה?</h2>
+ <p class="small" id="briefIntro">עד שלושה שינויים, ואז סוף. כל שינוי עם מי שאומר אותו ומתי פורסם.</p></div>
+ <div id="briefing"><p class="small">טוען את התדריך…</p></div>
+ <div id="briefNext"></div>
  <div id="prefsBox"></div>
- <div id="forYouBox"></div>
+ <div class="legacy-home" hidden><div id="forYouBox"></div>
 
  <h2>1 · רשימת המחסורים</h2>
  <p class="small">מהחזק ביותר לחלש ביותר. <b>מה פירוש המספר?</b> הוא מציין כמה חסר, מתוך 100: <b>100 = המחסור החמור ביותר, 0 = יש מספיק</b>. <b>אדום = נדיר מאוד</b> · צהוב = מתהדק · ירוק = לחץ נמוך · <b>◆ סגול = סיכון בהמשך, לא מחסור היום</b>. לחיצה על שורה פותחת פירוט מלא עם מקורות.</p>
@@ -699,12 +808,12 @@ details.more-home>summary{padding:4px 0}
  <button id="install" hidden style="margin-top:16px">הוסף סמל למסך הבית</button>
  <p class="small" id="iosHint" hidden>באייפון: לחץ <b>שתף</b> ואז <b>הוסף למסך הבית</b>. יופיע סמל של שור, כמו של אפליקציה רגילה.</p>
  <details class="more-home"><summary>השיטה והדיוק: האם צדקנו?</summary>
- <div class="card" id="methodStrip"></div></details>
+ <div class="card" id="methodStrip"></div></details></div>
 </section>
-<section id="feed" class="page"><h2>עדכונים מהעולם</h2><p class="small">נכנסים ישר למסך מלא, בלי לחיצה נוספת. מחליקים ימינה או שמאלה בין העדכונים, והחלקה למטה חוזרת לרשימה ולסינון. כל ידיעה עם מקור, קישור ותאריך. "נבדק" — הטענה נמצאה במקור ויכולה להשפיע על הציון; "דווח, טרם נבדק" — מוצגת עם תווית ואינה משפיעה על הציון. שווה בדיקה, לא המלצת קנייה.</p><div class="feed-filters"><button id="feedMine">לפי ההעדפות שלי</button><button id="feedAll">הכול</button><button id="feedWatch">רק מה שבמעקב שלי</button><button id="feedSwipe">מסך מלא</button></div><p class="swipe-hint" id="feedSwipeHint" hidden>מחליקים ימינה או שמאלה בין העדכונים. החלקה למטה חוזרת לרשימה.</p><div id="feedList"></div></section>
+<section id="feed" class="page"><h2>עדכונים</h2><p class="small">חמישה עדכונים ראשונים, ואז אפשר לפתוח את השאר. כל ידיעה עם מקור רשמי, קישור ותאריך. לחיצה פותחת סיפור בארבעה עמודים: מה קרה, למה חשוב, מה השתנה במספרים, ומי המקור. שווה בדיקה, לא המלצת קנייה.</p><div class="feed-filters"><button id="feedMine">לפי ההעדפות שלי</button><button id="feedAll">הכול</button><button id="feedWatch">רק מה שבמעקב שלי</button><button id="feedSwipe">מסך מלא</button></div><p class="swipe-hint" id="feedSwipeHint" hidden>מחליקים ימינה או שמאלה בין העדכונים. החלקה למטה חוזרת לרשימה.</p><div id="feedList"></div></section>
 <section id="story" class="page"><button class="chip" data-go="feed">← חזרה לעדכונים</button><div id="storyBox"></div></section>
 <section id="watch" class="page">
- <h2>המניות שאתה עוקב אחריהן</h2>
+ <h2>מעקב</h2>
  <p class="small">המידע נשמר במכשיר שלך בלבד.</p>
  <div class="card" id="watchlist"></div>
  <div class="card"><h3>הוסף מניה למעקב</h3>
@@ -753,10 +862,15 @@ details.more-home>summary{padding:4px 0}
 </section><section id="method" class="page"><h2>השיטה שלנו: איך מחליטים בלי לנחש</h2><p class="small">מה חסר ← מי מרוויח ← האם הלקוחות משלמים יותר? ← האם המחיר כבר מגלם זאת?</p><div class="card" id="methodBox"></div><h2>האם צדקנו?</h2><p class="small">תחזיות קודמות אינן משונות בדיעבד. בודקים מה קרה בפועל.</p><div class="card" id="accuracyBox"></div>
  </section><section id="shortagesPage" class="page"><h2>מה חסר בעולם עכשיו? <span class="gloss">ציון לחץ/סיכון, לא מדידה מדויקת</span></h2>
 <div class="domain-legend"><span class="domain-tag">מחסורים בעולם</span><span class="legend-chip"><i style="background:#e07a5f"></i>אדום = נדיר מאוד</span><span class="legend-chip"><i style="background:#e3ac45"></i>צהוב = מתהדק</span><span class="legend-chip"><i style="background:#35b8a8"></i>ירוק = לחץ נמוך</span></div>
+<div class="card label-legend"><h3>מי אומר שיש מחסור?</h3>
+<p><span class="shortage-label authority">רשות קבעה מחסור</span> גוף רשמי, כמו משרד ממשלתי, קבע שיש מחסור.</p>
+<p><span class="shortage-label company">החברה מדווחת על מחסור</span> החברה עצמה אומרת שחסר. יש לה אינטרס, אז בודקים בזהירות.</p>
+<p><span class="shortage-label background">נתון רקע</span> מספר או מידע שעוזר להבין, בלי קביעה שיש מחסור.</p>
+<p class="small">התווית אומרת מי קבע, לא אם זה נכון. בכל כרטיס יש מקור ותאריך, ואפשר לבדוק.</p></div>
 <div class="card chart-card" id="shortageChart"></div>
 <h2>כל מחסור: למה חומרתו משתנה?</h2>
-<input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>אירועים גדולים: דיווחים, מועדים ותרחישים מהנתונים</h2>
-<p class="small">האירועים התואמים את ההעדפות שבחרת מוצגים ראשונים, ולאחריהם כל האירועים. תאריך מאושר = החברה או הגוף הרשמי פרסמו אותו. החברה עוד לא הודיעה מתי = אין תאריך רשמי, ולא ממציאים תאריך. התרחישים מנוסחים כ"אם... אז..." לפי מספרים שפורסמו בפועל, לא כדעה ולא כהמלצה.</p>
+<input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>מועדים: מי מדווח ומתי?</h2>
+<p class="small">תאריך מאושר פירושו שהחברה או הגוף הרשמי פרסמו אותו. אם החברה עוד לא הודיעה מתי, לא ממציאים תאריך.</p>
 <div id="bigEventsBox"><p class="small">טוען אירועים גדולים…</p></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
 <button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button><button id="aiBubble">עוזר AI</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
@@ -767,12 +881,11 @@ details.more-home>summary{padding:4px 0}
 <p><button id="claimCheckBtn" type="button">בדוק טענה</button></p>
 <div id="claimOut" role="status"></div></div></section></main>
 <div class="ai-panel" id="aiPanel" hidden role="dialog" aria-modal="true" aria-labelledby="aiTitle"><div class="ai-head"><h2 id="aiTitle">עוזר AI</h2><button class="ai-close" id="aiClose" type="button" aria-label="סגור את עוזר AI">✕ סגור</button></div><p class="small">שאל בשפה פשוטה. התשובות מבוססות רק על הנתונים שבאפליקציה, בלי המלצת קנייה.</p><div id="chatBox"></div></div>
-<nav>
-<button data-p="home" class="on" style="--tab:#c47b3a"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span>בית</button>
-<button data-p="feed" style="--tab:#0e7c7b"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>עדכונים</button>
-<button data-p="watch" style="--tab:#b7791f"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.123 2.123 0 0 0 1.597-1.16z"/></svg></span>מעקב</button>
-<button data-p="shortagesPage" style="--tab:#c14b32"><span class="ic">◆</span>מחסורים</button>
-<button data-p="more" style="--tab:#4d6072"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg></span>עוד</button>
+<nav aria-label="ניווט ראשי">
+<button data-p="home" class="on"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>היום</button>
+<button data-p="shortagesPage"><span class="ic">◆</span>מחסורים</button>
+<button data-p="bigEventsPage"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>מועדים</button>
+<button data-p="watch"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.123 2.123 0 0 0 1.597-1.16z"/></svg></span>מעקב</button>
 </nav>
 <script>
 let B=null;const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
@@ -841,7 +954,8 @@ function verdictFor(score,type){
 function shortageVerdict(t){const s=t.snapshot,v=verdictFor(s.pressure,'shortage');
  if(s.status==='future_risk')return{label:'◆ סיכון עתידי גבוה — לא מחסור היום',cls:'yellow',color:'#7a5aa0'};
  if(s.status==='bottleneck')return{...v,label:'צוואר בקבוק היום'};
- if(s.status==='small_gap')return{label:'פער קטן',cls:'yellow',color:'#c98f1d'};
+ if(!(s.sources||[]).length)return{label:'בלי מקור רשמי',cls:'yellow',color:'#c98f1d'};
+ if(s.status==='small_gap')return{label:'פער קטן — לחץ נמוך',cls:'yellow',color:'#c98f1d'};
  if(isActive(t)&&s.pressure<45)return{label:(s.status==='bottleneck'?'צוואר בקבוק פעיל':'מחסור פעיל')+', הלחץ נחלש',cls:'yellow',color:'#c98f1d'};
  return v}
 const trunc=(s,n)=>{s=String(s||'');return s.length>n?s.slice(0,n-1).trim()+'…':s};
@@ -849,10 +963,39 @@ function todayText(t){const s=t.snapshot;
  if(s.status==='future_risk')return 'אין מחסור פעיל היום — '+s.headlineHe;
  return s.headlineHe||'לא ידוע'}
 function statusLabel(t){const s=t.snapshot;
+ if(!(s.sources||[]).length)return 'לא מצאנו מקור רשמי';
  if(s.status==='small_gap')return 'פער קטן';
  if(isActive(t)&&s.pressure<45)return (s.status==='bottleneck'?'צוואר בקבוק פעיל היום':'מחסור פעיל היום')+', הלחץ נחלש';
  return{active_shortage:'מחסור פעיל היום',bottleneck:'צוואר בקבוק פעיל היום',future_risk:'סיכון למחסור בהמשך',small_gap:'פער קטן',limited_supply:'אספקה מוגבלת'}[s.status]||'מצב לא ידוע'}
 function isActive(t){return ['active_shortage','bottleneck','small_gap','limited_supply'].includes(t.snapshot.status)}
+/* Three shortage labels (cabinet, critical): who determined a shortage.
+   Conservative: only an explicit shortage claim by an authority or by the
+   company itself earns those labels; everything else is background data. */
+const AUTHORITY_DOMAINS=['energy.gov','federalreserve.gov','ecb.europa.eu','bankofengland.co.uk','boi.org.il','tase.co.il','eia.gov','bea.gov','bls.gov','treasury.gov','fda.gov','usda.gov','cftc.gov','ferc.gov','nrc.gov','ustr.gov','commerce.gov','defense.gov'];
+const COMPANY_DOMAINS=['micron.com','skhynix.com','tsmc.com','asml.com','nvidia.com','broadcom.com','amd.com','bankofamerica.com','jpmorganchase.com','jpmorgan.com','cameco.com'];
+function hostOf(u){try{return new URL(String(u||'')).hostname.toLowerCase()}catch(_){return ''}}
+function sourceKind(url){
+ const host=hostOf(url);if(!host)return 'background';
+ if(host==='sec.gov'||host.endsWith('.sec.gov'))return 'company'; // company filing, filed via SEC
+ if(AUTHORITY_DOMAINS.some(d=>host===d||host.endsWith('.'+d))||host.endsWith('.gov')||host.endsWith('.gov.il'))return 'authority';
+ if(COMPANY_DOMAINS.some(d=>host===d||host.endsWith('.'+d)))return 'company';
+ return 'background'}
+function shortageClaim(text){
+ const t=String(text||'');
+ if(/אין מחסור|לא חסר|יש מספיק|עודף/.test(t)&&!/חסרים|יהיה חסר|מכרה את כל/.test(t))return false;
+ return /חסר|מחסור|אזל|מכרה את כל|מכר את כל|אין מספיק|צוואר בקבוק|לא מצליח\S* לספק|יותר[^.]*ממה ש[^.]*לייצר|ביקוש[^.]*עולה על ההיצע/.test(t)}
+function shortageLabel(sourceUrl,sourceName,text){
+ const kind=sourceKind(sourceUrl),claim=shortageClaim(text);
+ if(claim&&kind==='authority')return{key:'authority',label:'רשות קבעה מחסור',gloss:'גוף רשמי קבע שיש מחסור'};
+ if(claim&&kind==='company')return{key:'company',label:'החברה מדווחת על מחסור',gloss:'החברה עצמה אומרת שחסר, ויש לה אינטרס'};
+ return{key:'background',label:'נתון רקע',gloss:'מספר או מידע, בלי קביעה שיש מחסור'}}
+function shortageLabelChip(l){return `<span class="shortage-label ${l.key}" title="${esc(l.gloss)}">${esc(l.label)}</span>`}
+function topicShortageLabel(t){
+ const s=t.snapshot,src=(s.sources||[])[0];
+ if(!src)return{key:'background',label:'נתון רקע',gloss:'לא מצאנו מקור רשמי, ולכן לא קובעים שיש מחסור'};
+ return shortageLabel(src.url||src.sourceUrl,src.source,(s.headlineHe||'')+' '+(src.claimHe||''))}
+function feedShortageLabel(x){return shortageLabel(x.sourceUrl,x.source,(x.title||'')+' '+(x.what||''))}
+function eventShortageLabel(e){return shortageLabel(e.sourceUrl,e.sourceName,(e.titleHe||'')+' '+(e.whatChangedHe||''))}
 function forecastText(t){const s=t.snapshot;
  // Specific time/condition from the recorded sources, not a generic horizon phrase.
  const pick=arr=>arr.flatMap(x=>String(x).split(/(?<=[.!?])\s+/)).map(x=>x.trim())
@@ -884,6 +1027,7 @@ function quickCard(t,compact){const s=t.snapshot,v=shortageVerdict(t);
  const watch=(s.watch||[])[0];
  const exposure=(s.sectors||[]).map(x=>x.nameHe||x).filter(Boolean).join(' · ');
  return `<span class="quick"><span class="q-status">${s.status==='future_risk'?'◆ ':''}${esc(t.nameHe)} · ${esc(statusLabel(t))}</span>
+ <span>${shortageLabelChip(topicShortageLabel(t))} <span class="gloss">${esc(topicShortageLabel(t).gloss)}</span></span>
  <span><b>היום —</b> ${rich(todayText(t),s.sources)}</span>
  <span><b>בהמשך —</b> ${rich(forecastText(t),s.sources)}</span>
  ${compact?'':`<span><b>נקודת הבדיקה הבאה —</b> ${watch?rich(watch,s.sources):'אין נקודת בדיקה מאומתת במאגר'}</span>`}
@@ -938,7 +1082,7 @@ function rankChart(items,type,title,note){
  const domain=type==='shortage'?'מחסורים בעולם':'תחומי שוק';
  return `<div class="chart-head"><div><h3>${title}</h3><p class="chart-note">${note}</p></div><span class="domain-tag">${domain}</span></div>
  <div class="rank-chart">${items.map(x=>{const score=type==='shortage'?x.snapshot.pressure:x.snapshot.score,v=type==='shortage'?shortageVerdict(x):verdictFor(score,type);
-  return `<button class="rank-row" data-open="${type}:${esc(x.slug||x.ticker)}" aria-label="${esc(x.nameHe)}, ${score} מתוך 100, ${v.label}. לחץ לפירוט מלא"><span class="rank-name">${esc(x.nameHe)}<small>${v.label}${type==='market'?' · ציון חוזק תחום, לא מגמת מחיר · '+trendText(x):''} · לחץ לפירוט מלא</small></span>${scoreBar(score,type,type==='shortage'?x:null)}<span class="rank-score" style="color:${v.color}">${score}</span><span class="row-chev">‹</span></button>`}).join('')}</div>${scaleLabels(type)}`;
+  return `<button class="rank-row" data-open="${type}:${esc(x.slug||x.ticker)}" aria-label="${esc(x.nameHe)}, ${score} מתוך 100, ${v.label}. לחץ לפירוט מלא"><span class="rank-name">${esc(x.nameHe)}<small>${v.label}${type==='shortage'?' · '+esc(topicShortageLabel(x).label):''}${type==='market'?' · ציון חוזק תחום, לא מגמת מחיר · '+trendText(x):''} · לחץ לפירוט מלא</small></span>${scoreBar(score,type,type==='shortage'?x:null)}<span class="rank-score" style="color:${v.color}">${score}</span><span class="row-chev">‹</span></button>`}).join('')}</div>${scaleLabels(type)}`;
 }
 function changeChip(v){
  if(v==null||isNaN(v))return'';
@@ -987,7 +1131,7 @@ function topicDetail(t){const s=t.snapshot,q=s.quote||{};
  return `${analysisOrder(t)}${followBtn(t)}${s.quote?.dividendLabelHe?`<div class="warn card"><b>${esc(s.quote.dividendLabelHe)}:</b> ${esc(s.quote.dividendNoteHe||'')} שינוי כולל דיבידנד ${fmt(s.quote.changePercent,2)}%.</div>`:''}${(()=>{const f=dailyHistory(t).at(-1);return `<div class="daily-final"><b>ציון סופי אחרון: ${dailyFinalScore(t)}/100</b>${f?.date?' · '+esc(f.date):''}${t.scoreChangeVsPrevDayPoints!=null?' · שינוי לעומת סוף היום הקודם: '+(t.scoreChangeVsPrevDayPoints>=0?'+':'')+t.scoreChangeVsPrevDayPoints+' נקודות':''}<div class="small">הציון משתנה רק כשיש מקור חדש, קישור וסיבה.${f?.reasonHe?' סיבה: '+esc(f.reasonHe):''}${f?.sourceUrl?' מקור: <a target="_blank" rel="noopener" href="'+esc(f.sourceUrl)+'">'+esc(f.sourceTitle||'מקור')+'</a>':''}</div></div>`})()}${changeMind(t)}
  <div class="why-box"><div class="why-label">למה זה השתנה / למה עכשיו?</div><p>${rich(s.whyNowHe||s.headlineHe||'',s.sources)}</p></div>
  <div class="meta-chips"><span class="tag">ציון לחץ/סיכון ${s.pressure}/100 <span class="gloss">לא מדידה מדויקת</span></span><span class="tag">ביטחון ${s.confidence??'—'}% <span class="gloss">חוזק הראיות</span></span>
- ${status?`<span class="tag">${esc(status)}${s.status==='bottleneck'?' <span class="gloss">אספקה תקועה</span>':''}</span>`:''}
+ ${status?`<span class="tag">${esc(status)}${s.status==='bottleneck'?' <span class="gloss">אספקה תקועה</span>':''}</span>`:''}${shortageLabelChip(topicShortageLabel(t))}
  ${q.price?`<span class="tag">${esc(stockLabel(q.ticker||t.ticker,t.tickerLabelHe))} <span dir="ltr">$${fmt(q.price,2)}</span></span>${changeChip(q.changePercent)} <span class="small">מחיר מ־${esc(fmtPriceDate(q)||'תאריך לא אומת')}</span>`:''}</div>
  ${spark(q,'מחסורים בעולם')}
  ${subDetails('ממה מורכב מדד הלחץ?',subscoreChart(s.subscores),'רכיבי הציון')}
@@ -1420,6 +1564,64 @@ function renderPrefs(){const el=$('#prefsBox');if(!el)return;const p=prefs();
   store('feedFilter',(cur.topics.length||cur.markets.length||(cur.domains||[]).length||cur.tickers.length)?'mine':'all');render()};
  const all=$('#prefAll');if(all)all.onclick=()=>{savePrefs({done:true,topics:[],markets:[],domains:[],tickers:[]});PREF_EDIT=false;store('feedFilter','all');render()}}
 
+/* v58 briefing: up to 3 changes since last visit, then an end. */
+function renderBriefing(){
+ const el=$('#briefing');if(!el)return;
+ const items=feedItems();
+ if(window.__briefSince===undefined){
+  const prev=store('lastVisitV58');
+  window.__briefSince=(typeof prev==='number'&&prev>0)?prev:null;
+  store('lastVisitV58',Date.now());
+ }
+ const since=window.__briefSince;
+ const intro=$('#briefIntro');
+ let picks,quiet=false;
+ if(since){
+  picks=items.filter(x=>x.dateValue>since);
+  if(intro)intro.textContent='מה השתנה מאז הביקור הקודם שלך. עד שלושה שינויים, ואז סוף.';
+  if(!picks.length)quiet=true;
+ }else{
+  picks=items.slice();
+  if(intro)intro.textContent='השינויים האחרונים. עד שלושה, ואז סוף. כל שינוי עם מי שאומר אותו ומתי פורסם.';
+ }
+ picks=picks.slice().sort((a,b)=>
+   (/תיקון/.test(b.title)?1:0)-(/תיקון/.test(a.title)?1:0)||b.dateValue-a.dateValue).slice(0,3);
+ const fails=(B.refreshFailures||[]).length;
+ const partial=fails?`<div class="card"><p><b>הבדיקה חלקית.</b> ${fails} מקורות לא נבדקו בעדכון האחרון, ולכן ייתכן שחסר כאן שינוי.</p></div>`:'';
+ if(quiet||!picks.length){
+  const last=items[0];
+  el.innerHTML=partial+`<div class="brief-card"><h3>לא מצאנו שינוי רשמי חדש</h3>
+   <p>${last?'העדכון האחרון במאגר פורסם ב־'+esc(last.date)+'.':'אין עדכונים עם מקור ותאריך במאגר כרגע.'} זה לא אומר שלא קרה כלום בעולם, אלא שלא נמצא שינוי במקורות שנבדקו.</p></div>
+   <p class="brief-end"><b>זהו.</b><br>סיימת את התדריך.</p>`;
+ }else{
+  el.innerHTML=partial+picks.map(x=>{
+   const idx=items.indexOf(x);
+   return `<article class="brief-card">
+    <span class="brief-status">${esc(x.levelLabel||'עדכון')}${x.topic?' · '+esc(x.topic.nameHe):''}</span> ${shortageLabelChip(feedShortageLabel(x))}
+    <h3>${esc(x.title)}</h3>
+    <p>${esc(trunc(plainText(x.what),180))||'לא פורסם פירוט נוסף במקור.'}</p>
+    <p class="brief-who">מי אומר: ${esc(x.source)} · פורסם ${esc(x.date)}</p>
+    <button data-brief-idx="${idx}">קרא בעמודים</button>
+   </article>`}).join('')
+   +`<p class="brief-end"><b>זהו.</b><br>סיימת את התדריך. יש עוד ${Math.max(0,items.length-picks.length)} עדכונים ברשימה.</p>
+     <p style="text-align:center"><button class="chip" data-go="feed">לכל העדכונים</button></p>`;
+  $$('#briefing [data-brief-idx]').forEach(b=>b.onclick=()=>{
+   window.__feedItems=items;openViewer(+b.dataset.briefIdx||0,'briefing')});
+  $$('#briefing [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+ }
+ const nx=$('#briefNext');
+ if(nx){
+  const today=new Date();today.setHours(0,0,0,0);
+  const upcoming=((typeof BIG!=='undefined'?BIG:[])||[])
+   .filter(e=>e.dateIso&&Date.parse(e.dateIso)>=today.getTime())
+   .sort((a,b)=>String(a.dateIso).localeCompare(String(b.dateIso)))[0];
+  nx.innerHTML=upcoming
+   ?`<div class="brief-next"><b>הבדיקה הבאה:</b> ${esc(stockLabel(upcoming.ticker,upcoming.nameHe))} · ${esc(upcoming.kindHe||'אירוע')} ב־${esc(bigDateLabel(upcoming))}. <button class="chip" data-go="bigEventsPage">לכל המועדים</button></div>`
+   :`<div class="brief-next"><b>הבדיקה הבאה:</b> לא פורסם מועד רשמי קרוב במאגר.</div>`;
+  $$('#briefNext [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
+ }
+}
+
 function renderFeed(){
  const mode=['watch','mine'].includes(store('feedFilter'))?store('feedFilter'):'all';
  $('#feedAll')?.classList.toggle('on',mode==='all');$('#feedWatch')?.classList.toggle('on',mode==='watch');$('#feedMine')?.classList.toggle('on',mode==='mine');
@@ -1428,12 +1630,13 @@ function renderFeed(){
  let items=feedItems();
  if(mode==='watch')items=items.filter(x=>x.tickers.some(t=>watched.has(t))||(x.topic&&followed[x.topic.slug]));
  if(mode==='mine')items=items.filter(x=>prefMatchEvent({affectedTopics:x.topic?[x.topic.slug]:[],tickers:x.tickers}));
- items=items.slice(0,60);window.__feedItems=items;if(typeof VIEWER_OPEN!=='undefined'&&VIEWER_OPEN&&VIEWER_SRC==='feed'&&items.length){VIEWER_I=Math.min(VIEWER_I,items.length-1);viewerChrome()}
+ items=items.slice(0,60);window.__feedItems=items;const FEED_FIRST=5;const shown=window.__feedExpanded?items:items.slice(0,FEED_FIRST);if(typeof VIEWER_OPEN!=='undefined'&&VIEWER_OPEN&&VIEWER_SRC==='feed'&&items.length){VIEWER_I=Math.min(VIEWER_I,items.length-1);viewerChrome()}
  const el=$('#feedList');if(!el)return;el.classList.toggle('swipe',swipe);
  const _d=new Date();_d.setHours(0,0,0,0);const _hasToday=items.some(x=>x.dateValue>=_d.getTime());
- el.innerHTML=(_hasToday?'':'<div class="card"><p>אין היום עדכון רשמי. אלה העדכונים האחרונים ממקורות רשמיים מאושרים, עם התאריך של כל אחד.</p></div>')+(items.length?'<div class="feed-index">'+items.map((x,i)=>`<button class="feed-row" data-feed-idx="${i}" aria-label="${esc(x.title)}, פתח במסך מלא"><span class="fr-date">${esc(x.date)}</span><span class="fr-title">${esc(x.title)}</span><span>‹</span></button>`).join('')+'</div>'
- :'<div class="card"><p>'+(mode==='mine'?'אין כרגע ידיעות חדשות התואמות את ההעדפות שלך. נסה לבחור "הכול" או לשנות את ההעדפות בעמוד הבית.':'אין ידיעות ממקור רשמי מאושר עם קישור ותאריך כרגע.')+'</p></div>');
+ el.innerHTML=(_hasToday?'':'<div class="card"><p>אין היום עדכון רשמי. אלה העדכונים האחרונים ממקורות רשמיים מאושרים, עם התאריך של כל אחד.</p></div>')+(items.length?'<div class="feed-index">'+shown.map((x,i)=>`<button class="feed-row" data-feed-idx="${i}" aria-label="${esc(x.title)}, פתח את הסיפור"><span class="fr-date">${esc(x.date)}</span><span class="fr-title">${esc(x.title)}<small class="fr-label">${esc(feedShortageLabel(x).label)} · ${esc(x.source||'')}</small></span><span class="fr-state">${esc(x.levelLabel||'')}</span><span>‹</span></button>`).join('')+'</div>'+(items.length>FEED_FIRST?`<button class="feed-more" id="feedMore">${window.__feedExpanded?'הצג רק חמישה':'עוד '+(items.length-FEED_FIRST)+' עדכונים'}</button>`:'')+'<p class="brief-end"><b>זהו.</b><br>סיימת את רשימת העדכונים.</p>'
+ :'<div class="card"><p>'+(mode==='mine'?'אין כרגע ידיעות התואמות את ההעדפות שלך. נסה לבחור "הכול" או לשנות את ההעדפות בעמוד הבית.':'אין ידיעות ממקור רשמי מאושר עם קישור ותאריך כרגע.')+'</p></div>');
  $$('#feedList [data-feed-idx]').forEach(b=>{b.onclick=()=>openViewer(+b.dataset.feedIdx||0)});
+ const fm2=$('#feedMore');if(fm2)fm2.onclick=()=>{window.__feedExpanded=!window.__feedExpanded;renderFeed()};
 }
 
 /* v56 fullscreen feed: ONE image/card at a time, sharp 160ms move,
@@ -1445,22 +1648,39 @@ function viewerEl(){let v=$('#viewer');if(v)return v;
  document.body.appendChild(v);return v}
 function feedLikeKey(x){return (x.sourceUrl||'')+'|'+(x.title||'')+'|'+(x.date||'')}
 function feedLikes(){try{return store('feedLikesV1')||{}}catch(_){return{}}}
+let VIEWER_PAGE=0;
 function viewerSlide(x,i){const [icon,bg]=feedArt(x.topic?.slug);const tk=x.tickers[0];const q=tk?quoteFor(tk):null;
+ const pages=[
+  `<p class="story-step">עמוד 1 מתוך 4 · מה קרה</p>
+   <span class="feed-badge">${esc(x.levelLabel)}${x.topic?' · '+esc(x.topic.nameHe):''} · ${esc(x.kind||'עדכון')}</span> ${shortageLabelChip(feedShortageLabel(x))}
+   <h3>${esc(x.title)}</h3>
+   ${x.originalTitle?`<p class="small" dir="ltr" style="text-align:left">${esc(x.originalTitle)}</p>`:''}
+   <p>${esc(plainText(x.what))||'לא פורסם פירוט נוסף במקור.'}</p>`,
+  `<p class="story-step">עמוד 2 מתוך 4 · למה זה חשוב ומי מושפע</p>
+   <p><b>למה זה חשוב?</b> ${esc(plainText(x.why))||'לא ידוע: המקור לא הסביר את ההשפעה.'}</p>
+   ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(stockLabel(t))).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:'<p>לא ידוע: לא צוינה חברה מושפעת במקור.</p>'}`,
+  `<p class="story-step">עמוד 3 מתוך 4 · מה השתנה במספרים</p>
+   ${x.points!=null?`<p><b>קודם ועכשיו:</b> הציון זז ב־${x.points>=0?'+':''}${x.points} נקודות. הציון הוא הערכה שלנו, לא מדידה מדויקת.</p>`:x.topic?`<p><b>מצב המחסור:</b> ${esc(statusLabel(x.topic))}. לפי המקורות שבמאגר, נכון לעדכון האחרון.</p>`:'<p>אין מספר מאומת בעדכון הזה. לא ממציאים מספר.</p>'}
+   ${tk?`<p class="plain-line"><b>${esc(plainStockLine(tk,q?.changePercent))}</b></p><p class="small">תנועת המחיר מוצגת כאן, אחרי הידיעה, ולא כסיבה לקנות או למכור.</p>`:''}`,
+  `<p class="story-step">עמוד 4 מתוך 4 · מי אומר ומה הבדיקה הבאה</p>
+   <p><b>מי אומר:</b> <a target="_blank" rel="noopener" href="${esc(x.sourceUrl)}">${esc(x.source)}</a> · פורסם ${esc(x.date)}${x.hasTime?' (שעון ישראל)':''} · ${esc(x.levelLabel)}</p>
+   <p>${shortageLabelChip(feedShortageLabel(x))} <span class="small">${esc(feedShortageLabel(x).gloss)}.</span></p>
+   ${x.exactQuote?`<p class="small">ציטוט מדויק מהמקור${x.claimAttribution?' ('+esc(x.claimAttribution)+')':''}:</p><p dir="ltr" style="text-align:left">“${esc(x.exactQuote)}”</p>`:''}
+   <p><b>הבדיקה הבאה:</b> כשיפורסם עדכון רשמי חדש על הנושא. לא פורסם מועד קבוע.</p>
+   <p class="small">שווה בדיקה, לא המלצת קנייה.</p>
+   ${tk?`<button class="feed-cta viewer-story" data-story="${esc(tk)}" style="width:100%;border:0;cursor:pointer;font:inherit;font-weight:900">פתח את כל הסיפור של ${esc(stockLabel(tk))} ←</button>`:''}`
+ ];
+ const pg=Math.max(0,Math.min(VIEWER_PAGE,pages.length-1));VIEWER_PAGE=pg;
  return `<div class="viewer-slide" data-slide="${i}">
   <div class="viewer-art" style="background:${bg}">${artSvg(x.topic?.slug,x.topic?.nameHe||x.title)}</div>
   <div class="viewer-body">
-   <span class="feed-badge">${esc(x.levelLabel)}${x.topic?' · '+esc(x.topic.nameHe):''} · ${esc(x.kind||'עדכון')}</span>
-   ${tk?`<p class="plain-line"><b>${esc(plainStockLine(tk,q?.changePercent))}</b></p>`:''}
-   <h3>${esc(x.title)}</h3>
-   ${x.originalTitle?`<p class="small" dir="ltr" style="text-align:left;color:#9fb4c7">${esc(x.originalTitle)}</p>`:''}
-   <p>${esc(plainText(x.what))}</p>
-   ${x.exactQuote?`<p class="small">ציטוט מדויק מהמקור${x.claimAttribution?' ('+esc(x.claimAttribution)+')':''}:</p><p dir="ltr" style="text-align:left">“${esc(x.exactQuote)}”</p>`:''}
-   <p><b>למה זה חשוב?</b> ${esc(plainText(x.why))}</p>
-   ${x.tickers.length?`<p><b>מי מושפע?</b> ${x.tickers.map(t=>esc(stockLabel(t))).join(' · ')}${x.topic?' · '+esc(x.topic.nameHe):''}</p>`:''}
-   ${x.points!=null?`<p><b>שינוי הציון:</b> ${x.points>=0?'+':''}${x.points} נקודות. הציון אומר כמה חסר, מתוך 100.</p>`:x.topic?`<p><b>ציון חומרת המחסור:</b> ${x.topic.snapshot.pressure} מתוך 100. ככל שהמספר גבוה יותר, כך חסר יותר.</p>`:''}
-   <p class="small" style="color:#b9cbdc">${esc(x.levelLabel)} · מקור: <a target="_blank" rel="noopener" href="${esc(x.sourceUrl)}" style="color:#f2b263">${esc(x.source)}</a> · פורסם ${esc(x.date)}${x.hasTime?' (שעון ישראל)':''} · שווה בדיקה, לא המלצת קנייה</p>
-   ${tk?`<button class="feed-cta viewer-story" data-story="${esc(tk)}" style="width:100%;border:0;cursor:pointer;font:inherit;font-weight:900">פתח את כל הסיפור של ${esc(stockLabel(tk))} ←</button>`:''}
-   <p class="viewer-hint">מחליקים ימינה או שמאלה. תמונה אחת בכל פעם. החלקה למטה חוזרת לרשימה.</p>
+   ${pages[pg]}
+   <div class="story-pager">
+    <button class="pager-prev" id="pagerPrev" ${pg===0?'disabled':''}>הקודם</button>
+    <span class="pager-count">עמוד ${pg+1} מתוך 4</span>
+    <button class="pager-next" id="pagerNext" ${pg===pages.length-1?'disabled':''}>הבא</button>
+   </div>
+   <p class="viewer-hint">החלקה ימינה או שמאלה עוברת לעדכון הבא. החלקה למטה חוזרת לרשימה.</p>
   </div>
  </div>`}
 function viewerChrome(){const items=window.__feedItems||[];const x=items[VIEWER_I];
@@ -1485,12 +1705,15 @@ function renderViewer(dir){const items=window.__feedItems||[];if(!items.length)r
   store('feedLikesV1',likes);viewerChrome();
   const b=$('#viewerLike');b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')};
  $$('#viewer .viewer-story').forEach(b=>b.onclick=()=>{closeViewer(false);openStory(b.dataset.story)});
+ const pp=$('#pagerPrev'),pn=$('#pagerNext');
+ if(pp)pp.onclick=()=>{VIEWER_PAGE=Math.max(0,VIEWER_PAGE-1);renderViewer(0)};
+ if(pn)pn.onclick=()=>{VIEWER_PAGE=Math.min(3,VIEWER_PAGE+1);renderViewer(0)};
  attachViewerGestures(v);
  const slide=v.querySelector('.viewer-slide');
  if(slide&&dir&&slide.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
   slide.animate([{transform:'translate3d('+(dir>0?-56:56)+'px,0,0)',opacity:.35},{transform:'none',opacity:1}],{duration:160,easing:'cubic-bezier(.22,1,.36,1)'})}
 function openViewer(i,src){VIEWER_SRC=src||'feed';const items=window.__feedItems||[];if(!items.length)return;
- VIEWER_I=Math.max(0,Math.min(i||0,items.length-1));VIEWER_CLOSING=false;VIEWER_ANIM=false;renderViewer(0);
+ VIEWER_I=Math.max(0,Math.min(i||0,items.length-1));VIEWER_PAGE=0;VIEWER_CLOSING=false;VIEWER_ANIM=false;renderViewer(0);
  const v=viewerEl();v.classList.add('on');VIEWER_OPEN=true;document.body.style.overflow='hidden'}
 function closeViewer(animate){const v=viewerEl();if(!VIEWER_OPEN)return;
  const done=()=>{v.classList.remove('on');VIEWER_OPEN=false;VIEWER_CLOSING=false;VIEWER_ANIM=false;document.body.style.overflow=''};
@@ -1503,7 +1726,7 @@ function closeViewer(animate){const v=viewerEl();if(!VIEWER_OPEN)return;
 function viewerMove(d){if(VIEWER_ANIM)return;const items=window.__feedItems||[];const n=VIEWER_I+d;
  const slide=$('#viewer .viewer-slide');
  if(n<0||n>=items.length){if(slide){slide.style.transition='transform .16s ease';slide.style.transform=''}return}
- VIEWER_ANIM=true;VIEWER_I=n;renderViewer(d);
+ VIEWER_ANIM=true;VIEWER_I=n;VIEWER_PAGE=0;renderViewer(d);
  setTimeout(()=>{VIEWER_ANIM=false},170)}
 function attachViewerGestures(v){
  let sx=0,sy=0,lx=0,ly=0,lt=0,vx=0,vy=0,axis=null,down=false,startScroll=0,closeDy=0,moved=0,raf=0,pending=null;
@@ -1557,11 +1780,11 @@ function openStory(ticker){
  const t=(ticker||'').toUpperCase(),q=quoteFor(t),topics=topicsForTicker(t),exps=exposuresFor(t);
  const evs=dedupedEvents().filter(e=>(e.tickers||[]).includes(t)||topics.some(x=>(e.affectedTopics||[]).includes(x.slug)));
  const [icon,bg]=feedArt(topics[0]?.slug);
- $('#storyBox').innerHTML=`<div class="story-hero" style="background:${bg};position:relative;overflow:hidden">${artSvg(topics[0]?.slug,t)}<div class="feed-icon" style="position:relative;z-index:2">${topics[0]?esc(statusLabel(topics[0])):'מניה'}</div><h2 style="color:#fff;margin:10px 0 4px">הסיפור של ${esc(stockLabel(t))}</h2><p style="color:#e7eef5">${topics.length?topics.map(x=>esc(x.nameHe)+' · '+esc(statusLabel(x))+' · ציון '+x.snapshot.pressure+'/100').join(' · '):'אין מחסור מקושר מאומת במאגר.'}</p></div>
- <div class="card"><p class="plain-line"><b>${esc(plainStockLine(t,q?.changePercent))}</b></p><p class="small">בהמשך: התקציר הקצר, הפירוט המקצועי, הגרף, המקורות וציר הזמן.</p></div>${briefCard(t)}<div class="card"><h3>איך המחיר הגיב?</h3>${sparkSvg(q)}${q?.dividendLabelHe?`<p><b>${esc(q.dividendLabelHe)}</b></p>`:''}</div>
- <div class="card"><h3>כיצד היא מושפעת מהמחסור?</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(stockLabel(e.ticker,e.nameHe))}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe||'אין תפקיד מאומת במאגר')}</span><span><b>כיצד היא מושפעת —</b> ${esc(e.effectHe||'אין השפעה מאומתת במאגר')}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'מקור חשיפה לא אומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת במאגר, ולכן לא ממציאים קשר.</p>'}</div>
+ $('#storyBox').innerHTML=`<div class="story-hero" style="background:${bg};position:relative;overflow:hidden">${artSvg(topics[0]?.slug,t)}<div class="feed-icon" style="position:relative;z-index:2">${topics[0]?esc(statusLabel(topics[0])):'מניה'}</div><h2 style="color:#fff;margin:10px 0 4px">הסיפור של ${esc(stockLabel(t))}</h2><p style="color:#e7eef5">${topics.length?topics.map(x=>esc(x.nameHe)+' · '+esc(statusLabel(x))).join(' · '):'אין מחסור מקושר מאומת במאגר.'}</p></div>
+ <p class="step-label">חלק 1 מתוך 4 · מה קרה</p>${briefCard(t)}<p class="step-label">חלק 2 מתוך 4 · מה השתנה במספרים</p><div class="card"><p class="plain-line"><b>${esc(plainStockLine(t,q?.changePercent))}</b></p><h3>איך המחיר הגיב?</h3>${sparkSvg(q)}${q?.dividendLabelHe?`<p><b>${esc(q.dividendLabelHe)}</b></p>`:''}</div>
+ <p class="step-label">חלק 3 מתוך 4 · למה זה חשוב ומי מושפע</p><div class="card"><h3>כיצד היא מושפעת מהמחסור?</h3>${exps.length?exps.map(e=>`<div class="company-check"><b>${esc(stockLabel(e.ticker,e.nameHe))}</b><span class="company-lines"><span><b>תפקיד —</b> ${esc(e.roleHe||'אין תפקיד מאומת במאגר')}</span><span><b>כיצד היא מושפעת —</b> ${esc(e.effectHe||'אין השפעה מאומתת במאגר')}</span><span><b>מקור —</b> ${e.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceTitle||'מקור')}</a> · ${esc(pubDateLabel(e))}`:'מקור חשיפה לא אומת במאגר'}</span></span></div>`).join(''):'<p class="small">אין חשיפה מאומתת במאגר, ולכן לא ממציאים קשר.</p>'}</div>
  ${(()=>{const be=bigForTicker(t);return be?`<h2>האירוע הגדול הבא של המניה</h2><div class="rail">${bigCard(be,0)}</div>`:''})()}
- <h2>ציר זמן: מה קרה, מה נאמר ומתי</h2><div class="timeline">${evs.length?evs.map(e=>`<article><span class="tag">${esc(e.verificationLabelHe)}</span> <span class="tag">${esc(pubDateLabel(e))}</span><h3>${esc(hebrewFeedTitle(e.titleHe,(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0])))}</h3>${e.sourceTitle&&e.sourceTitle!==e.titleHe?`<p class="small" dir="ltr" style="text-align:left">${esc(e.sourceTitle)}</p>`:''}<p class="small">${esc(e.whatChangedHe||'')}</p><p class="small"><b>למה חשוב?</b> ${esc(e.whyImportantHe||'')}</p><p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl||'#')}">${esc(e.sourceName||'מקור')}</a></p></article>`).join(''):'<article><p>אין אירועים מאומתים במאגר למניה הזאת.</p></article>'}</div>
+ <p class="step-label">חלק 4 מתוך 4 · מי אומר ומה הבדיקה הבאה</p><h2>ציר זמן: מה קרה, מה נאמר ומתי</h2><div class="timeline">${evs.length?evs.map(e=>`<article><span class="tag">${esc(e.verificationLabelHe)}</span> ${shortageLabelChip(eventShortageLabel(e))} <span class="tag">${esc(pubDateLabel(e))}</span><h3>${esc(hebrewFeedTitle(e.titleHe,(B.topics||[]).find(x=>x.slug===(e.affectedTopics||[])[0])))}</h3>${e.sourceTitle&&e.sourceTitle!==e.titleHe?`<p class="small" dir="ltr" style="text-align:left">${esc(e.sourceTitle)}</p>`:''}<p class="small">${esc(e.whatChangedHe||'')}</p><p class="small"><b>למה חשוב?</b> ${esc(e.whyImportantHe||'')}</p><p class="small">מקור: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl||'#')}">${esc(e.sourceName||'מקור')}</a></p></article>`).join(''):'<article><p>אין אירועים מאומתים במאגר למניה הזאת.</p></article>'}</div>
  <button class="chip" onclick="openStock('${esc(t)}')">לבחינה מלאה של המניה ‹</button>`;
  $$('#storyBox [data-big-stock]').forEach(b=>b.onclick=()=>openStory(b.dataset.bigStock));
  goPage('story');
@@ -1570,7 +1793,7 @@ function renderNews(){
  const evEl=$('#events'),upEl=$('#upcoming'),chEl=$('#changes');
  if(evEl){const evs=dedupedEvents().slice(0,15); // שתי רמות: נבדק / דווח, טרם נבדק
   evEl.innerHTML=evs.length?evs.map(e=>`<details class="detail-card" style="--c:var(--accent)" id="event-${esc(e.id)}"><summary><span class="summary-title">${esc(e.titleHe)}</span>
- <span class="verdict-line"><span class="tag">${esc(e.verificationLabelHe)}</span><span class="tag">${esc(e.categoryHe||'אירוע')}</span>${e.importance?`<span class="tag">חשיבות ${e.importance}/5</span>`:''}<span class="small">${esc(pubDateLabel(e))}</span>${cta}</span></summary>
+ <span class="verdict-line"><span class="tag">${esc(e.verificationLabelHe)}</span>${shortageLabelChip(eventShortageLabel(e))}<span class="tag">${esc(e.categoryHe||'אירוע')}</span>${e.importance?`<span class="tag">חשיבות ${e.importance}/5</span>`:''}<span class="small">${esc(pubDateLabel(e))}</span>${cta}</span></summary>
  <div class="why-box"><div class="why-label">למה זה חשוב?</div><p>${esc(e.whyImportantHe||'')}</p></div>
  ${subDetails('מה השתנה בדיוק?',(e.whatChangedHe?`<p class="small">${esc(e.whatChangedHe)}</p>`:'')+(e.exactQuote?`<p class="small">ציטוט מדויק מהמקור${e.claimAttribution?' ('+esc(e.claimAttribution)+')':''}:</p><p class="small" dir="ltr" style="text-align:left">“${esc(e.exactQuote)}”</p>`:''))}
  ${subDetails('שרשרת ההשפעה',list(e.impactChain),'מה מוביל למה')}
@@ -1622,7 +1845,7 @@ function renderHeroUpdate(topics){const el=$('#heroUpdate');if(!el)return;
  <div class="small">${esc(pc.why)}</div>
  <div class="small">מקור: ${c.sourceUrl?`<a target="_blank" rel="noopener" href="${esc(c.sourceUrl)}">${esc(c.sourceTitle||c.sourceName||'מקור')}</a>`:esc(c.sourceTitle||'לא אומת')} · תאריך השינוי: ${esc(info?info.label:'')}</div>
  <div class="hero-actions"><button data-hero-open="${esc(t?.slug||'')}">פתח ניתוח</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
- :(()=>{const ev=dedupedEvents()[0];return ev?`<b>מה השתנה?</b> הציון לא השתנה, אבל יש ידיעה חדשה: ${esc(ev.titleHe)}<div class="small">${esc(ev.verificationLabelHe)} · מקור: ${esc(ev.sourceName)} · ${esc(pubDateLabel(ev))}</div><div class="hero-actions"><button class="chip" data-go="feed">לכל העדכונים</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
+ :(()=>{const ev=dedupedEvents()[0];return ev?`<b>מה השתנה?</b> הציון לא השתנה, הידיעה האחרונה במאגר: ${esc(ev.titleHe)}<div class="small">${esc(ev.verificationLabelHe)} · מקור: ${esc(ev.sourceName)} · ${esc(pubDateLabel(ev))}</div><div class="hero-actions"><button class="chip" data-go="feed">לכל העדכונים</button><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>`
  :'<b>מה השתנה?</b> אין במאגר שינוי ציון המתועד עם מקור, תאריך וסיבה.<div class="hero-actions"><button class="chip" data-go="shortagesPage">לכל המחסורים</button></div>'})();
  $$('#heroUpdate [data-hero-open]').forEach(b=>b.onclick=()=>openTopic(b.dataset.heroOpen));
  $$('#heroUpdate [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go))}
@@ -1641,12 +1864,12 @@ function renderHomeChanges(topics){
  const isMaterial=c=>Math.abs((c.newPressure??0)-(c.oldPressure??0))>=1;
  let picks=all.filter(isMaterial).slice(0,3);
  const el=$('#homeChanges'),dt=$('#homeChangesDate');
- if(dt)dt.textContent='עדכון אחרון: '+dataStamp()+' · אינו בזמן אמת · מוצג שינוי הציון האחרון של כל נושא, ממקור אחד';
+ if(dt)dt.textContent='נבדק לאחרונה: '+dataStamp()+' · אינו בזמן אמת · מוצג שינוי הציון האחרון של כל נושא, ממקור אחד';
  if(!el)return;
  const todayKey=ilDateKey(B.updatedAt||B.exportedAt||new Date().toISOString());
  const hasToday=all.some(c=>changeDateInfo(c)?.key===todayKey);
  const news=dedupedEvents().slice(0,2);
- const newsBlock=news.length?`<p class="small"><b>${hasToday?'ויש גם ידיעות חדשות:':'הציון לא השתנה היום, אבל יש ידיעות חדשות:'}</b></p>`+
+ const newsBlock=news.length?`<p class="small"><b>הידיעות האחרונות במאגר, עם התאריך של כל אחת:</b></p>`+
   news.map(e=>`<button class="home-row" data-home-event="${esc(e.id)}"><span class="grow"><span class="row-title" style="display:block">${esc(e.titleHe)}</span><span class="row-sub" style="display:block">${esc(e.verificationLabelHe)} · מקור: ${esc(e.sourceName)} · ${esc(pubDateLabel(e))}</span></span><span class="row-chev">‹</span></button>`).join(''):'';
  if(!picks.length){el.innerHTML=newsBlock||'<p class="small">אין כרגע במאגר שינוי ציון או ידיעה עם מקור ותאריך.</p>';
   $$('#homeChanges [data-home-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.homeEvent));return}
@@ -1681,7 +1904,7 @@ function renderHomeNews(){
  const fresh=$('#heroFresh');
  if(fresh){const newest=items[0];const today=new Date();today.setHours(0,0,0,0);
   const hasToday=newest&&newest.dateValue>=today.getTime();
-  fresh.textContent=newest?(hasToday?'יש עדכון רשמי מהיום. ':'אין היום עדכון רשמי. העדכון האחרון מ־'+newest.date+'. ')+'הנתונים עודכנו לאחרונה: '+dataStamp()+'. מחירים אינם בזמן אמת, וכל מחיר מוצג עם תאריכו.'
+  fresh.textContent=newest?(hasToday?'יש עדכון רשמי מהיום. נבדק לאחרונה: '+dataStamp()+'. ':'נבדק ב־'+dataStamp()+', ואין עדכון חדש מאז '+newest.date+'. ')+'מחירים אינם בזמן אמת, וכל מחיר מוצג עם תאריכו.'
    :'אין עדכונים עם מקור ותאריך במאגר כרגע.'}
 }
 function topicCard(t,full){
@@ -1706,6 +1929,7 @@ function topicRailCard(t,i){const s=t.snapshot,q=quoteFor(t.ticker);
  <span class="rail-art">${artSvg(t.slug,t.nameHe)}<span class="art-score">${s.pressure}<small>/100</small></span><span class="art-label">${esc(statusLabel(t))}</span></span>
  <span class="rail-body"><h3>${esc(t.nameHe)}${prefMatchTopic(t.slug)?' · מהבחירות שלך':''}</h3>
  <p><b>מה זה?</b> ${esc(trunc(what,130))}</p>
+ <p>${shortageLabelChip(topicShortageLabel(t))}</p>
  <p><b>למה חשוב?</b> ${esc(trunc(why,170))}</p>
  ${who||exps?`<p><b>מי מושפע?</b> ${esc(who)}${exps?' · '+esc(exps):''}</p>`:''}
  ${q?.price?`<p><b>${esc(stockLabel(t.ticker,t.tickerLabelHe))}</b> · ${esc(priceLine(q))}</p>`:''}
@@ -1760,6 +1984,7 @@ function shortageRow(t){
  <span class="home-thumb">${artSvg(t.slug,t.nameHe)}</span>
  <span class="grow"><span class="row-title" style="display:block">${s.status==='future_risk'?'◆ ':''}${esc(t.nameHe)}${prefMatchTopic(t.slug)?' · מהבחירות שלך':''}</span>
  <span class="row-sub" style="display:block"><b>מה חסר?</b> ${esc(trunc(what,150))}</span>
+ <span class="row-sub" style="display:block">${shortageLabelChip(topicShortageLabel(t))}</span>
  <span class="row-sub" style="display:block"><b>כמה חסר?</b> ${s.pressure} מתוך 100 — ${esc(shortageVerdict(t).label.replace('◆ ',''))}${s.status==='future_risk'?' (סיכון בהמשך, לא היום)':(shortageVerdict(t).label.endsWith('היום')?'':' היום')}. ככל שהמספר גבוה יותר, כך חסר יותר.</span>
  ${who?`<span class="row-sub" style="display:block"><b>מי מושפע?</b> ${esc(who)}</span>`:''}
  ${sourceLine(s.sources,fmtPriceDate(q))}</span>
@@ -1831,7 +2056,7 @@ function render(){
  const allMarkets=[...(B.markets||[])].sort((a,b)=>b.snapshot.score-a.snapshot.score);
  const benchmark=allMarkets.find(m=>m.slug==='broad-market');
  const markets=allMarkets.filter(m=>m.slug!=='broad-market');
- $('#updated').textContent='עדכון אחרון: '+dataStamp();
+ $('#updated').textContent='נבדק לאחרונה: '+dataStamp();
  safeSection('news',renderNews);safeSection('feed',renderFeed,'feedList','<p class="small">עמוד העדכונים לא נטען כרגע. נסה לרענן את העמוד.</p>');
  const lt=B.method?.liveTest||{};
  const tile=(label,gloss,name,num,cls,verdict,color,act)=>`<button class="tile" ${act} aria-label="${label}: ${esc(name)}, ${num} מתוך 100. לחץ לפירוט מלא"><span class="label">${label}</span><span class="gloss">${gloss}</span><span class="name">${esc(name)}</span><span class="num ${cls}">${num}<small>/100</small></span><span class="tile-bar"><i style="width:${num}%;background:${color}"></i></span><span class="verdict">${verdict}</span><span class="tap-line">לחץ לפירוט מלא ‹</span></button>`;
@@ -1853,7 +2078,7 @@ function render(){
  $$('#important [data-imp-event]').forEach(b=>b.onclick=()=>openEvent(b.dataset.impEvent));
  safeSection('prefs',renderPrefs,'prefsBox');safeSection('bigEvents',()=>{renderBigEvents();loadBigEvents();loadBriefs()},'bigEventsRail');safeSection('domains',()=>{renderDomains();loadDomains()},'domainsBox');safeSection('homeExtra',()=>renderHomeExtra(topics,markets));
  safeSection('shortageList',()=>renderShortageList(topics),'shortageList');safeSection('whyStocks',renderWhyStocks,'whyStocks');
- safeSection('homeNews',renderHomeNews,'swipePreview');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
+ safeSection('briefing',renderBriefing,'briefing');safeSection('homeNews',renderHomeNews,'swipePreview');safeSection('heroUpdate',()=>renderHeroUpdate(topics),'heroUpdate');
  safeSection('homeChanges',()=>renderHomeChanges(topics),'homeChanges');
  const cmpMax=Math.max(lt.v2Value||0,lt.benchmarkValue||0,1);
  if($('#methodStrip'))$('#methodStrip').innerHTML=`<div style="flex:1"><div class="eyebrow green">גרף הבדיקה החיה: השיטה לעומת מדד רחב <span class="gloss">כסף וירטואלי</span></div>
@@ -2276,14 +2501,17 @@ function buildChat(box,compact){
 }
 function goPage(id){closeAI();$$('.page').forEach(p=>p.classList.remove('on'));$('#'+id)?.classList.add('on');
  $$('nav button,.topnav button').forEach(x=>x.classList.toggle('on',x.dataset.p===id));scrollTo(0,0);
- if(id==='feed'){renderFeed();const items=window.__feedItems||[];
-  if(items.length&&!VIEWER_OPEN)openViewer(Math.min(VIEWER_I,items.length-1))}}
+ if(id==='feed'){renderFeed()}}
 $$('nav button,.topnav button').forEach(b=>b.onclick=()=>goPage(b.dataset.p));
 $$('[data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
-const _hs=$('#heroSwipe');if(_hs)_hs.onclick=()=>{VIEWER_I=0;goPage('feed')};
+const _ts=$('#topSearch');if(_ts)_ts.addEventListener('keydown',e=>{
+ if(e.key!=='Enter')return;const q=_ts.value.trim();if(!q)return;
+ goPage('stock');const i=$('#examineTicker');if(i){i.value=q;i.focus()}
+ const b=$('#examineBtn');if(b)b.click()});
+const _hs=$('#heroSwipe');if(_hs)_hs.onclick=()=>{window.__feedExpanded=false;goPage('feed')};
 const _ha=$('#heroAsk');if(_ha)_ha.onclick=()=>openAI();
 const _hc=$('#heroClaim');if(_hc)_hc.onclick=()=>goPage('claimsPage');
-const fa=$('#feedAll'),fw=$('#feedWatch'),fm=$('#feedMine'),fs=$('#feedSwipe');const feedOpen=()=>{renderFeed();if((window.__feedItems||[]).length)openViewer(0)};if(fa)fa.onclick=()=>{store('feedFilter','all');feedOpen()};if(fw)fw.onclick=()=>{store('feedFilter','watch');feedOpen()};if(fm)fm.onclick=()=>{store('feedFilter','mine');feedOpen()};if(fs)fs.onclick=feedOpen;
+const fa=$('#feedAll'),fw=$('#feedWatch'),fm=$('#feedMine'),fs=$('#feedSwipe');const feedOpen=()=>{window.__feedExpanded=false;renderFeed()};if(fa)fa.onclick=()=>{store('feedFilter','all');feedOpen()};if(fw)fw.onclick=()=>{store('feedFilter','watch');feedOpen()};if(fm)fm.onclick=()=>{store('feedFilter','mine');feedOpen()};if(fs)fs.onclick=feedOpen;
 const ts=$('#termSearch');if(ts)ts.oninput=renderTerms;
 $('#themeBtn').onclick=()=>{document.body.classList.toggle('dark');store('theme',document.body.classList.contains('dark')?'dark':'light')};
 if(store('theme')==='dark')document.body.classList.add('dark');
@@ -2347,7 +2575,7 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#install').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;$('#install').hidden=true}};
 if(/iPhone|iPad/.test(navigator.userAgent)&&!navigator.standalone)$('#iosHint').hidden=false;
 (function(){const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;if(standalone||localStorage.getItem('installDismissed'))return;const ua=navigator.userAgent;const ios=/iPhone|iPad/.test(ua);const inApp=/WhatsApp|FBAN|FBAV|Instagram/.test(ua);const b=$('#installBanner');if(!b)return;b.hidden=false;$('#installSteps').innerHTML=ios?(inApp?'הקישור נפתח בתוך אפליקציה אחרת, ושם אי אפשר להתקין. <b>1.</b> לחץ ״העתק קישור״. <b>2.</b> פתח את <b>Safari</b> והדבק את הקישור. <b>3.</b> בספארי לחץ <b>שתף</b> (הריבוע עם החץ למעלה), גלול ולחץ <b>הוסף למסך הבית</b>, ואז <b>הוסף</b>.':'<b>1.</b> לחץ <b>שתף</b> (הריבוע עם החץ למעלה) בתחתית המסך. <b>2.</b> גלול למטה ולחץ <b>הוסף למסך הבית</b>. <b>3.</b> לחץ <b>הוסף</b>. יופיע סמל ״מפת המחסורים בעולם״, והאפליקציה תיפתח במסך מלא.'):'לחץ על תפריט הדפדפן ובחר <b>התקנת אפליקציה</b> או <b>הוסף למסך הבית</b>.';$('#copyLink').onclick=async()=>{try{await navigator.clipboard.writeText(location.origin+location.pathname);$('#copyMsg').textContent='הקישור הועתק. עכשיו פתח את Safari והדבק אותו.'}catch(e){$('#copyMsg').textContent=location.origin+location.pathname}};$('#installDismiss').onclick=()=>{localStorage.setItem('installDismissed','1');b.hidden=true};})();
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=56').then(r=>r.update());
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js?v=58').then(r=>r.update());
 document.addEventListener('input',e=>{if(e.target.id==='shortageSearch'){const q=e.target.value.trim();
  $$('#shortagesFull details').forEach(d=>d.style.display=!q||d.textContent.includes(q)?'':'none')}});
 loadBigEvents();load();setInterval(load,30*60e3);
