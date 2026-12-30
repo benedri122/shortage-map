@@ -31274,8 +31274,188 @@
     "verificationLabelHe": "דווח, טרם נבדק",
     "scoreChanging": false
    }
+  },
+  {
+   "draftId": "c98d07acdf98",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T18:25:05.169645Z",
+   "event": {
+    "categoryHe": "אנרגיה: נפט, גז וחשמל",
+    "affectedTopics": [],
+    "tickers": [
+     "CEG"
+    ],
+    "whatChangedHe": "המחיר זז -3.49% ביום המסחר 2026-12-30, מעל סף ההתראה של 3%.",
+    "whyImportantHe": "קונסטליישן אנרג'י (Constellation Energy) (CEG) במעקב. נושאים קשורים: אנרגיה: נפט, גז וחשמל.",
+    "titleHe": "קונסטליישן אנרג'י (Constellation Energy) (CEG) ירדה בחדות היום: -3.49%",
+    "importance": 3,
+    "clusterKey": "price-CEG-2026-12-30",
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/CEG",
+    "sourceTitle": "CEG -3.49% on 2026-12-30",
+    "sourceDateIso": "2026-12-30",
+    "sourceDateLabel": "30.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9036,
+    "fetchedAt": "2026-12-30T18:25:05.169645Z"
+   }
+  },
+  {
+   "draftId": "5ab01053125e",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T18:25:05.169645Z",
+   "event": {
+    "categoryHe": "זיכרון HBM ואריזה מתקדמת",
+    "affectedTopics": [
+     "ai-memory"
+    ],
+    "tickers": [
+     "SKHY"
+    ],
+    "whatChangedHe": "החברה הגישה דוח 6-K ל־SEC בתאריך 2026-12-30.",
+    "whyImportantHe": "SK hynix (SKHY) במעקב. נושאים קשורים: זיכרון HBM ואריזה מתקדמת.",
+    "titleHe": "דיווח חדש של SK hynix: דיווח של חברה זרה פורסם (SKHY)",
+    "importance": 3,
+    "clusterKey": "sec-SKHY-0001193125-26-513909",
+    "sourceName": "SEC EDGAR (רשות ניירות הערך של ארה״ב)",
+    "sourceGuid": "0001193125-26-513909",
+    "officialVerified": true,
+    "sourceDomain": "www.sec.gov",
+    "sourceKind": "regulator",
+    "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/2120882/000119312526513909/0001193125-26-513909-index.htm",
+    "secForm": "6-K",
+    "secItems": [],
+    "secReportDate": "2026-12-30",
+    "secPrimaryDocDescription": "FORM 6-K",
+    "sourceTitle": "SKHY 6-K filed 2026-12-30 period 2026-12-30",
+    "sourceDateIso": "2026-12-30T11:04:34Z",
+    "sourceDateLabel": "30.12.2026, 13:04",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת קבלה ב־SEC EDGAR",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9037,
+    "fetchedAt": "2026-12-30T18:25:05.169645Z",
+    "headlineOriginalHe": "דוח חדש של SK hynix (SKHY): טופס 6-K",
+    "headlineByBot": true
+   }
+  },
+  {
+   "draftId": "76fcc14682cd",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T18:25:05.169645Z",
+   "event": {
+    "id": 9036,
+    "titleHe": "עדכון רשמי על הנפט הגולמי במצר הורמוז",
+    "categoryHe": "הודעה רשמית",
+    "whatChangedHe": "עדכון רשמי על הנפט הגולמי במצר הורמוז. ההודעה פורסמה באתר הרשמי של מנהל המידע האנרגטי של ארה״ב (EIA), והכותרת המקורית מוצגת מתחת. התוכן טרם נבדק לעומק.",
+    "exactQuote": "Pipelines that move crude oil produced in Saudi Arabia, the United Arab Emirates (UAE), and Iraq while avoiding the Strait of Hormuz have served as vital outlets for transporting crude oil out of the Middle East since March 2026. Several pipelines move crude oil to the ports of Yanbu, Saudi Arabia; Fujairah, United Arab Emirates; and Ceyhan, Türkiye. Shipments from these ports more than doubled from about 2.4 million barrels per day (b/d) in 2025 to an average of about 5.5 million b/d from March through November 2026, according to data from Vortexa. Several countries are expanding options to m",
+    "whyImportantHe": "שילוח תקוע מייקר הובלת סחורות ומאריך זמני אספקה לכל התעשייה. מוצג כדיווח רשמי ואינו משפיע על הציון.",
+    "affectedTopics": [
+     "shipping",
+     "fertilizer"
+    ],
+    "tickers": [
+     "SEA",
+     "MOO"
+    ],
+    "importance": 3,
+    "clusterKey": "official-f77419b58eb65feb",
+    "sourceName": "מנהל המידע האנרגטי של ארה״ב (EIA)",
+    "sourceUrl": "https://www.eia.gov/todayinenergy/detail.php?id=68684",
+    "sourceTitle": "Pipelines bypassing Strait of Hormuz provide critical outlets for Middle East crude oil",
+    "sourceGuid": null,
+    "sourceDomain": "www.eia.gov",
+    "sourceKind": "government",
+    "officialVerified": true,
+    "officialVerificationHe": "מקור רשמי מאומת: דומיין ברשימה הסגורה, קישור באותו גוף, תאריך מהמקור.",
+    "relevanceHe": "רלוונטי כי: strait",
+    "fetchedAt": "2026-12-30T18:25:05.169645Z",
+    "sourceDateIso": "2026-12-30T14:00:00Z",
+    "sourceDateLabel": "30.12.2026, 16:00",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת פרסום מההודעה הרשמית",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "headlineOriginalHe": "פורסם עדכון רשמי על שילוח ימי",
+    "headlineByBot": true
+   }
+  },
+  {
+   "draftId": "db3c77908046",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T18:25:05.169645Z",
+   "event": {
+    "id": 9039,
+    "titleHe": "רדאר: אבטחת סייבר מתחזק — +8.3% בחמישה ימי מסחר",
+    "categoryHe": "רדאר רלוונטיות",
+    "whatChangedHe": "סל אבטחת סייבר (HACK, CRWD, PANW) זז בממוצע +4.48% היום ו־+8.33% בחמישה ימי מסחר, +8.19 נקודות אחוז מול השוק הרחב (VOO). 3 מתוך 3 חברות בסל עלו בחמישה ימים. נכון ליום המסחר 2026-12-30. לא נמצא מקור שמסביר את התנועה בבדיקה האוטומטית; הסיבה לא ידועה ולא ממציאים סיבה. טרם נבדק לעומק.",
+    "whyImportantHe": "תנועה חריגה מחוץ לרשימת המעקב הקבועה יכולה לסמן נושא חדש שמתחזק, כמו פלסטיק פתאום. מוצג כדווח, טרם נבדק, ולא משנה ציון עד בדיקה מול מקור.",
+    "affectedTopics": [],
+    "tickers": [
+     "HACK",
+     "CRWD",
+     "PANW"
+    ],
+    "importance": 4,
+    "clusterKey": "radar-theme-cyber-2026-12-30",
+    "radar": true,
+    "radarKind": "theme",
+    "radarMetrics": {
+     "price": 163.28,
+     "priceDate": "2026-12-30",
+     "change1dPercent": 4.48,
+     "change5dPercent": 8.33,
+     "change20dPercent": 27.9,
+     "relative5dVsVooPercent": 8.19,
+     "basketMembers": [
+      "HACK",
+      "CRWD",
+      "PANW"
+     ],
+     "membersUp5d": 3
+    },
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/HACK",
+    "sourceTitle": "HACK +8.33% in 5 sessions to 2026-12-30",
+    "fetchedAt": "2026-12-30T18:25:05.169645Z",
+    "sourceDateIso": "2026-12-30",
+    "sourceDateLabel": "30.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false
+   }
   }
  ],
- "updatedAt": "2026-12-30T02:03:37.124631Z",
- "pendingCount": 665
+ "updatedAt": "2026-12-30T18:25:05.169645Z",
+ "pendingCount": 669
 }
