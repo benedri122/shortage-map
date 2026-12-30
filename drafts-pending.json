@@ -31454,8 +31454,128 @@
     "verificationLabelHe": "דווח, טרם נבדק",
     "scoreChanging": false
    }
+  },
+  {
+   "draftId": "4ad0297d1d3d",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T20:22:34.550117Z",
+   "event": {
+    "id": 9036,
+    "titleHe": "מחיר נפט WTI: 80.9 דולר לחבית",
+    "categoryHe": "כלכלה",
+    "whatChangedHe": "פורסם נתון רשמי חדש: מחיר נפט WTI עומד על 80.9 דולר לחבית נכון ל־2026-12-29, לעומת 82.42 דולר לחבית ב־2026-12-28. הערך נלקח ישירות מהמקור הרשמי.",
+    "whyImportantHe": "נפט יקר מייקר שילוח ודשנים ומעלה הכנסות לחברות אנרגיה; זול עושה את ההפך. הנתון עצמו נבדק מול המקור; הוא לא משנה ציון לבדו.",
+    "affectedTopics": [
+     "shipping",
+     "fertilizer"
+    ],
+    "tickers": [
+     "SEA",
+     "XOM",
+     "CVX"
+    ],
+    "importance": 3,
+    "clusterKey": "econ-DCOILWTICO-2026-12-29",
+    "checked": true,
+    "verificationLevel": "checked",
+    "verificationLabelHe": "נבדק",
+    "scoreChanging": false,
+    "sourceName": "EIA (דרך FRED)",
+    "sourceUrl": "https://fred.stlouisfed.org/series/DCOILWTICO",
+    "sourceTitle": "DCOILWTICO 2026-12-29",
+    "fetchedAt": "2026-12-30T20:22:34.550117Z",
+    "sourceDateIso": "2026-12-29",
+    "sourceDateLabel": "29.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך הנתון הרשמי מהמקור (בלי שעת פרסום)"
+   }
+  },
+  {
+   "draftId": "343eca59867e",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T20:22:34.550117Z",
+   "event": {
+    "id": 9037,
+    "titleHe": "מחיר גז טבעי Henry Hub: 2.62 דולר ל־MMBtu",
+    "categoryHe": "כלכלה",
+    "whatChangedHe": "פורסם נתון רשמי חדש: מחיר גז טבעי Henry Hub עומד על 2.62 דולר ל־MMBtu נכון ל־2026-12-29, לעומת 2.7 דולר ל־MMBtu ב־2026-12-28. הערך נלקח ישירות מהמקור הרשמי.",
+    "whyImportantHe": "גז הוא חומר גלם לדשנים ודלק לתחנות כוח; מחירו קובע עלות ייצור דשן וחשמל. הנתון עצמו נבדק מול המקור; הוא לא משנה ציון לבדו.",
+    "affectedTopics": [
+     "fertilizer",
+     "grid-equipment"
+    ],
+    "tickers": [
+     "MOO",
+     "NEE"
+    ],
+    "importance": 3,
+    "clusterKey": "econ-DHHNGSP-2026-12-29",
+    "checked": true,
+    "verificationLevel": "checked",
+    "verificationLabelHe": "נבדק",
+    "scoreChanging": false,
+    "sourceName": "EIA (דרך FRED)",
+    "sourceUrl": "https://fred.stlouisfed.org/series/DHHNGSP",
+    "sourceTitle": "DHHNGSP 2026-12-29",
+    "fetchedAt": "2026-12-30T20:22:34.550117Z",
+    "sourceDateIso": "2026-12-29",
+    "sourceDateLabel": "29.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך הנתון הרשמי מהמקור (בלי שעת פרסום)"
+   }
+  },
+  {
+   "draftId": "a56e10c0f88b",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-30T20:22:34.550117Z",
+   "event": {
+    "id": 9036,
+    "titleHe": "פורסמו פרוטוקולי הדיונים של הבנק המרכזי בארה״ב",
+    "categoryHe": "הודעה רשמית",
+    "whatChangedHe": "פורסמו פרוטוקולי הדיונים של הבנק המרכזי בארה״ב. ההודעה פורסמה באתר הרשמי של הבנק המרכזי של ארה״ב (Federal Reserve), והכותרת המקורית מוצגת מתחת. התוכן טרם נבדק לעומק.",
+    "exactQuote": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+    "whyImportantHe": "הפרוטוקולים מראים איך מקבלי ההחלטות רואים את הכלכלה, ולכן לאן הריבית עשויה לזוז. מוצג כדיווח רשמי ואינו משפיע על הציון.",
+    "affectedTopics": [
+     "grid-equipment"
+    ],
+    "tickers": [
+     "GRID"
+    ],
+    "importance": 3,
+    "clusterKey": "official-b98952e2cfcbc9d0",
+    "sourceName": "הבנק המרכזי של ארה״ב (Federal Reserve)",
+    "sourceUrl": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+    "sourceTitle": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+    "sourceGuid": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+    "sourceDomain": "www.federalreserve.gov",
+    "sourceKind": "central-bank",
+    "officialVerified": true,
+    "officialVerificationHe": "מקור רשמי מאומת: דומיין ברשימה הסגורה, קישור באותו גוף, תאריך מהמקור.",
+    "relevanceHe": "רלוונטי כי: minutes of the federal open market",
+    "fetchedAt": "2026-12-30T20:22:34.550117Z",
+    "sourceDateIso": "2026-12-30T19:00:00Z",
+    "sourceDateLabel": "30.12.2026, 21:00",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת פרסום מההודעה הרשמית",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false
+   }
   }
  ],
- "updatedAt": "2026-12-30T18:25:05.169645Z",
- "pendingCount": 669
+ "updatedAt": "2026-12-30T20:22:34.550117Z",
+ "pendingCount": 672
 }
