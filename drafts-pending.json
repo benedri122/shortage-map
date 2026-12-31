@@ -31830,8 +31830,55 @@
     "verificationLabelHe": "דווח, טרם נבדק",
     "scoreChanging": false
    }
+  },
+  {
+   "draftId": "f1fb83905426",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T23:12:53.144413Z",
+   "event": {
+    "categoryHe": "תעופה",
+    "affectedTopics": [],
+    "tickers": [
+     "AAL"
+    ],
+    "whatChangedHe": "החברה הגישה דוח 8-K ל־SEC בתאריך 2026-12-31.",
+    "whyImportantHe": "American Airlines (AAL) במעקב. נושאים קשורים: תעופה.",
+    "titleHe": "American Airlines: שינוי בנושאי משרה או בדירקטורים — דיווח רשמי ל־SEC (AAL)",
+    "importance": 3,
+    "clusterKey": "sec-AAL-0001193125-26-516361",
+    "sourceName": "SEC EDGAR (רשות ניירות הערך של ארה״ב)",
+    "sourceGuid": "0001193125-26-516361",
+    "officialVerified": true,
+    "sourceDomain": "www.sec.gov",
+    "sourceKind": "regulator",
+    "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/6201/000119312526516361/0001193125-26-516361-index.htm",
+    "secForm": "8-K",
+    "secItems": [
+     "5.02"
+    ],
+    "secReportDate": "2026-12-31",
+    "secPrimaryDocDescription": "8-K",
+    "sourceTitle": "AAL 8-K filed 2026-12-31 items 5.02 period 2026-12-31",
+    "sourceDateIso": "2026-12-31T21:05:17Z",
+    "sourceDateLabel": "31.12.2026, 23:05",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת קבלה ב־SEC EDGAR",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9036,
+    "fetchedAt": "2026-12-31T23:12:53.144413Z",
+    "headlineOriginalHe": "דוח חדש של American Airlines (AAL): טופס 8-K",
+    "headlineByBot": true
+   }
   }
  ],
- "updatedAt": "2026-12-31T20:39:08.958427Z",
- "pendingCount": 678
+ "updatedAt": "2026-12-31T23:12:53.144413Z",
+ "pendingCount": 679
 }
