@@ -31619,8 +31619,219 @@
     "headlineOriginalHe": "דוח חדש של ICICI Bank (IBN): טופס 6-K",
     "headlineByBot": true
    }
+  },
+  {
+   "draftId": "fa7b3b443aa6",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T20:39:08.958427Z",
+   "event": {
+    "categoryHe": "נחושת",
+    "affectedTopics": [
+     "copper"
+    ],
+    "tickers": [
+     "COPX"
+    ],
+    "whatChangedHe": "המחיר זז +7.65% ביום המסחר 2026-12-31, מעל סף ההתראה של 3%.",
+    "whyImportantHe": "קרן כורי נחושת COPX (COPX) במעקב. נושאים קשורים: נחושת.",
+    "titleHe": "קרן כורי נחושת COPX (COPX) עלתה בחדות היום: +7.65%",
+    "importance": 4,
+    "clusterKey": "price-COPX-2026-12-31",
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/COPX",
+    "sourceTitle": "COPX +7.65% on 2026-12-31",
+    "sourceDateIso": "2026-12-31",
+    "sourceDateLabel": "31.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9036,
+    "fetchedAt": "2026-12-31T20:39:08.958427Z"
+   }
+  },
+  {
+   "draftId": "8491258afd3c",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T20:39:08.958427Z",
+   "event": {
+    "categoryHe": "מתכות וחומרי גלם",
+    "affectedTopics": [],
+    "tickers": [
+     "FCX"
+    ],
+    "whatChangedHe": "המחיר זז +13.37% ביום המסחר 2026-12-31, מעל סף ההתראה של 3%.",
+    "whyImportantHe": "Freeport-McMoRan (FCX) במעקב. נושאים קשורים: מתכות וחומרי גלם.",
+    "titleHe": "Freeport-McMoRan (FCX) עלתה בחדות היום: +13.37%",
+    "importance": 4,
+    "clusterKey": "price-FCX-2026-12-31",
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/FCX",
+    "sourceTitle": "FCX +13.37% on 2026-12-31",
+    "sourceDateIso": "2026-12-31",
+    "sourceDateLabel": "31.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9037,
+    "fetchedAt": "2026-12-31T20:39:08.958427Z"
+   }
+  },
+  {
+   "draftId": "7e56cba78d20",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T20:39:08.958427Z",
+   "event": {
+    "categoryHe": "פלדה",
+    "affectedTopics": [],
+    "tickers": [
+     "MT"
+    ],
+    "whatChangedHe": "החברה הגישה דוח 6-K ל־SEC בתאריך 2026-12-31.",
+    "whyImportantHe": "ArcelorMittal (MT) במעקב. נושאים קשורים: פלדה.",
+    "titleHe": "דיווח של חברה זרה של ArcelorMittal: מה כתוב בו? (MT)",
+    "importance": 3,
+    "clusterKey": "sec-MT-0001243429-26-000138",
+    "sourceName": "SEC EDGAR (רשות ניירות הערך של ארה״ב)",
+    "sourceGuid": "0001243429-26-000138",
+    "officialVerified": true,
+    "sourceDomain": "www.sec.gov",
+    "sourceKind": "regulator",
+    "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1243429/000124342926000138/0001243429-26-000138-index.htm",
+    "secForm": "6-K",
+    "secItems": [],
+    "secReportDate": "2026-12-31",
+    "secPrimaryDocDescription": "6-K",
+    "sourceTitle": "MT 6-K filed 2026-12-31 period 2026-12-31",
+    "sourceDateIso": "2026-12-31T16:57:31Z",
+    "sourceDateLabel": "31.12.2026, 18:57",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת קבלה ב־SEC EDGAR",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9038,
+    "fetchedAt": "2026-12-31T20:39:08.958427Z",
+    "headlineOriginalHe": "דוח חדש של ArcelorMittal (MT): טופס 6-K",
+    "headlineByBot": true
+   }
+  },
+  {
+   "draftId": "9b779c424f6d",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T20:39:08.958427Z",
+   "event": {
+    "id": 9039,
+    "titleHe": "רדאר: כסף (SLV) מתחזק — +0.8% בחמישה ימי מסחר",
+    "categoryHe": "רדאר רלוונטיות",
+    "whatChangedHe": "כסף (SLV) זז +4.74% היום ו־+0.75% בחמישה ימי מסחר (-5.23% בעשרים ימים), +2.29 נקודות אחוז מול השוק הרחב (VOO). מחיר 38.15 נכון ליום המסחר 2026-12-31. לא נמצא מקור שמסביר את התנועה בבדיקה האוטומטית; הסיבה לא ידועה ולא ממציאים סיבה. טרם נבדק לעומק.",
+    "whyImportantHe": "תנועה חריגה מחוץ לרשימת המעקב הקבועה יכולה לסמן נושא חדש שמתחזק, כמו פלסטיק פתאום. מוצג כדווח, טרם נבדק, ולא משנה ציון עד בדיקה מול מקור.",
+    "affectedTopics": [],
+    "tickers": [
+     "SLV"
+    ],
+    "importance": 3,
+    "clusterKey": "radar-etf-SLV-2026-12-31",
+    "radar": true,
+    "radarKind": "sector-commodity",
+    "radarMetrics": {
+     "price": 38.15,
+     "priceDate": "2026-12-31",
+     "change1dPercent": 4.74,
+     "change5dPercent": 0.75,
+     "change20dPercent": -5.23,
+     "relative5dVsVooPercent": 2.29
+    },
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/SLV",
+    "sourceTitle": "SLV +0.75% in 5 sessions to 2026-12-31",
+    "fetchedAt": "2026-12-31T20:39:08.958427Z",
+    "sourceDateIso": "2026-12-31",
+    "sourceDateLabel": "31.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false
+   }
+  },
+  {
+   "draftId": "03c22aa6149d",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T20:39:08.958427Z",
+   "event": {
+    "id": 9041,
+    "titleHe": "רדאר: תעופה נחלש — -2.4% בחמישה ימי מסחר",
+    "categoryHe": "רדאר רלוונטיות",
+    "whatChangedHe": "סל תעופה (JETS, DAL, UAL) זז בממוצע -3.48% היום ו־-2.39% בחמישה ימי מסחר, -0.85 נקודות אחוז מול השוק הרחב (VOO). 0 מתוך 3 חברות בסל עלו בחמישה ימים. נכון ליום המסחר 2026-12-31. לא נמצא מקור שמסביר את התנועה בבדיקה האוטומטית; הסיבה לא ידועה ולא ממציאים סיבה. טרם נבדק לעומק.",
+    "whyImportantHe": "תנועה חריגה מחוץ לרשימת המעקב הקבועה יכולה לסמן נושא חדש שמתחזק, כמו פלסטיק פתאום. מוצג כדווח, טרם נבדק, ולא משנה ציון עד בדיקה מול מקור.",
+    "affectedTopics": [],
+    "tickers": [
+     "JETS",
+     "DAL",
+     "UAL"
+    ],
+    "importance": 3,
+    "clusterKey": "radar-theme-airlines-2026-12-31",
+    "radar": true,
+    "radarKind": "theme",
+    "radarMetrics": {
+     "price": 27.17,
+     "priceDate": "2026-12-31",
+     "change1dPercent": -3.48,
+     "change5dPercent": -2.39,
+     "change20dPercent": -5.28,
+     "relative5dVsVooPercent": -0.85,
+     "basketMembers": [
+      "JETS",
+      "DAL",
+      "UAL"
+     ],
+     "membersUp5d": 0
+    },
+    "sourceName": "Yahoo Finance (מושהה)",
+    "sourceUrl": "https://finance.yahoo.com/quote/JETS",
+    "sourceTitle": "JETS -2.39% in 5 sessions to 2026-12-31",
+    "fetchedAt": "2026-12-31T20:39:08.958427Z",
+    "sourceDateIso": "2026-12-31",
+    "sourceDateLabel": "31.12.2026",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": false,
+    "dateStatusHe": "תאריך פרסום מאומת מהמקור; שעה לא צוינה במקור",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך יום המסחר מהמקור (בלי שעת פרסום)",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false
+   }
   }
  ],
- "updatedAt": "2026-12-31T12:21:55.439871Z",
- "pendingCount": 673
+ "updatedAt": "2026-12-31T20:39:08.958427Z",
+ "pendingCount": 678
 }
