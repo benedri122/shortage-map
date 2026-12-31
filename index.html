@@ -807,6 +807,18 @@ background:var(--surface)}
 background:var(--surface)}
 .price-numbers h3{margin:0 0 8px;font-size:20px}
 .price-numbers p{margin:6px 0}
+
+/* ===== v62 dates (cabinet): verify first, then make the date big.
+   Dates page is a plain vertical list — no giant art pushing the
+   text into a narrow column. The date line sits right under the
+   title, 17px, words carry the status, never color alone. */
+.big-list{display:grid;gap:14px;margin:6px 0 18px}
+@media(min-width:760px){.big-list{grid-template-columns:1fr 1fr}}
+.big-card{cursor:default}
+.rail-body .big-date{font-size:17px;font-weight:900;color:var(--text);
+background:var(--accent-soft);border-inline-start:4px solid var(--accent);
+padding:10px 12px;border-radius:12px;line-height:1.5;margin:8px 0}
+.big-kind{font-size:14px;font-weight:800;color:var(--muted);margin:0}
 </style></head><body>
 <div class="topbar"><input id="topSearch" type="search" placeholder="חיפוש מניה או חברה, למשל מיקרון" aria-label="חיפוש מניה או חברה" autocomplete="off"><button class="more-link" data-go="more">עוד</button></div><div class="topnav"><button data-p="home">היום</button><button data-p="shortagesPage">מחסורים</button><button data-p="bigEventsPage">מועדים</button><button data-p="watch">מעקב</button></div><div id="installBanner" hidden style="margin:14px 16px 0;max-width:820px;margin-inline:auto"><div class="card" style="border:2px solid var(--accent)"><h3 style="margin-top:0">שים את זה כאפליקציה על מסך הבית</h3><p id="installSteps" style="margin:6px 0"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="copyLink">העתק קישור</button><button id="installDismiss" class="chip">לא עכשיו</button></div><p class="small" id="copyMsg"></p></div></div><main>
 <section id="home" class="page on">
@@ -941,7 +953,7 @@ background:var(--surface)}
 <div class="card chart-card" id="shortageChart"></div>
 <h2>כל מחסור: למה חומרתו משתנה?</h2>
 <input id="shortageSearch" placeholder="חיפוש מחסור…"><div id="shortagesFull"></div></section><section id="bigEventsPage" class="page"><h2>מועדים: מי מדווח ומתי?</h2>
-<p class="small">תאריך מאושר פירושו שהחברה או הגוף הרשמי פרסמו אותו. אם החברה עוד לא הודיעה מתי, לא ממציאים תאריך.</p>
+<p class="small">בכל כרטיס כתוב בנפרד: <b>המועד הבא</b> (מתי הדיווח), <b>תקופת הדיווח</b> (על איזו תקופה המספרים) ו<b>מקור התאריך</b>. אם החברה עוד לא הודיעה מתי, כתוב ״עוד לא ידוע״ — לא ממציאים תאריך.</p>
 <div id="bigEventsBox"><p class="small">טוען אירועים גדולים…</p></div></section><section id="dictionary" class="page"><h2>מילון: מילים של מניות ושוק</h2><p class="small">כל מונח בשורה אחת פשוטה. אפשר לחפש, ואפשר ללחוץ על מונח מסומן באפליקציה.</p><input id="termSearch" placeholder="חפש מונח, למשל מכפיל או HBM"><div class="card" id="dictionaryBox"></div></section><section id="more" class="page"><h2>עוד</h2><p class="small">מדריך, שווקים, בדיקת מניה ומילון. החדשות נמצאות בעמוד הבית ובעמוד העדכונים.</p><div class="moregrid">
 <button data-go="guide">מדריך</button><button data-go="markets">שווקים</button><button data-go="stock">בדיקת מניה</button>
 <button data-go="bigEventsPage">אירועים גדולים ודיווחים</button><button data-go="portfolio">תיק וירטואלי</button><button data-go="method">שיטה</button><button data-go="shortagesPage">מחסורים</button><button data-go="dictionary">מילון מושגים</button><button id="aiBubble">עוזר AI</button></div><div class="card small" id="aboutBox2"></div></section><section id="claimsPage" class="page"><button class="chip" data-go="home">← חזרה לבית</button>
@@ -1651,34 +1663,84 @@ function renderDomains(){const rail=$('#domainsRail'),box=$('#domainsBox');
 /* v36 big events: official reports, verified/estimated dates, data scenarios */
 let BIG=[],BIG_P=null,BIG_MODE='mine',BIG_STATE='loading';
 const BIG_STATUS={confirmed:['תאריך שאישרה החברה','green'],not_announced:['החברה עוד לא הודיעה מתי','yellow']};
-function bigStatus(e){return e.ticker==='FED'?['תאריך רשמי','green']:(BIG_STATUS[e.dateStatus]||BIG_STATUS.not_announced)}
-function bigDateLabel(e){if(!e.dateIso)return 'אין עדיין תאריך מאומת';const[y,m,d]=e.dateIso.split('-');return d+'.'+m+'.'+y}
-function bigDays(e){if(!e.dateIso)return '';const t=new Date();const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());const[y,m,d]=e.dateIso.split('-').map(Number);const n=Math.round((Date.UTC(y,m-1,d)-today)/864e5);
- return n<0?'עבר לפני '+Math.abs(n)+' ימים':n===0?'היום':n===1?'מחר':'בעוד '+n+' ימים'}
+function bigStatus(e){if(bigDateConflict(e))return['המועד בבדיקה','yellow'];
+ return e.ticker==='FED'?['תאריך רשמי','green']:(BIG_STATUS[e.dateStatus]||BIG_STATUS.not_announced)}
+function bigDateParts(e){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(e?.dateIso||''));
+ if(!m)return null;const[y,mo,d]=m.slice(1).map(Number);
+ const t=new Date(Date.UTC(y,mo-1,d));
+ return t.getUTCFullYear()===y&&t.getUTCMonth()===mo-1&&t.getUTCDate()===d?{y,mo,d}:null}
+/* cabinet: a contradiction stops the date, not the whole card.
+   Confirmed without a date, a date without an official source, or
+   a date the company has not announced = "המועד בבדיקה". */
+function bigDateConflict(e){const has=!!e?.dateIso,valid=!!bigDateParts(e);
+ if(has&&!valid)return true;
+ if(e?.dateStatus==='confirmed'&&!valid)return true;
+ if(valid&&e?.dateStatus!=='confirmed')return true;
+ if(valid&&!/^https:\/\//.test(String(e?.sourceUrl||'')))return true;
+ return false}
+function bigDateLabel(e){const p=bigDateConflict(e)?null:bigDateParts(e);
+ if(!p)return 'אין עדיין תאריך מאומת';
+ return String(p.d).padStart(2,'0')+'.'+String(p.mo).padStart(2,'0')+'.'+p.y}
+const BIG_MONTHS=['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
+const BIG_WEEKDAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
+function bigDateLong(e){const p=bigDateParts(e);if(!p)return '';
+ const wd=BIG_WEEKDAYS[new Date(Date.UTC(p.y,p.mo-1,p.d)).getUTCDay()];
+ return 'יום '+wd+', '+p.d+' ב'+BIG_MONTHS[p.mo-1]+' '+p.y}
+function bigDayCount(e,now){const p=bigDateParts(e);if(!p)return null;
+ const t=now?new Date(now):new Date();
+ const today=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());
+ return Math.round((Date.UTC(p.y,p.mo-1,p.d)-today)/864e5)}
+function bigDays(e,now){const n=bigDayCount(e,now);if(n===null||bigDateConflict(e))return '';
+ if(n===0)return 'היום';if(n===1)return 'מחר';if(n===-1)return 'אתמול';
+ if(n>1)return 'בעוד '+(n===2?'יומיים':n+' ימים');
+ const a=Math.abs(n);return 'לפני '+(a===2?'יומיים':a+' ימים')}
+/* one clear date line, status in words (cabinet wording) */
+function bigDateLine(e,now){if(bigDateConflict(e))
+  return 'המועד בבדיקה — לא מציגים תאריך עד לאימות במקור רשמי';
+ const n=bigDayCount(e,now);
+ if(n===null)return 'המועד הבא: עוד לא ידוע — החברה עוד לא הודיעה מתי';
+ if(n<0)return 'המועד עבר ב־'+bigDateLong(e)+' · '+bigDays(e,now);
+ return 'המועד הבא: '+bigDateLong(e)+' · '+bigDays(e,now)}
 function bigMatch(e){const p=prefs();if(!p.done)return true;
  const dt=new Set((DOMAINS||[]).filter(d=>(p.domains||[]).includes(d.slug)).flatMap(d=>d.tickers.map(x=>x.ticker)));
  return p.tickers.includes(e.ticker)||dt.has(e.ticker)||(e.domains||[]).some(s=>(p.domains||[]).includes(s))
   ||(e.topics||[]).some(s=>p.topics.includes(s))||e.ticker==='FED'}
 function bigOk(e){return e&&e.nameHe&&e.kindHe&&e.whyHe&&e.guidanceHe&&e.confirmHe?.length&&e.refuteHe?.length}
-function bigCard(e,i){const[st,cls]=bigStatus(e);const layout=['','layout-side','layout-big','layout-strip'][i%4];
- return `<article class="rail-card ${layout}" style="text-align:right;cursor:default">
- <span class="rail-art">${artSvg((e.topics||[])[0]||(e.domains||[])[0],e.ticker)}<span class="art-label">${esc(e.kindHe)} · ${esc(bigDateLabel(e))}${bigDays(e)?' · '+esc(bigDays(e)):''}</span></span>
- <span class="rail-body"><h3>${esc(stockLabel(e.ticker,e.nameHe))}</h3>
+function bigCard(e,i,variant){const[st,cls]=bigStatus(e);
+ const layout=variant==='page'?'':['','layout-side','layout-big','layout-strip'][i%4];
+ const dated=!!bigDateParts(e)&&!bigDateConflict(e);
+ /* never claim "same day" when no verified date exists */
+ const why=dated?e.whyHe:String(e.whyHe).replace(/באותו יום;?\s*/g,'');
+ /* a precise quote is shown only with its official source beside it */
+ const guidance=/^https:\/\//.test(String(e.guidanceSourceUrl||''))
+  ?`<p><b>מה החברה אמרה?</b> ${esc(trunc(e.guidanceHe,190))}</p>
+   <p class="src">מקור לדברי החברה: <a target="_blank" rel="noopener" href="${esc(e.guidanceSourceUrl)}">${esc(e.guidanceSourceName)}</a>${e.guidanceDateLabel?' · פורסם ב־'+esc(e.guidanceDateLabel):''}</p>`
+  :`<p><b>מה החברה אמרה?</b> לא מצאנו מקור רשמי לתחזית.</p>`;
+ const dateSrc=/^https:\/\//.test(String(e.sourceUrl||''))
+  ?`<p class="src">מקור התאריך: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceName)}</a>${e.sourceDateLabel?' · '+esc(e.sourceDateLabel):''}</p>`
+  :`<p class="src">מקור התאריך: לא מצאנו מקור רשמי לתאריך — לכן לא מציגים תאריך.</p>`;
+ return `<article class="rail-card ${layout}${variant==='page'?' big-card':''}" style="text-align:right;cursor:default">
+ ${variant==='page'?'':`<span class="rail-art">${artSvg((e.topics||[])[0]||(e.domains||[])[0],e.ticker)}<span class="art-label">${esc(e.kindHe)}</span></span>`}
+ <span class="rail-body"><p class="big-kind">${esc(e.kindHe)}</p><h3>${esc(stockLabel(e.ticker,e.nameHe))}</h3>
+ <p class="big-date">${esc(bigDateLine(e))}</p>
  <p><span class="verdict-chip ${cls}">${esc(st)}</span></p>
- <p><b>מתי?</b> ${esc(bigDateLabel(e))} · ${esc(e.timingHe||'')} · ${esc(e.periodHe||'')}</p>
- <p><b>למה זה גדול?</b> ${esc(trunc(e.whyHe,170))}</p>
- <p><b>מה החברה אמרה?</b> ${esc(trunc(e.guidanceHe,190))}</p>
+ ${e.periodHe?`<p><b>תקופת הדיווח:</b> ${esc(e.periodHe)}</p>`:''}
+ ${dated&&e.timingHe?`<p><b>פרטי המועד:</b> ${esc(e.timingHe)}</p>`:''}
+ <p><b>למה זה גדול?</b> ${esc(trunc(why,170))}</p>
+ ${guidance}
  <details><summary><b>מה יקרה אם תעמוד בתחזית שפרסמה?</b> לחץ כדי לראות פירוט</summary>
  <p><b>אם תעמוד בתחזית:</b> ${esc(e.ifMeetsHe)}</p><p><b>אם לא תעמוד בתחזית:</b> ${esc(e.ifMissesHe)}</p>
  <p><b>אילו נתונים יאשרו זאת:</b></p><ul>${e.confirmHe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <p><b>אילו נתונים יפריכו זאת:</b></p><ul>${e.refuteHe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
- <p class="small">תחזית החברה: <a target="_blank" rel="noopener" href="${esc(e.guidanceSourceUrl)}">${esc(e.guidanceSourceName)}</a> · ${esc(e.guidanceDateLabel)}</p></details>
- <p class="src">מקור התאריך: <a target="_blank" rel="noopener" href="${esc(e.sourceUrl)}">${esc(e.sourceName)}</a> · ${esc(e.sourceDateLabel)}</p>
+ <p><b>אילו נתונים יפריכו זאת:</b></p><ul>${e.refuteHe.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ ${dateSrc}
  ${e.ticker!=='FED'?`<button class="chip" data-big-stock="${esc(e.ticker)}">פתח סיפור מניה ‹</button>`:''}</span></article>`}
 function sortedBig(){const seen=new Set();
  return [...BIG].filter(bigOk).filter(e=>{const k=e.id||(e.ticker+'|'+e.kindHe+'|'+(e.dateIso||''));
   if(seen.has(k))return false;seen.add(k);return true})
-  .sort((a,b)=>(a.dateIso||'9999').localeCompare(b.dateIso||'9999'))}
+  .sort((a,b)=>{const ka=bigSortKey(a),kb=bigSortKey(b);
+   return ka[0]-kb[0]||ka[1]-kb[1]})}
+function bigSortKey(e){const n=bigDateConflict(e)?null:bigDayCount(e);
+ if(n===null)return[1,0];return n>=0?[0,n]:[2,n]}
 function renderBigEvents(){const rail=$('#bigEventsRail'),box=$('#bigEventsBox');const all=sortedBig();
  const mine=all.filter(bigMatch);const show=BIG_MODE==='mine'&&mine.length?mine:all;
  const bigMsg=BIG_STATE==='error'
@@ -1688,8 +1750,8 @@ function renderBigEvents(){const rail=$('#bigEventsRail'),box=$('#bigEventsBox')
   ?'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>':bigMsg);
  const rest=mine.length?all.filter(e=>!mine.includes(e)):all;
  if(box)box.innerHTML=all.length
-  ?(mine.length?`<h3>לפי ההעדפות שלך (${mine.length})</h3><div class="rail">${mine.map(bigCard).join('')}</div>`:'')
-   +(rest.length?`<h3>${mine.length?'שאר האירועים הגדולים':'כל האירועים הגדולים'} (${rest.length})</h3><div class="rail">${rest.map(bigCard).join('')}</div>`:'')
+  ?(mine.length?`<h3>לפי ההעדפות שלך (${mine.length})</h3><div class="big-list">${mine.map((e,i)=>bigCard(e,i,'page')).join('')}</div>`:'')
+   +(rest.length?`<h3>${mine.length?'שאר האירועים הגדולים':'כל האירועים הגדולים'} (${rest.length})</h3><div class="big-list">${rest.map((e,i)=>bigCard(e,i,'page')).join('')}</div>`:'')
   :(BIG_STATE==='ready'?'<p class="small">אין אירועים גדולים עם מקור ותאריך במאגר כרגע.</p>':bigMsg);
  const bm=$('#bigMine'),ba=$('#bigAll');
  if(bm){bm.classList.toggle('on',BIG_MODE==='mine');bm.onclick=()=>{BIG_MODE='mine';renderBigEvents()}}
@@ -1798,12 +1860,11 @@ function renderBriefing(){
  }
  const nx=$('#briefNext');
  if(nx){
-  const today=new Date();today.setHours(0,0,0,0);
   const upcoming=((typeof BIG!=='undefined'?BIG:[])||[])
-   .filter(e=>e.dateIso&&Date.parse(e.dateIso)>=today.getTime())
-   .sort((a,b)=>String(a.dateIso).localeCompare(String(b.dateIso)))[0];
+   .filter(e=>!bigDateConflict(e)&&(bigDayCount(e)??-1)>=0)
+   .sort((a,b)=>bigDayCount(a)-bigDayCount(b))[0];
   nx.innerHTML=upcoming
-   ?`<div class="brief-next"><b>הבדיקה הבאה:</b> ${esc(stockLabel(upcoming.ticker,upcoming.nameHe))} · ${esc(upcoming.kindHe||'אירוע')} ב־${esc(bigDateLabel(upcoming))}. <button class="chip" data-go="bigEventsPage">לכל המועדים</button></div>`
+   ?`<div class="brief-next"><b>הבדיקה הבאה:</b> ${esc(stockLabel(upcoming.ticker,upcoming.nameHe))} · ${esc(upcoming.kindHe||'אירוע')} · ${esc(bigDateLine(upcoming))}. <button class="chip" data-go="bigEventsPage">לכל המועדים</button></div>`
    :`<div class="brief-next"><b>הבדיקה הבאה:</b> לא פורסם מועד רשמי קרוב במאגר.</div>`;
   $$('#briefNext [data-go]').forEach(b=>b.onclick=()=>goPage(b.dataset.go));
  }
