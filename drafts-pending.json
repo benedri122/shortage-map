@@ -31574,8 +31574,53 @@
     "verificationLabelHe": "דווח, טרם נבדק",
     "scoreChanging": false
    }
+  },
+  {
+   "draftId": "a47a9850b1b8",
+   "statusHe": "ממתין לאישור בן",
+   "system": "hourly-refresh",
+   "addedAt": "2026-12-31T12:21:55.439871Z",
+   "event": {
+    "categoryHe": "פיננסים ובנקים",
+    "affectedTopics": [],
+    "tickers": [
+     "IBN"
+    ],
+    "whatChangedHe": "החברה הגישה דוח 6-K ל־SEC בתאריך 2026-12-31.",
+    "whyImportantHe": "ICICI Bank (IBN) במעקב. נושאים קשורים: פיננסים ובנקים.",
+    "titleHe": "דיווח חדש של ICICI Bank: דיווח של חברה זרה פורסם (IBN)",
+    "importance": 3,
+    "clusterKey": "sec-IBN-0000950103-26-020043",
+    "sourceName": "SEC EDGAR (רשות ניירות הערך של ארה״ב)",
+    "sourceGuid": "0000950103-26-020043",
+    "officialVerified": true,
+    "sourceDomain": "www.sec.gov",
+    "sourceKind": "regulator",
+    "officialVerificationHe": "מקור רשמי מאומת: דיווח SEC EDGAR עם מזהה דיווח ייחודי ותאריך קבלה מהמקור.",
+    "sourceUrl": "https://www.sec.gov/Archives/edgar/data/1103838/000095010326020043/0000950103-26-020043-index.htm",
+    "secForm": "6-K",
+    "secItems": [],
+    "secReportDate": "2026-12-30",
+    "secPrimaryDocDescription": "FORM 6-K",
+    "sourceTitle": "IBN 6-K filed 2026-12-31 period 2026-12-30",
+    "sourceDateIso": "2026-12-31T11:04:20Z",
+    "sourceDateLabel": "31.12.2026, 13:04",
+    "sourceDateVerified": true,
+    "sourceTimeVerified": true,
+    "dateStatusHe": "תאריך ושעת פרסום מאומתים מהמקור (שעון ישראל)",
+    "feedEligible": true,
+    "sourceDateOriginHe": "תאריך ושעת קבלה ב־SEC EDGAR",
+    "checked": false,
+    "verificationLevel": "reported",
+    "verificationLabelHe": "דווח, טרם נבדק",
+    "scoreChanging": false,
+    "id": 9036,
+    "fetchedAt": "2026-12-31T12:21:55.439871Z",
+    "headlineOriginalHe": "דוח חדש של ICICI Bank (IBN): טופס 6-K",
+    "headlineByBot": true
+   }
   }
  ],
- "updatedAt": "2026-12-31T01:14:07.451024Z",
- "pendingCount": 672
+ "updatedAt": "2026-12-31T12:21:55.439871Z",
+ "pendingCount": 673
 }
